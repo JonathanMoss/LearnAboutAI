@@ -1,6 +1,7 @@
 {
   "name": "learn-about-ai",
   "version": "1.0.0",
+  "license": "GPL-3.0-only",
   "private": true,
   "description": "Self-hosted family AI learning platform with interactive simulations, adaptive depth, and mastery quizzes.",
   "scripts": {

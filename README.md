@@ -9,6 +9,7 @@
 [![React](https://img.shields.io/badge/React-19%20%2B%20TypeScript-61DAFB?logo=react&logoColor=black)](#architecture)
 [![SQLite](https://img.shields.io/badge/Storage-Built--in%20SQLite-003B57?logo=sqlite&logoColor=white)](#data-persistence--backups)
 [![Self-Contained](https://img.shields.io/badge/100%25-Self--Contained%20%28Zero%20GPU%29-10b981)](#why-learnaboutai)
+[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 
 </div>
 
@@ -28,6 +29,7 @@
 - [Optional Future Local LLM (Ollama) Hookup](#optional-future-local-llm-ollama-hookup)
 - [Local Development](#local-development)
 - [Security & Privacy Design](#security--privacy-design)
+- [License](#license)
 
 ---
 
@@ -230,3 +232,9 @@ npm --prefix client run dev
 - **Non-Root Container Runtime:** The production image runs as the unprivileged `node` user with a built-in Docker `HEALTHCHECK`.
 - **Safe PIN Handling:** Optional 4-digit profile PINs are hashed server-side with per-profile random salts via `crypto.scryptSync` and verified with `crypto.timingSafeEqual`; `pin_hash` is never returned in API responses.
 - **Parameterized SQL Everywhere:** All SQLite queries use parameterized placeholders (`?`).
+
+---
+
+## License
+
+This project is licensed under the **GNU General Public License v3.0 (GPL-3.0)** — see the [LICENSE](LICENSE) file for full details.
