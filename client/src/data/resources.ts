@@ -311,12 +311,10 @@ export function openPrintableHandout(title: string, markdownContent: string) {
   <pre>${escaped}</pre>
 </body>
 </html>`;
-  const win = window.open('', '_blank', 'noopener,noreferrer');
-  if (win) {
-    win.document.open();
-    win.document.write(html);
-    win.document.close();
-  }
+  const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  window.open(url, '_blank', 'noopener,noreferrer');
+  window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }
 
 export function buildMasteryCertificateSvg(
