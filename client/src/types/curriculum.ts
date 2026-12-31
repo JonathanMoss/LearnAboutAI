@@ -1,0 +1,115 @@
+export type ReadingLevel = 'explorer' | 'standard' | 'pro';
+
+export interface DepthText {
+  explorer: string;
+  standard: string;
+  pro: string;
+}
+
+export interface LessonCallout {
+  label: string;
+  text: string;
+  tone: 'tip' | 'warning' | 'aha';
+}
+
+export interface LessonSection {
+  id: string;
+  title: string;
+  tagline: string;
+  body: DepthText;
+  keyTakeaway: DepthText;
+  realWorldExample: string;
+  bullets?: string[];
+  callout?: LessonCallout;
+}
+
+export interface QuizQuestionVariant {
+  prompt: string;
+  options: string[];
+  correctIndex: number;
+  explanation: string;
+}
+
+export interface QuizQuestion extends QuizQuestionVariant {
+  id: string;
+  sectionId: string;
+  retryVariant?: QuizQuestionVariant;
+}
+
+export type LabType =
+  | 'classifier'
+  | 'neural-net'
+  | 'maze-mouse'
+  | 'walking-bots'
+  | 'llm-studio'
+  | 'local-llm-hardware'
+  | 'agent-loop'
+  | 'mcp-sandbox'
+  | 'corporate-safeguards'
+  | 'ai-coding-studio'
+  | 'real-world-projects';
+
+export interface ReferenceLink {
+  title: string;
+  url: string;
+  note: string;
+}
+
+export interface ModuleDefinition {
+  id: string;
+  order: number;
+  shortTitle: string;
+  title: string;
+  subtitle: string;
+  track: 'core' | 'corporate' | 'coding';
+  prerequisites: string[];
+  estimatedMinutes: number;
+  badgeName: string;
+  badgeIcon: string;
+  accent: string;
+  labType: LabType;
+  labTitle: string;
+  labGoal: string;
+  sections: LessonSection[];
+  quiz: QuizQuestion[];
+  references?: ReferenceLink[];
+}
+
+export interface Profile {
+  id: string;
+  name: string;
+  avatar: string;
+  color: string;
+  readingLevel: ReadingLevel;
+  includeCorporate: boolean;
+  includeCoding: boolean;
+  hasPin: boolean;
+  createdAt: string;
+}
+
+export interface ModuleProgressState {
+  moduleId: string;
+  mastered: boolean;
+  masteredAt: string | null;
+  bestScore: number;
+  totalQuestions: number;
+  attempts: number;
+  pendingReviewSections: string[];
+  lastMissedQuestionIds: string[];
+}
+
+export interface QuizAttemptSummary {
+  id: string;
+  moduleId: string;
+  score: number;
+  total: number;
+  passed: boolean;
+  missedSections: string[];
+  createdAt: string;
+}
+
+export interface ProgressSnapshot {
+  completedSections: Record<string, string[]>;
+  modules: Record<string, ModuleProgressState>;
+  recentAttempts: QuizAttemptSummary[];
+}

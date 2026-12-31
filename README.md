@@ -1,0 +1,232 @@
+<div align="center">
+
+# 🧠 LearnAboutAI — Family AI Academy
+
+**A self-hosted, single-container Docker learning platform that takes learners from ages 11 to 52 from core AI intuition to hands-on mastery of Neural Networks, Reinforcement Learning, Neuroevolution, LLMs, Local AI Hardware, Agents, MCP, Real-World Projects, Corporate Safeguards, and AI-Assisted Coding.**
+
+[![Docker](https://img.shields.io/badge/Docker-Single%20Container-2496ED?logo=docker&logoColor=white)](#quick-start-docker--home-lab)
+[![Node.js](https://img.shields.io/badge/Node.js-22%20LTS-339933?logo=node.js&logoColor=white)](#architecture)
+[![React](https://img.shields.io/badge/React-19%20%2B%20TypeScript-61DAFB?logo=react&logoColor=black)](#architecture)
+[![SQLite](https://img.shields.io/badge/Storage-Built--in%20SQLite-003B57?logo=sqlite&logoColor=white)](#data-persistence--backups)
+[![Self-Contained](https://img.shields.io/badge/100%25-Self--Contained%20%28Zero%20GPU%29-10b981)](#why-learnaboutai)
+
+</div>
+
+---
+
+## Table of Contents
+
+- [Why LearnAboutAI?](#why-learnaboutai)
+- [Key Features](#key-features)
+- [11-Module Curriculum & Interactive Labs](#11-module-curriculum--interactive-labs)
+- [Mastery Quiz & Mandatory Remediation Loop](#mastery-quiz--mandatory-remediation-loop)
+- [Downloadable Family Toolkit & Certificates](#downloadable-family-toolkit--certificates)
+- [Quick Start (Docker / Home Lab)](#quick-start-docker--home-lab)
+- [Architecture](#architecture)
+- [Data Persistence & Backups](#data-persistence--backups)
+- [Accuracy & Automated Verification](#accuracy--automated-verification)
+- [Optional Future Local LLM (Ollama) Hookup](#optional-future-local-llm-ollama-hookup)
+- [Local Development](#local-development)
+- [Security & Privacy Design](#security--privacy-design)
+
+---
+
+## Why LearnAboutAI?
+
+AI is reshaping school, work, home labs, and software engineering—yet most resources are either too shallow ("just type better prompts") or too academic (dense graduate math). **LearnAboutAI** bridges the gap for the whole household:
+
+- **Built for Ages 11 to 52:** Every walkthrough section adapts seamlessly between **Explorer** (visual analogies for ages ~11–14), **Standard** (clear everyday depth), and **Pro** (technical, architectural, and workplace depth).
+- **Learn by Seeing & Tweaking:** All 11 interactive labs run at 60 FPS directly in the browser—no server GPU or external API keys required.
+- **100% Private on Your Home Lab:** Runs cleanly on a mini-PC, NAS, Linux server, or ARM64 Raspberry Pi in one lightweight Docker container.
+
+---
+
+## Key Features
+
+- **Netflix-Style Family Profiles:** Local profiles with custom avatars, accent colors, reading depth presets, optional salted-`scrypt` 4-digit PINs, and per-profile switches for the optional **Corporate AI** and **AI Coding** tracks.
+- **Visual Skill Tree & Mastery Badges:** Tiered progression map tracking section completion, quiz scores, flagged reviews, and earned badges.
+- **11 Guided Walkthroughs + 11 Live Simulations:** Including a drawable Q-Learning **Maze Mouse**, 24-bot **Neuroevolution Walking Bots**, **Local LLM Hardware & Speed Simulator**, **Mini-LLM Tokenizer & Attention Studio**, **Agent Loop & Token-Cost Estimator**, **MCP JSON-RPC Sandbox**, and a **Real-World 3D OpenSCAD / Home Assistant / Game Studio**.
+- **Mastery Quizzes with Mandatory Remediation:** Missed answers lock quiz retry (enforced both in the UI and with HTTP `409` on the backend) until the learner revisits and confirms the exact linked tutorial section—then unlocks fresh variant questions!
+- **Downloadable Toolkit & Certificates:** Export printable cheat sheets, a starter `AGENTS.md` file, real 3D-printable `.scad` models, Home Assistant `.yaml` automations, per-module study guides, and personalized SVG Mastery Certificates.
+- **System / Light / Dark Theme Support:** Follows your OS color scheme by default with a 3-state override (`System` / `Light` / `Dark`).
+
+---
+
+## 11-Module Curriculum & Interactive Labs
+
+```mermaid
+flowchart TD
+    M1["1. AI & ML Basics"] --> M2["2. Neural Networks"]
+    M2 --> M3["3. Maze Mouse (RL)"]
+    M2 --> M4["4. Walking Bots (Evolution)"]
+    M2 --> M5["5. LLMs & Transformers"]
+    M5 --> M6["6. Local LLMs & Hardware"]
+    M5 --> M7["7. AI Agents & Costs"]
+    M7 --> M8["8. MCP Protocol"]
+    M6 --> M11["11. Real-World AI & Maker Projects"]
+    M7 --> M11
+    M6 --> M9["9. Corporate AI & Safeguards (Track)"]
+    M7 --> M9
+    M8 --> M10["10. AI-Assisted Coding (Track)"]
+```
+
+| # | Module | Track | Badge | Interactive Browser Lab |
+|---|---|---|---|---|
+| **1** | **What is AI & Machine Learning?** | Core | Pattern Seeker | **Pattern Classifier Sandbox:** Linear vs. K=1 (overfitting) vs. K=5 with held-out test diamonds |
+| **2** | **Neural Networks & Deep Learning** | Core | Network Architect | **Live Neural Net Playground:** Real backpropagation on XOR/AND/OR with live activations, 2D surface & loss curve |
+| **3** | **Reinforcement Learning: The Maze Mouse** | Core | Maze Master | **AI Maze Mouse (Q-Learning):** Editable walls/traps/cheese, live Q-value heatmap arrows, $\epsilon$/$\alpha$/$\gamma$/speed sliders & `+50 Episodes` burst |
+| **4** | **Neuroevolution & Natural Selection: Walking Bots** | Core | Evolutionary Engineer | **Walking Bots Physics Lab:** 24 neural-net stick walkers evolving across generations (Earth/Mars/Moon), live leader motor firing & fitness graph |
+| **5** | **Language Models & Transformers (LLMs)** | Core | Transformer Whisperer | **Mini-LLM Studio:** Live subword Tokenizer (with token economics), Self-Attention spotlight & Temperature probability sampler |
+| **6** | **Running Local LLMs & AI Hardware** | Core | Home Lab Alchemist | **Local LLM Hardware & Speed Simulator:** Hardware presets, `FP16`–`Q3` quantization, VRAM + KV-cache breakdown bar & live streaming tokens/sec preview |
+| **7** | **AI Agents & The Modern Agent Landscape** | Core | Agent Commander | **Agent Loop & Cost Studio:** Plan → Act → Observe → Reflect → Human Approval loop, Available Agents Pros/Cons/Cost matrix & Token-Cost Estimator |
+| **8** | **Model Context Protocol (MCP)** | Core | Protocol Connector | **MCP Host / Client / Server Sandbox:** Plug/unplug mock MCP servers, live JSON-RPC trace & interactive Approve/Deny Host Permission Gate |
+| **9** | **Using AI in a Corporate Context & Safeguards** | Corporate | AI Guardian | **Corporate Safeguards Lab:** Interactive PII/secret redaction bench, indirect prompt-injection defense & Green/Amber/Red data triage |
+| **10** | **Best Practices: AI-Assisted Coding** | Coding | AI Software Craftsperson | **AI Coding Workflow Studio:** Code Diff Detective (spot SQLi, slopsquatting & gutted test assertions) + Vibe vs. Spec-First comparison |
+| **11** | **Real-World AI: Humanity, Smart Homes & Maker Projects** | Core | Real-World Builder | **Real-World Project Studio:** Downloadable parametric 3D-printable OpenSCAD (`.scad`), Home Assistant `.yaml` builder, family game specs & Humanity Impact explorer |
+
+---
+
+## Mastery Quiz & Mandatory Remediation Loop
+
+Every module concludes with a 5-question multiple-choice Mastery Quiz (`55 primary questions + 55 fresh retry variants = 110 questions` total):
+
+1. Every quiz question maps directly to the exact `sectionId` that teaches that concept.
+2. Scoring **5/5** awards the module's **Mastery Badge**.
+3. Missing any question flags its linked section(s) for review and **locks quiz retries** (enforced on both client and server via HTTP `409 Conflict`).
+4. Learners click **Review This Section**, revisit the highlighted concept & Key Takeaway, confirm review, and immediately unlock fresh variant questions to earn mastery.
+
+---
+
+## Downloadable Family Toolkit & Certificates
+
+Open **Resources** from the top navigation bar (or **Study Guide** inside any module) to download or print:
+
+- **Personalized Mastery Certificate (`.svg`)** displaying the learner's name, mastered badges, reading depth, and issue date
+- **Family AI Quick-Reference Poster & Glossary** (`.md` + Print/PDF view)
+- **Local LLM Hardware & Quantization Sizing Cheat Sheet** (`.md` + Print/PDF view)
+- **Available AI Agents: Pros, Cons & Cost Comparison Sheet** (`.md` + Print/PDF view)
+- **Family & Workplace AI Safety Charter** (`.md` + Print/PDF view)
+- **Starter `AGENTS.md` Rules File** ready to drop into real software repositories
+- **Home Lab, 3D Printing & Game Creation Prompt Pack** (`.md` + Print/PDF view)
+- **Per-Module Study Guides (`.md`)** dynamically tailored to your chosen `Explorer` / `Standard` / `Pro` depth + JSON progress export
+
+---
+
+## Quick Start (Docker / Home Lab)
+
+### Prerequisites
+- Docker and Docker Compose (`docker compose`) on any `x86_64` or `ARM64` host (Linux server, NAS, mini-PC, Raspberry Pi, macOS, or Windows).
+
+### 1. Clone & Start
+```bash
+git clone https://github.com/JonathanMoss/LearnAboutAI.git
+cd LearnAboutAI
+docker compose up -d --build
+```
+
+### 2. Open in Your Browser
+Visit **http://localhost:3000** (or `http://<your-server-ip>:3000` from any tablet or laptop on your home LAN).
+
+### Custom Port
+If port `3000` is already in use on your home lab:
+```bash
+APP_PORT=8080 docker compose up -d --build
+```
+
+### Updating to Latest Changes
+```bash
+git pull
+docker compose up -d --build
+```
+Your family profiles and progress persist safely inside the named Docker volume `learnai_data`.
+
+---
+
+## Architecture
+
+```text
+LearnAboutAI/
+├── Dockerfile                  # 3-stage build (verify + Vite build -> Server tsc -> Slim Node 22 runtime)
+├── docker-compose.yml          # One-command home lab deployment + persistent learnai_data volume
+├── server/
+│   └── src/
+│       ├── index.ts            # Express server serving /api/* + compiled SPA + /api/health
+│       ├── db.ts               # Built-in Node 22 node:sqlite (WAL mode, zero native C++ addons)
+│       ├── routes/
+│       │   ├── profiles.ts     # Profile CRUD + salted scrypt PIN verification
+│       │   └── progress.ts     # Section progress, quiz grading, 409 remediation lock & badges
+│       └── llm/provider.ts     # Optional future Ollama / OpenAI adapter hook (disabled by default)
+└── client/
+    ├── scripts/
+    │   └── verify-curriculum.ts # Automated curriculum integrity & simulation convergence tests
+    └── src/
+        ├── data/               # 11 adaptive modules, verified primary references & downloadable toolkit
+        ├── components/         # ProfilePicker, SkillTree, ModuleView, QuizPanel, ResourcesHub
+        └── components/labs/    # 11 interactive Canvas/UI labs
+```
+
+---
+
+## Data Persistence & Backups
+
+All profiles, badges, section completions, and quiz history live in `/app/data/learnai.db` inside the named Docker volume `learnai_data`.
+
+- **Back up the SQLite database:**
+  ```bash
+  docker cp learn-about-ai:/app/data/learnai.db ./learnai-backup-$(date +%F).db
+  ```
+- **Inspect container health:**
+  ```bash
+  curl http://localhost:3000/api/health
+  ```
+
+---
+
+## Accuracy & Automated Verification
+
+Every Docker build automatically runs `npm run verify` ([`client/scripts/verify-curriculum.ts`](client/scripts/verify-curriculum.ts)) before compiling the production bundle, validating:
+
+- **Curriculum Integrity:** All 11 modules, 55 primary questions, 55 retry variants, zero broken `sectionId` remediation links, valid prerequisites, and authoritative primary-source references on every module.
+- **Simulation Mathematical Accuracy:**
+  - Neural Network XOR backpropagation converges (`MSE < 0.02`).
+  - Local LLM VRAM & KV-cache sizing formulas match real GGUF footprints (e.g., `8B Q4_K_M` fits 8 GB VRAM, `14B Q4_K_M @ 16K` fits 12 GB VRAM, `14B Q4_K_M @ 128K` exceeds 12 GB due to KV cache).
+  - Q-Learning Maze Mouse converges reliably to a short path on the maze grid.
+
+---
+
+## Optional Future Local LLM (Ollama) Hookup
+
+LearnAboutAI runs **100% offline and self-contained** by default. When you are ready to connect a local Ollama instance on your home lab for future live-model extensions, uncomment these lines in [`docker-compose.yml`](docker-compose.yml):
+
+```yaml
+environment:
+  - LLM_PROVIDER=ollama
+  - OLLAMA_BASE_URL=http://host.docker.internal:11434
+  - OLLAMA_MODEL=llama3.2
+```
+
+---
+
+## Local Development
+
+Requires Node.js 22+:
+
+```bash
+# Terminal 1 — Backend API (port 3000)
+npm --prefix server install
+npm --prefix server run dev
+
+# Terminal 2 — Frontend Vite Dev Server (port 5173, proxied to /api)
+npm --prefix client install
+npm --prefix client run verify
+npm --prefix client run dev
+```
+
+---
+
+## Security & Privacy Design
+
+- **Zero Telemetry & Zero External Calls:** All lessons, simulations, quizzes, and downloads run locally on your LAN.
+- **Non-Root Container Runtime:** The production image runs as the unprivileged `node` user with a built-in Docker `HEALTHCHECK`.
+- **Safe PIN Handling:** Optional 4-digit profile PINs are hashed server-side with per-profile random salts via `crypto.scryptSync` and verified with `crypto.timingSafeEqual`; `pin_hash` is never returned in API responses.
+- **Parameterized SQL Everywhere:** All SQLite queries use parameterized placeholders (`?`).

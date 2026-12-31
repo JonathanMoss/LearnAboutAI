@@ -1,0 +1,22 @@
+services:
+  learn-about-ai:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: learn-about-ai
+    restart: unless-stopped
+    ports:
+      - "${APP_PORT:-3000}:3000"
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - DB_PATH=/app/data/learnai.db
+      # Optional future live LLM hookup (100% self-contained & disabled by default):
+      # - LLM_PROVIDER=ollama
+      # - OLLAMA_BASE_URL=http://host.docker.internal:11434
+      # - OLLAMA_MODEL=llama3.2
+    volumes:
+      - learnai_data:/app/data
+
+volumes:
+  learnai_data:
