@@ -83,14 +83,14 @@ flowchart TD
 | **7** | **AI Agents & The Modern Agent Landscape** | Core | Agent Commander | **Agent Loop & Cost Studio:** Plan → Act → Observe → Reflect → Human Approval loop, Available Agents Pros/Cons/Cost matrix & Token-Cost Estimator |
 | **8** | **Model Context Protocol (MCP)** | Core | Protocol Connector | **MCP Host / Client / Server Sandbox:** Plug/unplug mock MCP servers, live JSON-RPC trace & interactive Approve/Deny Host Permission Gate |
 | **9** | **Using AI in a Corporate Context & Safeguards** | Corporate | AI Guardian | **Corporate Safeguards Lab:** Interactive PII/secret redaction bench, indirect prompt-injection defense & Green/Amber/Red data triage |
-| **10** | **Best Practices: AI-Assisted Coding** | Coding | AI Software Craftsperson | **AI Coding Workflow Studio:** Code Diff Detective (spot SQLi, slopsquatting & gutted test assertions) + Vibe vs. Spec-First comparison |
+| **10** | **Best Practices: AI-Assisted Coding** | Coding | AI Software Craftsperson | **AI Coding Workflow Studio:** Interactive Dev Prompt & Test-Regime Builder (live 0–100 score + risk audit), Code Diff Detective (SQLi, slopsquatting & gutted assertions) & Vibe vs. Spec-First comparison |
 | **11** | **Real-World AI: Humanity, Smart Homes & Maker Projects** | Core | Real-World Builder | **Real-World Project Studio:** Downloadable parametric 3D-printable OpenSCAD (`.scad`), Home Assistant `.yaml` builder, family game specs & Humanity Impact explorer |
 
 ---
 
 ## Mastery Quiz & Mandatory Remediation Loop
 
-Every module concludes with a 5-question multiple-choice Mastery Quiz (`55 primary questions + 55 fresh retry variants = 110 questions` total):
+Every module concludes with a Mastery Quiz (`57 primary questions + 57 fresh retry variants = 114 questions` total):
 
 1. Every quiz question maps directly to the exact `sectionId` that teaches that concept.
 2. Scoring **5/5** awards the module's **Mastery Badge**.
@@ -109,6 +109,7 @@ Open **Resources** from the top navigation bar (or **Study Guide** inside any mo
 - **Available AI Agents: Pros, Cons & Cost Comparison Sheet** (`.md` + Print/PDF view)
 - **Family & Workplace AI Safety Charter** (`.md` + Print/PDF view)
 - **Starter `AGENTS.md` Rules File** ready to drop into real software repositories
+- **AI Software Dev Prompt & Testing Regime Cheat Sheet** (`.md` + Print/PDF view)
 - **Home Lab, 3D Printing & Game Creation Prompt Pack** (`.md` + Print/PDF view)
 - **Per-Module Study Guides (`.md`)** dynamically tailored to your chosen `Explorer` / `Standard` / `Pro` depth + JSON progress export
 
@@ -188,7 +189,7 @@ All profiles, badges, section completions, and quiz history live in `/app/data/l
 
 Every Docker build automatically runs `npm run verify` ([`client/scripts/verify-curriculum.ts`](client/scripts/verify-curriculum.ts)) before compiling the production bundle, validating:
 
-- **Curriculum Integrity:** All 11 modules, 55 primary questions, 55 retry variants, zero broken `sectionId` remediation links, valid prerequisites, and authoritative primary-source references on every module.
+- **Curriculum Integrity:** All 11 modules, 57 primary questions, 57 retry variants, zero broken `sectionId` remediation links, valid prerequisites, and authoritative primary-source references on every module.
 - **Simulation Mathematical Accuracy:**
   - Neural Network XOR backpropagation converges (`MSE < 0.02`).
   - Local LLM VRAM & KV-cache sizing formulas match real GGUF footprints (e.g., `8B Q4_K_M` fits 8 GB VRAM, `14B Q4_K_M @ 16K` fits 12 GB VRAM, `14B Q4_K_M @ 128K` exceeds 12 GB due to KV cache).

@@ -227,16 +227,16 @@ export const APPLIED_TRACK_MODULES: ModuleDefinition[] = [
     order: 10,
     shortTitle: 'AI Coding Mastery',
     title: 'Best Practices: Creating, Updating & Managing Code with AI',
-    subtitle: 'Move beyond fragile "vibe coding" to disciplined specs, clean context, small diffs, tests, and safe refactoring.',
+    subtitle: 'Master dev prompting, testing coverage & verification regimes, collaborative AI workflows, small diffs, and safe code review.',
     track: 'coding',
     prerequisites: ['m8'],
-    estimatedMinutes: 15,
+    estimatedMinutes: 18,
     badgeName: 'AI Software Craftsperson',
     badgeIcon: 'Code2',
     accent: '#a855f7',
     labType: 'ai-coding-studio',
     labTitle: 'AI Coding Workflow Studio',
-    labGoal: 'Step through realistic coding tasks—compare vague prompts vs. spec-first engineering, spot subtle AI bugs in code diffs, and verify with tests!',
+    labGoal: 'Assemble a high-precision dev prompt & testing regime with live risk scoring, spot subtle AI bugs in code diffs, and compare vibe vs. spec-first engineering!',
     sections: [
       {
         id: 'm10-s1',
@@ -258,6 +258,30 @@ export const APPLIED_TRACK_MODULES: ModuleDefinition[] = [
         realWorldExample: 'Notice how we built this very LearnAboutAI app: we clarified requirements, wrote an implementation plan first, and built cleanly in modular phases!',
       },
       {
+        id: 'm10-s5',
+        title: 'The Software Dev Prompt Blueprint & Working With AI',
+        tagline: 'How to structure prompts that get clean code on the first pass—and how to steer AI without fighting it.',
+        body: {
+          explorer:
+            'Talking to a coding AI works best when you give it a clear 5-part recipe instead of one fuzzy sentence:\n1. **Where to look:** Name the exact file or feature you are working on.\n2. **What "finished" looks like:** Describe the exact buttons, behavior, or output you want.\n3. **Rules & off-limits areas:** Say what NOT to break or change.\n4. **Plan first:** Tell the AI "Ask me questions or share your short plan before editing files!"\n5. **How to check it:** Name the test or build command it should run.\n\nPro tip: If an AI gets stuck in a loop trying 3 broken fixes in a row, don\'t argue for 20 messages—reset to your Git checkpoint and write a cleaner prompt!',
+          standard:
+            'Great AI coding prompts follow a repeatable **5-Part Engineering Blueprint**:\n1. **Context & Target Scope:** Point to exact files, existing patterns, and types to follow.\n2. **Goal & Acceptance Criteria:** Concrete observable outcomes ("Returns 409 if review is pending; persists across restart").\n3. **Constraints & Non-Goals:** Explicitly state what NOT to touch, dependency limits, and security/performance rules.\n4. **Collaboration Mode:** Start complex work in **Plan / Ask mode** ("Ask clarifying questions and propose a concise plan before editing"); switch to **Edit mode** only once aligned.\n5. **Verification Command:** Specify the exact test, typecheck, and build commands required before declaring done.\n\n**Working effectively with AI day-to-day:**\n• **Steer early, revert decisively:** If an agent spirals after 2–3 failed patch attempts, revert to your Git checkpoint and restart with clearer context rather than polluting the thread.\n• **Use a Fresh-Session Skeptical Reviewer:** Open a clean chat and ask the AI to audit your git diff purely as a skeptical QA/security engineer looking for bugs and missing edge cases!',
+          pro:
+            'Prompt engineering for software development is **specification compression**: eliminate ambiguity at the interface boundary so the model\'s degrees of freedom align with your architecture.\n\nEffective human-AI collaboration separates **divergent exploration** (Ask/Plan mode: surfacing trade-offs, invariants, and failure modes before touching files) from **convergent execution** (bounded Agent Edit mode against deterministic verification oracles). Counteract confirmation bias and context drift with two habits: (1) hard rollback + clean re-prompting when a debugging trajectory degrades, and (2) independent fresh-context adversarial review of diffs and test suites.',
+        },
+        keyTakeaway: {
+          explorer: 'Use a 5-part coding prompt (files, finish line, off-limits rules, plan first, check command)—and if AI gets tangled, roll back and re-prompt cleanly!',
+          standard: 'Combine the 5-part Dev Prompt Blueprint (context, acceptance criteria, constraints, plan-first mode, verification) with decisive Git rollbacks and fresh-context diff review.',
+          pro: 'Separate Plan mode from bounded Agent execution, specify explicit contracts and non-goals upfront, rollback degrading trajectories early, and run independent adversarial diff reviews.',
+        },
+        realWorldExample: 'Ending a feature prompt with "List any assumptions or edge cases and show a 5-line plan before editing code" catches 80% of architectural misunderstandings in 30 seconds.',
+        callout: {
+          label: 'The 2-Attempt Rollback Rule',
+          text: 'If an AI fails to fix a bug after 2–3 tries, stop patching on top of patches! Reset to your clean Git checkpoint, inspect the real error, and start a fresh prompt with the root cause.',
+          tone: 'tip',
+        },
+      },
+      {
         id: 'm10-s2',
         title: 'Context Hygiene & Project Instruction Files',
         tagline: 'Giving AI the exact right files and rules—without drowning its context window.',
@@ -275,6 +299,36 @@ export const APPLIED_TRACK_MODULES: ModuleDefinition[] = [
           pro: 'Curated repo instructions, focused context windows, and milestone session resets prevent context pollution and stylistic drift.',
         },
         realWorldExample: 'Adding a 25-line `AGENTS.md` stating "Use TypeScript strict mode, run `npm test` after edits, and never commit `.env`" immediately eliminates dozens of repeated AI mistakes.',
+      },
+      {
+        id: 'm10-s6',
+        title: 'Specifying Testing Coverage & Verification Regimes',
+        tagline: 'Why "write some tests" isn\'t enough—and how to specify a rock-solid testing regime in your prompt.',
+        body: {
+          explorer:
+            'If you just tell an AI "Write tests for my app," it often writes super easy tests that only check when everything goes smoothly—like testing a bike brake only while parked!\n\nInstead, tell the AI the exact **Testing Checklist** you want:\n• **Normal cases** (happy path)\n• **Tricky edge cases** (empty lists, zero, huge numbers, weird text)\n• **Error cases** (wrong password, missing item, network unplugged)\n• **Real checks:** Make sure tests check the REAL behavior instead of faking everything!',
+          standard:
+            'Leaving testing vague produces **"Vanity Coverage"**—high percentage numbers achieved by mocking away the real code or testing only easy happy paths while real bugs slip through.\n\nSpecify a complete **Testing Regime** right inside your prompt or `AGENTS.md`:\n1. **Layer the Testing Pyramid:**\n   • *Unit Tests:* Fast checks on pure business logic, math, parsers, and boundary conditions.\n   • *Integration / API Tests:* Real database, routes, auth, and HTTP status codes (`200`, `400`, `401`, `404`, `409`).\n   • *E2E / Smoke Tests:* Critical user flows running against the real built app or container.\n   • *Static Gates:* Strict TypeScript (`tsc --noEmit`), linter, and build checks.\n2. **Demand Edge & Negative Paths:** Explicitly require empty/null inputs, boundary limits, duplicate submissions, unauthorized calls, and failure/rollback behavior.\n3. **Set Meaningful Coverage & Anti-Mock Rules:** Target strong branch coverage (e.g., ≥80% on core logic, 100% on auth/billing/validation) while forbidding tests that mock away the unit under test.\n4. **Red-Green TDD for Bugs:** Prompt *"First write a failing test reproducing the bug and show the failure output; then apply the minimal fix and prove all tests pass."*',
+          pro:
+            'Treat the testing regime as a first-class contract in every engineering prompt. Line coverage alone is a weak proxy for defect detection; explicitly specify **behavioral & branch coverage** across four axes:\n• **Determinism & Isolation:** Ephemeral test DBs/fixtures, deterministic clocks/seeds, zero flaky network dependencies.\n• **Equivalence Classes & Boundaries:** Happy paths, boundary extremes, malformed schemas, concurrency/idempotency, and authorization denials.\n• **Contract & Regression Fidelity:** Integration tests against real SQLite/Postgres or HTTP boundaries rather than brittle mock-everything unit tests that mirror implementation details.\n• **Verification Integrity:** Enforce Red-Green bug reproduction, full-suite execution (`unit + integration + typecheck + build`), and strict prohibition on weakening assertions or skipping failing specs.',
+        },
+        keyTakeaway: {
+          explorer: 'Don\'t just say "write tests"—ask for normal cases, tricky edge cases, and error cases against the real code!',
+          standard: 'Specify a layered testing regime (unit, integration, E2E, static checks) with explicit edge/error cases, anti-over-mocking rules, and Red-Green TDD for bug fixes.',
+          pro: 'Prevent vanity coverage by prompting for layered deterministic tests covering boundary/negative paths, real integration contracts, branch coverage targets, and Red-Green bug reproduction.',
+        },
+        realWorldExample: 'When we verified LearnAboutAI\'s Docker container, we tested not just "create profile works," but also wrong PIN rejection, HTTP 409 remediation lock enforcement, and SQLite persistence across a full container restart!',
+        bullets: [
+          'Unit Layer: Pure functions, calculations, edge/null/boundary inputs',
+          'Integration Layer: Real API routes, SQLite queries, 400/401/404/409 error paths',
+          'E2E / Smoke Layer: Live app & Docker healthcheck + critical user flows',
+          'Static Layer: Strict typechecking (tsc --noEmit), linting & dependency audit',
+        ],
+        callout: {
+          label: 'Beware "Vanity Coverage"',
+          text: '100% line coverage with mocked-out logic and zero negative/error tests gives false confidence. Always prompt for boundary cases, failure paths, and real behavioral assertions!',
+          tone: 'warning',
+        },
       },
       {
         id: 'm10-s3',
@@ -439,6 +493,54 @@ export const APPLIED_TRACK_MODULES: ModuleDefinition[] = [
           ],
           correctIndex: 0,
           explanation: 'Reproducing with a failing test first proves the bug exists and proves your minimal fix truly solved it without regressions.',
+        },
+      },
+      {
+        id: 'm10-q6',
+        sectionId: 'm10-s5',
+        prompt: 'An AI coding agent has failed 3 times in a row to fix a tricky bug, piling patch upon patch and getting more confused. What is the best next move?',
+        options: [
+          'Keep arguing in the same chat for 20 more turns until it guesses right',
+          'Reset cleanly to your Git checkpoint, inspect the real root cause, and start a fresh prompt with clear context and constraints',
+          'Disable the failing test so the error disappears',
+          'Delete the entire repository and switch programming languages',
+        ],
+        correctIndex: 1,
+        explanation: 'Rolling back to a clean Git checkpoint and re-prompting in a fresh context avoids polluted dead-end history and produces far cleaner fixes.',
+        retryVariant: {
+          prompt: 'Which 5 elements belong in a high-precision software development prompt?',
+          options: [
+            'Target files/context, clear acceptance criteria, explicit constraints/non-goals, plan-first interaction mode, and exact verification commands',
+            'Only a 3-word goal with zero constraints',
+            'All passwords from `.env`, no file names, and high temperature',
+            'A request to rewrite every file in the project at once without running tests',
+          ],
+          correctIndex: 0,
+          explanation: 'Giving target context, acceptance criteria, constraints, a plan-first gate, and verification commands eliminates guesswork before code is written.',
+        },
+      },
+      {
+        id: 'm10-q7',
+        sectionId: 'm10-s6',
+        prompt: 'Why is simply telling an AI "Write tests for 100% coverage" often risky ("Vanity Coverage")?',
+        options: [
+          'Because tests cannot run on Linux',
+          'Because the AI may mock away real logic and test only easy happy paths, hitting a high % while missing boundary, edge, and error-path bugs',
+          'Because 100% coverage always breaks CSS styling',
+          'Because TypeScript forbids writing unit tests',
+        ],
+        correctIndex: 1,
+        explanation: 'Coverage percentages alone do not guarantee quality; prompts must specify boundary cases, negative/error paths (400/401/409), and real behavioral assertions.',
+        retryVariant: {
+          prompt: 'How should you specify a strong testing regime when prompting an AI to build a new API endpoint?',
+          options: [
+            'Ask only for one happy-path test and skip static typechecking',
+            'Specify layered tests: unit tests for logic/boundaries, integration tests against the real DB covering error codes (400/404/409), strict typecheck, and no weakening assertions',
+            'Tell the AI to mock the entire function under test so it always returns true',
+            'Skip automated tests and eyeball the code once',
+          ],
+          correctIndex: 1,
+          explanation: 'Layered testing (unit + real integration + edge/negative paths + static typecheck) catches bugs that shallow happy-path tests miss.',
         },
       },
     ],

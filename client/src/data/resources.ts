@@ -161,6 +161,65 @@ Never let an AI agent combine all three without human confirmation:
 `,
   },
   {
+    id: 'dev-prompt-testing-guide',
+    title: 'AI Software Dev Prompt & Testing Regime Cheat Sheet',
+    subtitle: 'Copy-paste 5-part software dev prompt template, layered testing-coverage regime table, Red-Green TDD bug-fix prompt, and skeptical reviewer workflow.',
+    category: 'Coding',
+    filename: 'LearnAboutAI-AI-Dev-Prompt-and-Testing-Guide.md',
+    mime: 'text/markdown;charset=utf-8',
+    printable: true,
+    content: `# AI Software Dev Prompting & Testing Regime Cheat Sheet
+*Last verified: ${CURRICULUM_VERIFIED_DATE}*
+
+## 1. The 5-Part Software Dev Prompt Blueprint
+\`\`\`text
+Goal: <1–2 sentences stating the exact feature, bug fix, or refactor>
+
+Context & Scope:
+- Inspect and follow patterns in: <exact file paths / modules>
+- Do NOT touch unrelated files.
+
+Acceptance Criteria ("Done" looks like):
+- <Observable behavior 1>
+- <Observable behavior 2 & error behavior>
+
+Constraints & Non-Goals:
+- No new dependencies without asking first.
+- Security/invariants: <e.g., parameterized SQL, no secrets, pure functions>.
+
+Collaboration & Testing Regime:
+- First list assumptions/edge cases and propose a concise plan; wait for approval before editing.
+- Write unit tests (boundaries, nulls, extremes) + integration tests (real DB/API + 400/404/409 error paths).
+- Do NOT mock away the logic under test and NEVER weaken/delete existing assertions.
+- Run <exact typecheck, lint, test & build commands> and report exact results.
+\`\`\`
+
+## 2. Specifying Your Testing Coverage Regime (Avoiding "Vanity Coverage")
+| Test Layer | What to Ask AI to Verify | Classic AI Pitfall to Prevent |
+|---|---|---|
+| **Unit Tests** | Pure logic, math, parsers, empty/null/max boundaries | Testing only one easy "happy path" input |
+| **Integration / API** | Real DB queries, auth, HTTP 400/401/404/409, persistence | Mocking out the database or function under test |
+| **E2E / Smoke** | Critical user flow against the real built app/container | Skipping live runtime/build checks |
+| **Static Gates** | Strict TypeScript (\`tsc --noEmit\`), linter, dependency audit | Introducing \`any\` casts or hallucinated packages |
+
+## 3. Red-Green TDD Bug-Fix Prompt
+\`\`\`text
+Bug: <exact reproduction steps & observed vs. expected behavior>
+Process:
+1. Reproduce the bug with a minimal failing automated test first and show me the failure output.
+2. Explain the root cause in 2–3 sentences.
+3. Implement the smallest clean fix without altering existing test assertions.
+4. Run the full test suite and typecheck to confirm zero regressions.
+\`\`\`
+
+## 4. Working Collaboratively With AI Day-to-Day
+- **Plan Mode First, Edit Mode Second:** Resolve architecture and edge cases *before* touching 10 files.
+- **Git Checkpoint Before Every Task:** Commit clean state so \`git diff\` isolates AI changes cleanly.
+- **The 2-Attempt Rollback Rule:** If an AI loops on a bug after 2–3 patches, revert to your Git checkpoint and start a fresh thread with cleaner context instead of arguing for 15 turns.
+- **Fresh-Session Skeptical Reviewer:** Paste your \`git diff\` into a brand-new chat and ask: *"Review this diff as a skeptical senior security & QA engineer. Find edge cases, missing negative tests, race conditions, or duplicated logic."*
+`,
+  },
+  {
     id: 'agents-cost-guide',
     title: 'Available AI Agents: Pros, Cons & Cost Comparison Sheet',
     subtitle: 'Side-by-side comparison of ChatGPT, Gemini, Claude, Perplexity, Antigravity, Claude Code, Codex, Cursor, Copilot, and local Ollama agents—plus token pricing basics.',
