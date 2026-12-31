@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict';
 import { CURRICULUM_MODULES } from '../src/data/curriculum.ts';
 import { MODULE_REFERENCES } from '../src/data/references.ts';
-import { DOWNLOADABLE_RESOURCES, buildModuleStudyGuide } from '../src/data/resources.ts';
+import {
+  DOWNLOADABLE_RESOURCES,
+  buildModuleStudyGuide,
+  renderMarkdownToHtml,
+} from '../src/data/resources.ts';
 
 console.log('Running LearnAboutAI Accuracy & Curriculum Integrity Verification...\n');
 
@@ -59,12 +63,16 @@ for (const mod of CURRICULUM_MODULES) {
 
 console.log(`✓ Curriculum Integrity OK: ${CURRICULUM_MODULES.length} modules, ${totalQuestions} primary questions, ${totalVariants} retry variants, 0 broken section links.`);
 
-// 2. Downloadable Resources Audit
+// 2. Downloadable Resources & Rendered PDF/Print HTML Audit
 assert.ok(DOWNLOADABLE_RESOURCES.length >= 5, 'Expected at least 5 downloadable toolkit resources');
 for (const r of DOWNLOADABLE_RESOURCES) {
   assert.ok(r.content.trim().length > 300, `Resource ${r.id} content looks unexpectedly short`);
+  const rendered = renderMarkdownToHtml(r.content);
+  assert.ok(rendered.includes('<h1>'), `Resource ${r.id} should render <h1> heading`);
+  assert.ok(!/^##\s/m.test(rendered), `Resource ${r.id} leaked raw markdown heading`);
+  assert.ok(!rendered.includes('|---|'), `Resource ${r.id} leaked raw markdown table separator`);
 }
-console.log(`✓ Downloadable Toolkit OK: ${DOWNLOADABLE_RESOURCES.length} guides/templates verified.`);
+console.log(`✓ Downloadable Toolkit & Rendered Print/PDF HTML OK: ${DOWNLOADABLE_RESOURCES.length} guides/templates verified.`);
 
 // 3. Mathematical Accuracy Audit — Neural Network Backprop on XOR
 {

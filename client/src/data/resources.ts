@@ -135,7 +135,7 @@ Never let an AI agent combine all three without human confirmation:
     category: 'Coding',
     filename: 'AGENTS.md',
     mime: 'text/markdown;charset=utf-8',
-    printable: false,
+    printable: true,
     content: `# AGENTS.md — Repository Rules for AI Coding Agents
 
 ## Project Overview
@@ -285,30 +285,322 @@ export function triggerFileDownload(filename: string, content: string, mime = 't
   URL.revokeObjectURL(url);
 }
 
-export function openPrintableHandout(title: string, markdownContent: string) {
-  const escaped = markdownContent
+function escapeHtml(text: string): string {
+  return text
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;');
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function renderInlineMarkdown(raw: string): string {
+  const codeSpans: string[] = [];
+  let text = escapeHtml(raw);
+
+  // Protect inline code spans first so bold/italic/link rules don't touch code
+  text = text.replace(/`([^`]+)`/g, (_m, code) => {
+    const idx = codeSpans.length;
+    codeSpans.push(`<code>${code}</code>`);
+    return `\u0000CODE${idx}\u0000`;
+  });
+
+  // Links [label](https://...)
+  text = text.replace(
+    /\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g,
+    '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>'
+  );
+  // Bold **text**
+  text = text.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  // Italic *text*
+  text = text.replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<em>$2</em>');
+
+  // Restore inline code spans
+  text = text.replace(/\u0000CODE(\d+)\u0000/g, (_m, i) => codeSpans[Number(i)] ?? '');
+  return text;
+}
+
+export function renderMarkdownToHtml(markdown: string): string {
+  const lines = markdown.replace(/\r\n/g, '\n').split('\n');
+  const out: string[] = [];
+  let i = 0;
+
+  while (i < lines.length) {
+    const line = lines[i];
+    const trimmed = line.trim();
+
+    if (!trimmed) {
+      i += 1;
+      continue;
+    }
+
+    // Fenced code block ```
+    if (trimmed.startsWith('```')) {
+      const lang = escapeHtml(trimmed.slice(3).trim());
+      const codeLines: string[] = [];
+      i += 1;
+      while (i < lines.length && !lines[i].trim().startsWith('```')) {
+        codeLines.push(lines[i]);
+        i += 1;
+      }
+      i += 1;
+      out.push(
+        `<pre class="md-code"${lang ? ` data-lang="${lang}"` : ''}><code>${escapeHtml(
+          codeLines.join('\n')
+        )}</code></pre>`
+      );
+      continue;
+    }
+
+    // Horizontal rule
+    if (/^---+$/.test(trimmed)) {
+      out.push('<hr />');
+      i += 1;
+      continue;
+    }
+
+    // Headings
+    const headingMatch = trimmed.match(/^(#{1,3})\s+(.+)$/);
+    if (headingMatch) {
+      const level = headingMatch[1].length;
+      out.push(`<h${level}>${renderInlineMarkdown(headingMatch[2])}</h${level}>`);
+      i += 1;
+      continue;
+    }
+
+    // Blockquote
+    if (trimmed.startsWith('>')) {
+      const quoteLines: string[] = [];
+      while (i < lines.length && lines[i].trim().startsWith('>')) {
+        quoteLines.push(lines[i].trim().replace(/^>\s?/, ''));
+        i += 1;
+      }
+      out.push(`<blockquote>${quoteLines.map(renderInlineMarkdown).join('<br />')}</blockquote>`);
+      continue;
+    }
+
+    // Markdown Pipe Table
+    if (
+      trimmed.startsWith('|') &&
+      i + 1 < lines.length &&
+      /^\|[\s:|-]+\|?$/.test(lines[i + 1].trim())
+    ) {
+      const parseRow = (r: string) =>
+        r
+          .trim()
+          .replace(/^\|/, '')
+          .replace(/\|$/, '')
+          .split('|')
+          .map((c) => c.trim());
+
+      const headers = parseRow(trimmed);
+      i += 2;
+      const rows: string[][] = [];
+      while (i < lines.length && lines[i].trim().startsWith('|')) {
+        rows.push(parseRow(lines[i]));
+        i += 1;
+      }
+      const thead = `<thead><tr>${headers
+        .map((h) => `<th>${renderInlineMarkdown(h)}</th>`)
+        .join('')}</tr></thead>`;
+      const tbody = `<tbody>${rows
+        .map(
+          (row) =>
+            `<tr>${row.map((cell) => `<td>${renderInlineMarkdown(cell)}</td>`).join('')}</tr>`
+        )
+        .join('')}</tbody>`;
+      out.push(`<table>${thead}${tbody}</table>`);
+      continue;
+    }
+
+    // Unordered / Checklist items
+    if (/^\s*[-*•]\s+/.test(line)) {
+      const items: string[] = [];
+      while (i < lines.length && /^\s*[-*•]\s+/.test(lines[i])) {
+        const isIndented = /^\s{2,}/.test(lines[i]);
+        const content = lines[i].replace(/^\s*[-*•]\s+/, '');
+        const checkMatch = content.match(/^\[([ xX])\]\s+(.+)$/);
+        if (checkMatch) {
+          const checked = checkMatch[1].toLowerCase() === 'x';
+          items.push(
+            `<li class="task-item"><span class="task-box">${checked ? '☑' : '☐'}</span><span>${renderInlineMarkdown(
+              checkMatch[2]
+            )}</span></li>`
+          );
+        } else {
+          items.push(
+            `<li${isIndented ? ' class="sub-item"' : ''}>${renderInlineMarkdown(content)}</li>`
+          );
+        }
+        i += 1;
+      }
+      out.push(`<ul>${items.join('')}</ul>`);
+      continue;
+    }
+
+    // Ordered list items
+    if (/^\s*\d+\.\s+/.test(line)) {
+      const items: string[] = [];
+      while (i < lines.length && /^\s*\d+\.\s+/.test(lines[i])) {
+        const content = lines[i].replace(/^\s*\d+\.\s+/, '');
+        items.push(`<li>${renderInlineMarkdown(content)}</li>`);
+        i += 1;
+      }
+      out.push(`<ol>${items.join('')}</ol>`);
+      continue;
+    }
+
+    // Standard paragraph
+    const paraLines: string[] = [];
+    while (
+      i < lines.length &&
+      lines[i].trim() !== '' &&
+      !/^(#{1,3}\s|```|---+$|>|\||\s*[-*•]\s+|\s*\d+\.\s+)/.test(lines[i].trim())
+    ) {
+      paraLines.push(lines[i].trim());
+      i += 1;
+    }
+    out.push(`<p>${paraLines.map(renderInlineMarkdown).join(' ')}</p>`);
+  }
+
+  return out.join('\n');
+}
+
+export function openPrintableHandout(title: string, markdownContent: string) {
+  const renderedHtml = renderMarkdownToHtml(markdownContent);
+  const safeTitle = escapeHtml(title);
   const html = `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<title>${title} — Printable Handout</title>
+<title>${safeTitle} — LearnAboutAI Handout</title>
 <style>
-  body { font-family: system-ui, -apple-system, sans-serif; max-width: 820px; margin: 28px auto; padding: 0 24px; color: #0f172a; line-height: 1.55; }
-  .print-bar { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background: #eef2ff; border-radius: 10px; margin-bottom: 20px; }
-  .print-bar button { background: #4f46e5; color: #fff; border: none; padding: 8px 14px; border-radius: 8px; font-weight: 700; cursor: pointer; }
-  pre { white-space: pre-wrap; font-family: system-ui, -apple-system, sans-serif; font-size: 14px; }
-  @media print { .print-bar { display: none; } body { margin: 0; } }
+  @page { margin: 16mm; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    max-width: 840px;
+    margin: 24px auto 48px;
+    padding: 0 24px;
+    color: #0f172a;
+    background: #ffffff;
+    line-height: 1.62;
+    font-size: 14.5px;
+  }
+  .print-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    background: #eef2ff;
+    border: 1px solid #c7d2fe;
+    border-radius: 12px;
+    margin-bottom: 24px;
+  }
+  .print-bar strong { color: #312e81; font-size: 14px; }
+  .print-bar button {
+    background: #4f46e5;
+    color: #ffffff;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 13.5px;
+    cursor: pointer;
+  }
+  .print-bar button:hover { background: #4338ca; }
+  article h1 {
+    font-size: 26px;
+    line-height: 1.25;
+    margin: 0 0 8px;
+    color: #0f172a;
+    border-bottom: 3px solid #6366f1;
+    padding-bottom: 10px;
+  }
+  article h2 {
+    font-size: 18px;
+    margin: 24px 0 8px;
+    color: #1e1b4b;
+    page-break-after: avoid;
+  }
+  article h3 {
+    font-size: 15.5px;
+    margin: 18px 0 6px;
+    color: #334155;
+    page-break-after: avoid;
+  }
+  article p { margin: 0 0 11px; }
+  article hr { border: none; border-top: 1px solid #e2e8f0; margin: 20px 0; }
+  article ul, article ol { margin: 0 0 14px; padding-left: 22px; }
+  article li { margin-bottom: 6px; }
+  article li.sub-item { margin-left: 18px; list-style-type: circle; }
+  article li.task-item { list-style: none; margin-left: -18px; display: flex; gap: 8px; align-items: baseline; }
+  .task-box { font-size: 16px; color: #4f46e5; line-height: 1; }
+  article blockquote {
+    margin: 12px 0 16px;
+    padding: 10px 14px;
+    border-left: 4px solid #6366f1;
+    background: #f8fafc;
+    border-radius: 0 8px 8px 0;
+    color: #1e293b;
+  }
+  article code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.88em;
+    background: #f1f5f9;
+    padding: 2px 5px;
+    border-radius: 4px;
+    color: #312e81;
+  }
+  article pre.md-code {
+    background: #0f172a;
+    color: #f8fafc;
+    padding: 12px 14px;
+    border-radius: 9px;
+    overflow-x: auto;
+    margin: 10px 0 16px;
+    white-space: pre-wrap;
+    page-break-inside: avoid;
+  }
+  article pre.md-code code {
+    background: transparent;
+    color: inherit;
+    padding: 0;
+    font-size: 12.5px;
+  }
+  article table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 12px 0 18px;
+    font-size: 13px;
+    page-break-inside: avoid;
+  }
+  article th, article td {
+    border: 1px solid #cbd5e1;
+    padding: 8px 10px;
+    text-align: left;
+    vertical-align: top;
+  }
+  article th {
+    background: #f1f5f9;
+    font-weight: 700;
+    color: #0f172a;
+  }
+  article tr:nth-child(even) td { background: #f8fafc; }
+  article a { color: #4f46e5; text-decoration: none; font-weight: 600; }
+  @media print {
+    .print-bar { display: none; }
+    body { margin: 0; padding: 0; max-width: none; }
+    article pre.md-code { background: #f8fafc; color: #0f172a; border: 1px solid #cbd5e1; }
+  }
 </style>
 </head>
 <body>
   <div class="print-bar">
-    <strong>LearnAboutAI — Printable Handout</strong>
-    <button onclick="window.print()">Print / Save as PDF</button>
+    <strong>🧠 LearnAboutAI — Formatted Printable Guide</strong>
+    <button type="button" onclick="window.print()">Print / Save as PDF</button>
   </div>
-  <pre>${escaped}</pre>
+  <article>${renderedHtml}</article>
 </body>
 </html>`;
   const blob = new Blob([html], { type: 'text/html;charset=utf-8' });

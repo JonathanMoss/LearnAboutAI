@@ -10,12 +10,17 @@ import {
   FlaskConical,
   GraduationCap,
   Lightbulb,
+  Printer,
   ShieldCheck,
   Sparkles,
 } from 'lucide-react';
 import { api } from '../api/client';
 import { CURRICULUM_VERIFIED_DATE, MODULE_REFERENCES } from '../data/references';
-import { buildModuleStudyGuide, triggerFileDownload } from '../data/resources';
+import {
+  buildModuleStudyGuide,
+  openPrintableHandout,
+  triggerFileDownload,
+} from '../data/resources';
 import type {
   ModuleDefinition,
   ModuleProgressState,
@@ -118,6 +123,18 @@ export function ModuleView({
         <div className="btn-group">
           <button type="button" className="btn btn-ghost btn-sm" onClick={onBack}>
             <ArrowLeft size={15} /> Skill Tree
+          </button>
+          <button
+            type="button"
+            className="btn btn-ghost btn-sm"
+            onClick={() =>
+              openPrintableHandout(
+                `Module ${module.order}: ${module.title}`,
+                buildModuleStudyGuide(module, profile.readingLevel)
+              )
+            }
+          >
+            <Printer size={14} /> Print / PDF
           </button>
           <button
             type="button"
