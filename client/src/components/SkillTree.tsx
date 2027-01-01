@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { getVisibleModules } from '../data/curriculum';
 import type { ModuleDefinition, Profile, ProgressSnapshot, ReadingLevel } from '../types/curriculum';
+import { RichInline } from './RichText';
 
 interface SkillTreeProps {
   profile: Profile;
@@ -258,11 +259,11 @@ export function SkillTree({
                       <div className="node-body">
                         <span className="node-order">Module {m.order} • ~{m.estimatedMinutes} min</span>
                         <h3>{m.title}</h3>
-                        <p>{m.subtitle}</p>
+                        <p><RichInline text={m.subtitle} /></p>
                       </div>
 
                       <div className="node-footer">
-                        <span className="lab-chip">🧪 {m.labTitle}</span>
+                        <span className="lab-chip">🧪 <RichInline text={m.labTitle} /></span>
                         {state && state.attempts > 0 && (
                           <span className="score-chip">
                             Best Quiz: {state.bestScore}/{state.totalQuestions}

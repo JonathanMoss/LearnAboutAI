@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Bot, CheckCircle2, ChevronRight, RotateCcw, ShieldAlert } from 'lucide-react';
+import { RichInline } from '../RichText';
 
 interface AgentStep {
   phase: 'PLAN' | 'ACT' | 'OBSERVE' | 'REFLECT' | 'APPROVAL' | 'DONE';
@@ -266,7 +267,7 @@ export function AgentLoopLab() {
           <div className={`step-detail-card phase-border-${currentStep.phase.toLowerCase()}`}>
             <span className={`phase-tag phase-${currentStep.phase.toLowerCase()}`}>{currentStep.phase}</span>
             <h4>{currentStep.title}</h4>
-            <p>{currentStep.detail}</p>
+            <p><RichInline text={currentStep.detail} /></p>
             {currentStep.payload && <pre className="code-snippet">{currentStep.payload}</pre>}
 
             <div className="step-actions">

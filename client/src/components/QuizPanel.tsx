@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { api } from '../api/client';
 import type { ModuleDefinition, ModuleProgressState } from '../types/curriculum';
+import { RichInline } from './RichText';
 
 interface QuizPanelProps {
   profileId: string;
@@ -198,9 +199,9 @@ export function QuizPanel({
                 </span>
                 <div className="graded-text">
                   <strong>
-                    Q{idx + 1}. {d.prompt}
+                    Q{idx + 1}. <RichInline text={d.prompt} />
                   </strong>
-                  <p>{d.explanation}</p>
+                  <p><RichInline text={d.explanation} /></p>
                 </div>
               </div>
               {!d.correct && (
@@ -272,7 +273,7 @@ export function QuizPanel({
             <fieldset key={q.id} className="question-block">
               <legend className="question-prompt">
                 <span className="q-num">Q{qIdx + 1}</span>
-                {q.prompt}
+                <span><RichInline text={q.prompt} /></span>
               </legend>
               <div className="option-list">
                 {q.options.map((opt, optIdx) => {
@@ -288,7 +289,7 @@ export function QuizPanel({
                         checked={isSelected}
                         onChange={() => setAnswers((prev) => ({ ...prev, [q.id]: optIdx }))}
                       />
-                      <span>{opt}</span>
+                      <span><RichInline text={opt} /></span>
                     </label>
                   );
                 })}

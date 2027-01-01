@@ -56,9 +56,48 @@ for (const mod of CURRICULUM_MODULES) {
     assert.ok(/^https?:\/\//.test(ref.url), `${mod.id} reference URL invalid: ${ref.url}`);
   }
 
-  // Verify downloadable study guide generator
+  // Verify downloadable study guide generator & rendered HTML
   const guide = buildModuleStudyGuide(mod, 'standard');
   assert.ok(guide.includes(mod.title) && guide.includes('Key Takeaway'), `Study guide failed for ${mod.id}`);
+
+  // Verify zero unmatched/leaked raw markdown (`**` or `` ` ``) in any curriculum text after RichInline parsing
+  const stripParsed = (txt: string): string => {
+    const tokenRe = /`([^`]+?)`|\*\*((?:(?!\*\*).)+?)\*\*|(?<![A-Za-z0-9\\])\*([^\s*](?:[^*]*?[^\s*])?)\*(?![A-Za-z0-9])/g;
+    return txt.replace(tokenRe, (_m, c, b, em) => (c ?? (b ? stripParsed(b) : em ? stripParsed(em) : '')));
+  };
+  const allTexts: Array<[string, string]> = [
+    [`${mod.id}.subtitle`, mod.subtitle],
+    [`${mod.id}.labGoal`, mod.labGoal],
+    ...mod.sections.flatMap((s): Array<[string, string]> => [
+      [`${s.id}.tagline`, s.tagline],
+      [`${s.id}.body.explorer`, s.body.explorer],
+      [`${s.id}.body.standard`, s.body.standard],
+      [`${s.id}.body.pro`, s.body.pro],
+      [`${s.id}.takeaway.explorer`, s.keyTakeaway.explorer],
+      [`${s.id}.takeaway.standard`, s.keyTakeaway.standard],
+      [`${s.id}.takeaway.pro`, s.keyTakeaway.pro],
+      [`${s.id}.example`, s.realWorldExample],
+      ...(s.callout ? [[`${s.id}.callout`, s.callout.text] as [string, string]] : []),
+      ...(s.bullets ?? []).map((b, idx): [string, string] => [`${s.id}.bullet[${idx}]`, b]),
+    ]),
+    ...mod.quiz.flatMap((q): Array<[string, string]> => [
+      [`${q.id}.prompt`, q.prompt],
+      [`${q.id}.explanation`, q.explanation],
+      ...q.options.map((o, idx): [string, string] => [`${q.id}.opt[${idx}]`, o]),
+      ...(q.retryVariant
+        ? [
+            [`${q.id}.retry.prompt`, q.retryVariant.prompt] as [string, string],
+            [`${q.id}.retry.explanation`, q.retryVariant.explanation] as [string, string],
+            ...q.retryVariant.options.map((o, idx): [string, string] => [`${q.id}.retry.opt[${idx}]`, o]),
+          ]
+        : []),
+    ]),
+  ];
+  for (const [label, raw] of allTexts) {
+    const plain = stripParsed(raw);
+    assert.ok(!plain.includes('**'), `Leaked raw '**' after RichText parsing in ${label}: ${plain}`);
+    assert.ok(!plain.includes('`'), `Leaked raw backtick after RichText parsing in ${label}: ${plain}`);
+  }
 }
 
 console.log(`✓ Curriculum Integrity OK: ${CURRICULUM_MODULES.length} modules, ${totalQuestions} primary questions, ${totalVariants} retry variants, 0 broken section links.`);

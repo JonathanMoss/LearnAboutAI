@@ -187,7 +187,7 @@ export function McpSandboxLab() {
         <div className="trace-console">
           {trace.length === 0 ? (
             <p className="muted">
-              Click the button on the left to watch the MCP Host discover tools (`tools/list`), run read-only lookups, and pause for your approval on write actions!
+              Click the button on the left to watch the MCP Host discover tools (<code>tools/list</code>), run read-only lookups, and pause for your approval on write actions!
             </p>
           ) : (
             trace.map((entry, idx) => (

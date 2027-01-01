@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Cpu, Rocket, ShieldAlert, ShieldCheck, Sparkles, Terminal } from 'lucide-react';
+import { RichInline } from '../RichText';
 
 type LabTab = 'models' | 'permissions' | 'slash';
 type ModelId = 'hydrogen' | 'carbon' | 'neon' | 'orchestrator';
@@ -187,7 +188,7 @@ export function AntigravityLab() {
             <ShieldCheck size={14} /> 2. Permissions &amp; Sandbox Lab
           </button>
           <button type="button" className={`chip-btn ${tab === 'slash' ? 'active' : ''}`} onClick={() => setTab('slash')}>
-            <Terminal size={14} /> 3. Slash Commands (`/`)
+            <Terminal size={14} /> 3. Slash Commands (<code className="inline-code">/</code>)
           </button>
         </div>
         <span className="muted-tag">Baseline: Google Antigravity v2.4.31</span>
@@ -249,7 +250,9 @@ export function AntigravityLab() {
                 })}
               </div>
               {!activeModel.supportsExtra && (
-                <span className="hint-text">Note: `Extra (xhigh)` is available on Gemini Neon, Helium, and Hydrogen.</span>
+                <span className="hint-text">
+                  Note: <code className="inline-code">Extra (xhigh)</code> is available on Gemini Neon, Helium, and Hydrogen.
+                </span>
               )}
             </div>
           </div>
@@ -271,12 +274,12 @@ export function AntigravityLab() {
             </div>
 
             <div className={`callout ${modelFeedback.tone === 'warn' ? 'warning' : 'tip'}`}>
-              <strong><Rocket size={14} className="inline-icon" /> Fit Check:</strong> {modelFeedback.text}
+              <strong><Rocket size={14} className="inline-icon" /> Fit Check:</strong> <RichInline text={modelFeedback.text} />
             </div>
 
             <div className="control-block">
               <span className="control-label">Recommended Baseline Recipe for This Task</span>
-              <p style={{ margin: 0, fontSize: '0.88rem' }}>{activeTask.ideal}</p>
+              <p style={{ margin: 0, fontSize: '0.88rem' }}><RichInline text={activeTask.ideal} /></p>
               <pre className="code-snippet">
 {`# Antigravity CLI equivalent:
 agy --model ${modelId === 'orchestrator' ? 'orchestrator' : `gemini-4-${modelId}`} --effort ${effectiveEffort === 'extra' ? 'xhigh' : effectiveEffort}`}
@@ -323,15 +326,15 @@ agy --model ${modelId === 'orchestrator' ? 'orchestrator' : `gemini-4-${modelId}
               <span className="control-label">2. Layer Custom Rules (Strict Precedence: Deny &gt; Ask &gt; Allow)</span>
               <label className="checkbox-row">
                 <input type="checkbox" checked={ruleDenyDestructive} onChange={(e) => setRuleDenyDestructive(e.target.checked)} />
-                <span><strong>DENY:</strong> Destructive home-dir wipe (`rm -rf ~/`)</span>
+                <span><strong>DENY:</strong> Destructive home-dir wipe (<code className="inline-code">rm -rf ~/</code>)</span>
               </label>
               <label className="checkbox-row">
                 <input type="checkbox" checked={ruleAskCurl} onChange={(e) => setRuleAskCurl(e.target.checked)} />
-                <span><strong>ASK:</strong> Outbound `curl` network calls</span>
+                <span><strong>ASK:</strong> Outbound <code className="inline-code">curl</code> network calls</span>
               </label>
               <label className="checkbox-row">
                 <input type="checkbox" checked={ruleAllowNpmTest} onChange={(e) => setRuleAllowNpmTest(e.target.checked)} />
-                <span><strong>ALLOW:</strong> Local `npm test` in workspace</span>
+                <span><strong>ALLOW:</strong> Local <code className="inline-code">npm test</code> in workspace</span>
               </label>
             </div>
           </div>
@@ -350,10 +353,10 @@ agy --model ${modelId === 'orchestrator' ? 'orchestrator' : `gemini-4-${modelId}
                 return (
                   <div key={act.id} className="mcp-server-card">
                     <div className="mcp-server-top">
-                      <strong>{act.label}</strong>
+                      <strong><RichInline text={act.label} /></strong>
                       <span className={cls}>{res.decision}</span>
                     </div>
-                    <p className="hint-text">{res.reason}</p>
+                    <p className="hint-text"><RichInline text={res.reason} /></p>
                   </div>
                 );
               })}
@@ -401,13 +404,13 @@ agy --model ${modelId === 'orchestrator' ? 'orchestrator' : `gemini-4-${modelId}
             <div className="control-block">
               <span className="eyebrow-pill">{selectedCmd.cat} • {selectedCmd.surfaces}</span>
               <h3 style={{ margin: '0.35rem 0 0.25rem' }}><code>{selectedCmd.cmd}</code></h3>
-              <p style={{ margin: '0 0 0.65rem', fontSize: '0.9rem' }}>{selectedCmd.desc}</p>
+              <p style={{ margin: '0 0 0.65rem', fontSize: '0.9rem' }}><RichInline text={selectedCmd.desc} /></p>
               <span className="control-label">Try Prompting:</span>
               <pre className="code-snippet">{selectedCmd.example}</pre>
               <div className="lab-insight">
                 <Sparkles size={15} />
                 <p>
-                  Tip: Any custom or plugin skill (`SKILL.md`) also shows up automatically as <code>/&lt;skill-name&gt;</code> in your `/` menu!
+                  Tip: Any custom or plugin skill (<code className="inline-code">SKILL.md</code>) also shows up automatically as <code className="inline-code">/&lt;skill-name&gt;</code> in your <code className="inline-code">/</code> menu!
                 </p>
               </div>
             </div>

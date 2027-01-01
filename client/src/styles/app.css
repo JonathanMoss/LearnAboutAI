@@ -2456,3 +2456,27 @@ dialog.app-dialog[open] {
   padding-top: 0.5rem;
   border-top: 1px solid var(--border);
 }
+
+/* RichText inline code & structured prose lists */
+.inline-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.88em;
+  padding: 0.1rem 0.36rem;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--brand) 14%, var(--surface-2));
+  border: 1px solid color-mix(in srgb, var(--brand) 25%, var(--border));
+}
+
+.prose-list {
+  margin: 0.35rem 0 1rem;
+  padding-left: 1.35rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.42rem;
+  max-width: 74ch;
+}
+
+.prose-list li.sub-item {
+  margin-left: 1.15rem;
+  list-style-type: circle;
+}

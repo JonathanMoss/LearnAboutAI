@@ -7,6 +7,7 @@ import {
   triggerFileDownload,
 } from '../data/resources';
 import type { Profile, ProgressSnapshot } from '../types/curriculum';
+import { RichInline } from './RichText';
 
 interface ResourcesHubProps {
   profile: Profile | null;
@@ -92,7 +93,7 @@ export function ResourcesHub({ profile, progress, onBack }: ResourcesHubProps) {
               <FileText size={18} className="muted" />
             </div>
             <h3>{res.title}</h3>
-            <p className="muted">{res.subtitle}</p>
+            <p className="muted"><RichInline text={res.subtitle} /></p>
             <div className="resource-actions">
               <button
                 type="button"

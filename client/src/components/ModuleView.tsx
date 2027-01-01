@@ -29,6 +29,7 @@ import type {
 } from '../types/curriculum';
 import { LabHost } from './labs/LabHost';
 import { QuizPanel } from './QuizPanel';
+import { RichBlocks, RichInline } from './RichText';
 
 interface ModuleViewProps {
   profile: Profile;
@@ -182,7 +183,7 @@ export function ModuleView({
           )}
         </div>
         <h1>{module.title}</h1>
-        <p>{module.subtitle}</p>
+        <p><RichInline text={module.subtitle} /></p>
       </header>
 
       {/* Stepper Navigation Rail */}
@@ -249,20 +250,18 @@ export function ModuleView({
               <BookOpen size={14} /> Walkthrough {pane.index + 1} of {module.sections.length} •{' '}
               {profile.readingLevel.toUpperCase()} MODE
             </span>
-            <h2>{currentSection.title}</h2>
-            <p className="lesson-tagline">{currentSection.tagline}</p>
+            <h2><RichInline text={currentSection.title} /></h2>
+            <p className="lesson-tagline"><RichInline text={currentSection.tagline} /></p>
           </div>
 
           <div className="lesson-prose">
-            {currentSection.body[profile.readingLevel].split('\n\n').map((para, i) => (
-              <p key={i}>{para}</p>
-            ))}
+            <RichBlocks text={currentSection.body[profile.readingLevel]} />
           </div>
 
           {currentSection.bullets && (
             <ul className="lesson-bullets">
               {currentSection.bullets.map((b) => (
-                <li key={b}>{b}</li>
+                <li key={b}><RichInline text={b} /></li>
               ))}
             </ul>
           )}
@@ -271,19 +270,19 @@ export function ModuleView({
             <div className="takeaway-title">
               <Sparkles size={16} /> Key Takeaway
             </div>
-            <p>{currentSection.keyTakeaway[profile.readingLevel]}</p>
+            <p><RichInline text={currentSection.keyTakeaway[profile.readingLevel]} /></p>
           </div>
 
           <div className="example-box">
             <div className="example-title">
               <Lightbulb size={15} /> Real-World Connection
             </div>
-            <p>{currentSection.realWorldExample}</p>
+            <p><RichInline text={currentSection.realWorldExample} /></p>
           </div>
 
           {currentSection.callout && (
             <div className={`callout ${currentSection.callout.tone}`}>
-              <strong>{currentSection.callout.label}:</strong> {currentSection.callout.text}
+              <strong>{currentSection.callout.label}:</strong> <RichInline text={currentSection.callout.text} />
             </div>
           )}
 
@@ -331,7 +330,7 @@ export function ModuleView({
                 <FlaskConical size={14} /> Hands-On Sandbox
               </span>
               <h2>{module.labTitle}</h2>
-              <p className="muted">{module.labGoal}</p>
+              <p className="muted"><RichInline text={module.labGoal} /></p>
             </div>
             <button
               type="button"
