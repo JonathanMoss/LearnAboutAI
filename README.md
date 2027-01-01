@@ -2,7 +2,7 @@
 
 # 🧠 LearnAboutAI — Family AI Academy
 
-**A self-hosted, single-container Docker learning platform that takes learners from ages 11 to 52 from core AI intuition to hands-on mastery of Neural Networks, Reinforcement Learning, Neuroevolution, LLMs, Local AI Hardware, Agents, MCP, Real-World Projects, Corporate Safeguards, and AI-Assisted Coding.**
+**A self-hosted, single-container Docker learning platform that takes learners from ages 11 to 52 from core AI intuition to hands-on mastery of Neural Networks, Reinforcement Learning, Neuroevolution, LLMs, Local AI Hardware, Agents, MCP, Real-World Projects, Corporate Safeguards, AI-Assisted Coding, and Google Antigravity.**
 
 [![Docker](https://img.shields.io/badge/Docker-Single%20Container-2496ED?logo=docker&logoColor=white)](#quick-start-docker--home-lab)
 [![Node.js](https://img.shields.io/badge/Node.js-22%20LTS-339933?logo=node.js&logoColor=white)](#architecture)
@@ -19,7 +19,7 @@
 
 - [Why LearnAboutAI?](#why-learnaboutai)
 - [Key Features](#key-features)
-- [11-Module Curriculum & Interactive Labs](#11-module-curriculum--interactive-labs)
+- [12-Module Curriculum & Interactive Labs](#12-module-curriculum--interactive-labs)
 - [Mastery Quiz & Mandatory Remediation Loop](#mastery-quiz--mandatory-remediation-loop)
 - [Downloadable Family Toolkit & Certificates](#downloadable-family-toolkit--certificates)
 - [Quick Start (Docker / Home Lab)](#quick-start-docker--home-lab)
@@ -38,23 +38,23 @@
 AI is reshaping school, work, home labs, and software engineering—yet most resources are either too shallow ("just type better prompts") or too academic (dense graduate math). **LearnAboutAI** bridges the gap for the whole household:
 
 - **Built for Ages 11 to 52:** Every walkthrough section adapts seamlessly between **Explorer** (visual analogies for ages ~11–14), **Standard** (clear everyday depth), and **Pro** (technical, architectural, and workplace depth).
-- **Learn by Seeing & Tweaking:** All 11 interactive labs run at 60 FPS directly in the browser—no server GPU or external API keys required.
+- **Learn by Seeing & Tweaking:** All 12 interactive labs run at 60 FPS directly in the browser—no server GPU or external API keys required.
 - **100% Private on Your Home Lab:** Runs cleanly on a mini-PC, NAS, Linux server, or ARM64 Raspberry Pi in one lightweight Docker container.
 
 ---
 
 ## Key Features
 
-- **Netflix-Style Family Profiles:** Local profiles with custom avatars, accent colors, reading depth presets, optional salted-`scrypt` 4-digit PINs, and per-profile switches for the optional **Corporate AI** and **AI Coding** tracks.
+- **Netflix-Style Family Profiles:** Local profiles with custom avatars, accent colors, reading depth presets, optional salted-`scrypt` 4-digit PINs, and per-profile switches for the optional **Corporate AI**, **AI Coding**, and **Google Antigravity** tracks.
 - **Visual Skill Tree & Mastery Badges:** Tiered progression map tracking section completion, quiz scores, flagged reviews, and earned badges.
-- **11 Guided Walkthroughs + 11 Live Simulations:** Including a drawable Q-Learning **Maze Mouse**, 24-bot **Neuroevolution Walking Bots**, **Local LLM Hardware & Speed Simulator**, **Mini-LLM Tokenizer & Attention Studio**, **Agent Loop & Token-Cost Estimator**, **MCP JSON-RPC Sandbox**, and a **Real-World 3D OpenSCAD / Home Assistant / Game Studio**.
+- **12 Guided Walkthroughs + 12 Live Simulations:** Including a drawable Q-Learning **Maze Mouse**, 24-bot **Neuroevolution Walking Bots**, **Local LLM Hardware & Speed Simulator**, **Mini-LLM Tokenizer & Attention Studio**, **Agent Loop & Token-Cost Estimator**, **MCP JSON-RPC Sandbox**, a **Real-World 3D OpenSCAD / Home Assistant / Game Studio**, and a **Google Antigravity (v2.4.31) Configurator & Permission Simulator**.
 - **Mastery Quizzes with Mandatory Remediation:** Missed answers lock quiz retry (enforced both in the UI and with HTTP `409` on the backend) until the learner revisits and confirms the exact linked tutorial section—then unlocks fresh variant questions!
 - **Downloadable Toolkit & Certificates:** Export printable cheat sheets, a starter `AGENTS.md` file, real 3D-printable `.scad` models, Home Assistant `.yaml` automations, per-module study guides, and personalized SVG Mastery Certificates.
 - **System / Light / Dark Theme Support:** Follows your OS color scheme by default with a 3-state override (`System` / `Light` / `Dark`).
 
 ---
 
-## 11-Module Curriculum & Interactive Labs
+## 12-Module Curriculum & Interactive Labs
 
 ```mermaid
 flowchart TD
@@ -67,9 +67,10 @@ flowchart TD
     M7 --> M8["8. MCP Protocol"]
     M6 --> M11["11. Real-World AI & Maker Projects"]
     M7 --> M11
-    M6 --> M9["9. Corporate AI & Safeguards (Track)"]
+    M6 --> M9["9. Corporate AI & Safeguards (Optional)"]
     M7 --> M9
-    M8 --> M10["10. AI-Assisted Coding (Track)"]
+    M8 --> M10["10. AI-Assisted Coding (Optional)"]
+    M10 --> M12["12. Google Antigravity v2.4.31 (Optional)"]
 ```
 
 | # | Module | Track | Badge | Interactive Browser Lab |
@@ -85,12 +86,13 @@ flowchart TD
 | **9** | **Using AI in a Corporate Context & Safeguards** | Corporate | AI Guardian | **Corporate Safeguards Lab:** Interactive PII/secret redaction bench, indirect prompt-injection defense & Green/Amber/Red data triage |
 | **10** | **Best Practices: AI-Assisted Coding** | Coding | AI Software Craftsperson | **AI Coding Workflow Studio:** Interactive Dev Prompt & Test-Regime Builder (live 0–100 score + risk audit), Code Diff Detective (SQLi, slopsquatting & gutted assertions) & Vibe vs. Spec-First comparison |
 | **11** | **Real-World AI: Humanity, Smart Homes & Maker Projects** | Core | Real-World Builder | **Real-World Project Studio:** Downloadable parametric 3D-printable OpenSCAD (`.scad`), Home Assistant `.yaml` builder, family game specs & Humanity Impact explorer |
+| **12** | **Using Google Antigravity (v2.4.31 Baseline)** | Optional (Antigravity) | Antigravity Pilot | **Antigravity Configurator & Permission Simulator:** Model & thinking-level advisor (`Hydrogen`/`Carbon`/`Neon`/`Orchestrator`), live `Deny > Ask > Allow` policy evaluator (`Request Review`/`Auto`/`Turbo`) & `/` slash command explorer |
 
 ---
 
 ## Mastery Quiz & Mandatory Remediation Loop
 
-Every module concludes with a Mastery Quiz (`57 primary questions + 57 fresh retry variants = 114 questions` total):
+Every module concludes with a Mastery Quiz (`62 primary questions + 62 fresh retry variants = 124 questions` total):
 
 1. Every quiz question maps directly to the exact `sectionId` that teaches that concept.
 2. Scoring **5/5** awards the module's **Mastery Badge**.
@@ -110,6 +112,7 @@ Open **Resources** from the top navigation bar (or **Study Guide** inside any mo
 - **Family & Workplace AI Safety Charter** (`.md` + Print/PDF view)
 - **Starter `AGENTS.md` Rules File** ready to drop into real software repositories
 - **AI Software Dev Prompt & Testing Regime Cheat Sheet** (`.md` + Print/PDF view)
+- **Google Antigravity Quick-Reference One-Pager (v2.4.31)** (`.md` + Print/PDF view)
 - **Home Lab, 3D Printing & Game Creation Prompt Pack** (`.md` + Print/PDF view)
 - **Per-Module Study Guides (`.md`)** dynamically tailored to your chosen `Explorer` / `Standard` / `Pro` depth + JSON progress export
 
@@ -163,9 +166,9 @@ LearnAboutAI/
     ├── scripts/
     │   └── verify-curriculum.ts # Automated curriculum integrity & simulation convergence tests
     └── src/
-        ├── data/               # 11 adaptive modules, verified primary references & downloadable toolkit
+        ├── data/               # 12 adaptive modules, verified primary references & downloadable toolkit
         ├── components/         # ProfilePicker, SkillTree, ModuleView, QuizPanel, ResourcesHub
-        └── components/labs/    # 11 interactive Canvas/UI labs
+        └── components/labs/    # 12 interactive Canvas/UI labs
 ```
 
 ---
@@ -189,7 +192,7 @@ All profiles, badges, section completions, and quiz history live in `/app/data/l
 
 Every Docker build automatically runs `npm run verify` ([`client/scripts/verify-curriculum.ts`](client/scripts/verify-curriculum.ts)) before compiling the production bundle, validating:
 
-- **Curriculum Integrity:** All 11 modules, 57 primary questions, 57 retry variants, zero broken `sectionId` remediation links, valid prerequisites, and authoritative primary-source references on every module.
+- **Curriculum Integrity:** All 12 modules, 62 primary questions, 62 retry variants, zero broken `sectionId` remediation links, valid prerequisites, and authoritative primary-source references on every module.
 - **Simulation Mathematical Accuracy:**
   - Neural Network XOR backpropagation converges (`MSE < 0.02`).
   - Local LLM VRAM & KV-cache sizing formulas match real GGUF footprints (e.g., `8B Q4_K_M` fits 8 GB VRAM, `14B Q4_K_M @ 16K` fits 12 GB VRAM, `14B Q4_K_M @ 128K` exceeds 12 GB due to KV cache).

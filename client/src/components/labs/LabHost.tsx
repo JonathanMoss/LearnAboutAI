@@ -10,6 +10,7 @@ import { McpSandboxLab } from './McpSandboxLab';
 import { CorporateSafeguardsLab } from './CorporateSafeguardsLab';
 import { AiCodingStudioLab } from './AiCodingStudioLab';
 import { RealWorldProjectsLab } from './RealWorldProjectsLab';
+import { AntigravityLab } from './AntigravityLab';
 
 export function LabHost({ labType }: { labType: LabType }) {
   switch (labType) {
@@ -35,5 +36,7 @@ export function LabHost({ labType }: { labType: LabType }) {
       return <AiCodingStudioLab />;
     case 'real-world-projects':
       return <RealWorldProjectsLab />;
+    case 'antigravity-studio':
+      return <AntigravityLab />;
   }
 }

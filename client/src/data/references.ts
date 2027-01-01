@@ -46,4 +46,9 @@ export const MODULE_REFERENCES: Record<string, ReferenceLink[]> = {
     { title: 'OpenSCAD Parametric 3D CAD', url: 'https://openscad.org/documentation.html', note: 'Free open-source scriptable 3D CAD tool for 3D printing.' },
     { title: 'AlphaFold Protein Structure Database', url: 'https://alphafold.ebi.ac.uk/', note: 'Open database of 200M+ AI-predicted protein structures.' },
   ],
+  m12: [
+    { title: 'Google Antigravity — Models & Thinking Levels', url: 'https://antigravity.google/docs/models', note: 'Official guide to Gemini Neon, Carbon, Hydrogen, Orchestrator & effort levels.' },
+    { title: 'Google Antigravity — Agent Permissions & Sandbox', url: 'https://antigravity.google/docs/permissions', note: 'Official reference for Request Review, Auto, Turbo, and Deny > Ask > Allow precedence.' },
+    { title: 'Google Antigravity — Slash Commands & Cheat Sheet', url: 'https://antigravity.google/docs/slash-commands', note: 'Complete guide to /plan, /grill-me, /browser, /compact, /btw, /learn & CLI commands.' },
+  ],
 };

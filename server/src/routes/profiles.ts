@@ -31,6 +31,7 @@ function serializeProfile(row: ProfileRow) {
     readingLevel: row.reading_level,
     includeCorporate: Boolean(row.include_corporate),
     includeCoding: Boolean(row.include_coding),
+    includeAntigravity: Boolean(row.include_antigravity),
     hasPin: Boolean(row.pin_hash),
     createdAt: row.created_at,
   };
@@ -56,6 +57,7 @@ profilesRouter.post('/', (req, res) => {
     : 'standard';
   const includeCorporate = body.includeCorporate === false ? 0 : 1;
   const includeCoding = body.includeCoding === false ? 0 : 1;
+  const includeAntigravity = body.includeAntigravity === false ? 0 : 1;
 
   let pinHash: string | null = null;
   if (typeof body.pin === 'string' && body.pin.trim().length > 0) {
@@ -71,9 +73,9 @@ profilesRouter.post('/', (req, res) => {
   const createdAt = new Date().toISOString();
 
   db.prepare(`
-    INSERT INTO profiles (id, name, avatar, color, reading_level, include_corporate, include_coding, pin_hash, created_at)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-  `).run(id, name, avatar, color, readingLevel, includeCorporate, includeCoding, pinHash, createdAt);
+    INSERT INTO profiles (id, name, avatar, color, reading_level, include_corporate, include_coding, include_antigravity, pin_hash, created_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `).run(id, name, avatar, color, readingLevel, includeCorporate, includeCoding, includeAntigravity, pinHash, createdAt);
 
   const created = db.prepare('SELECT * FROM profiles WHERE id = ?').get(id) as unknown as ProfileRow;
   res.status(201).json({ profile: serializeProfile(created) });
@@ -114,6 +116,9 @@ profilesRouter.patch('/:id', (req, res) => {
   const includeCoding = typeof body.includeCoding === 'boolean'
     ? (body.includeCoding ? 1 : 0)
     : row.include_coding;
+  const includeAntigravity = typeof body.includeAntigravity === 'boolean'
+    ? (body.includeAntigravity ? 1 : 0)
+    : row.include_antigravity;
 
   let pinHash = row.pin_hash;
   if (body.clearPin === true) {
@@ -129,9 +134,9 @@ profilesRouter.patch('/:id', (req, res) => {
 
   db.prepare(`
     UPDATE profiles
-    SET name = ?, avatar = ?, color = ?, reading_level = ?, include_corporate = ?, include_coding = ?, pin_hash = ?
+    SET name = ?, avatar = ?, color = ?, reading_level = ?, include_corporate = ?, include_coding = ?, include_antigravity = ?, pin_hash = ?
     WHERE id = ?
-  `).run(name, avatar, color, readingLevel, includeCorporate, includeCoding, pinHash, row.id);
+  `).run(name, avatar, color, readingLevel, includeCorporate, includeCoding, includeAntigravity, pinHash, row.id);
 
   const updated = db.prepare('SELECT * FROM profiles WHERE id = ?').get(row.id) as unknown as ProfileRow;
   res.json({ profile: serializeProfile(updated) });

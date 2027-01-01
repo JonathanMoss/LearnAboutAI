@@ -30,6 +30,7 @@ export const api = {
     readingLevel: ReadingLevel;
     includeCorporate: boolean;
     includeCoding: boolean;
+    includeAntigravity: boolean;
     pin?: string;
   }): Promise<Profile> {
     const data = await requestJson<{ profile: Profile }>('/api/profiles', {
@@ -56,6 +57,7 @@ export const api = {
       readingLevel: ReadingLevel;
       includeCorporate: boolean;
       includeCoding: boolean;
+      includeAntigravity: boolean;
       pin: string;
       clearPin: boolean;
     }>

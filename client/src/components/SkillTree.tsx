@@ -13,6 +13,7 @@ import {
   Network,
   Play,
   Plug,
+  Rocket,
   ShieldCheck,
   Sparkles,
 } from 'lucide-react';
@@ -39,6 +40,7 @@ const ICON_MAP: Record<string, typeof Sparkles> = {
   ShieldCheck,
   Code2,
   Globe,
+  Rocket,
 };
 
 interface TreeTier {
@@ -69,9 +71,9 @@ const TIERS: TreeTier[] = [
     moduleIds: ['m11'],
   },
   {
-    title: 'Tier 5 — Applied Pro Tracks',
-    subtitle: 'Safe enterprise adoption & disciplined AI-assisted coding',
-    moduleIds: ['m9', 'm10'],
+    title: 'Tier 5 — Optional Applied & Platform Tracks',
+    subtitle: 'Safe enterprise adoption, AI-assisted coding mastery & Google Antigravity (v2.4.31)',
+    moduleIds: ['m9', 'm10', 'm12'],
   },
 ];
 
@@ -226,7 +228,11 @@ export function SkillTree({
                         <div className="node-status-group">
                           {m.track !== 'core' && (
                             <span className="track-pill">
-                              {m.track === 'corporate' ? 'Corporate Track' : 'Coding Track'}
+                              {m.track === 'corporate'
+                                ? 'Corporate Track'
+                                : m.track === 'coding'
+                                ? 'Coding Track'
+                                : 'Optional • Antigravity'}
                             </span>
                           )}
                           {mastered ? (

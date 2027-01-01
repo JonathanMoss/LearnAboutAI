@@ -220,6 +220,56 @@ Process:
 `,
   },
   {
+    id: 'antigravity-one-pager',
+    title: 'Google Antigravity Quick-Reference One-Pager (v2.4.31)',
+    subtitle: 'Single-page printable desk reference covering models & thinking levels, permission presets (Deny > Ask > Allow), Terminal Sandbox, and top `/` slash commands.',
+    category: 'Coding',
+    filename: 'LearnAboutAI-Google-Antigravity-One-Pager.md',
+    mime: 'text/markdown;charset=utf-8',
+    printable: true,
+    content: `# Google Antigravity — Quick-Reference One-Pager
+*Baseline: **v2.4.31** • Official Docs: [antigravity.google/docs](https://antigravity.google/docs/cheatsheet)*
+
+## 1. Choosing Your Model & Thinking Level
+| Model | Best Used For | Thinking Levels | Typical Plan Access |
+|---|---|---|---|
+| **Gemini 4 Hydrogen** | Fast edits, quick Q&A, lightweight tasks | \`Low\`, \`Medium\`, \`High\`, \`Extra\` (\`xhigh\`) | All plans (Free / Plus / Pro / Enterprise) |
+| **Gemini 4 Carbon** | Strong everyday multi-file engineering | \`Low\`, \`Medium\`, \`High\` | Paid Pro / Ultra / Team / PAYG / Enterprise |
+| **Gemini 4 Neon** | Flagship deep reasoning, hard bugs & architecture | \`Low\`, \`Medium\`, \`High\`, \`Extra\` (\`xhigh\`) | Paid Pro / Ultra / Team / PAYG / Enterprise |
+| **Orchestrator** | Pairs a top planner (Neon/Carbon) + fast executor (Hydrogen) | Automatic planner/executor split | Paid Pro / Ultra / Team / PAYG / Enterprise |
+
+- **Effort Rule of Thumb:** \`Low\` = quick lookups/typos • \`Medium\` = daily tasks • \`High\` = multi-file design & refactors • \`Extra\` (\`xhigh\` via \`/effort\` in CLI) = gnarly race conditions & complex architecture.
+- **Check Quota:** **Settings → Usage** (App) or \`/usage\` (CLI).
+
+## 2. Permissions & Terminal Sandbox (**Deny > Ask > Allow**)
+Rules always follow strict precedence: **Deny overrides Ask; Ask overrides Allow**—layered on top of your App preset (**Settings → Permissions**):
+
+| Preset | Terminal Sandbox | Commands & Files | MCP & Web | When to Use |
+|---|---|---|---|---|
+| **Request Review** *(default)* | ON (workspace/temp, no network) | Safe sandboxed cmds run; outside/network asks | Ask | Best everyday default for safety |
+| **Auto** | ON | Safe reversible cmds auto-run; risky/hidden paths (\`.git\`, \`mcp_config.json\`) ask | Ask | Balanced flow on trusted repos |
+| **Turbo** (\`always-proceed\`) | OFF | Unrestricted terminal & full filesystem | Allowed | Disposable/isolated test boxes ONLY |
+
+- **Best Practice:** Stay on **Request Review** or **Auto** and allowlist trusted commands (e.g., \`npm test\`) instead of switching to Turbo.
+- **Separate Stores:** App (**Settings → Permissions**), CLI (\`~/.gemini/antigravity-cli/settings.json\`), and Remote Agents manage rules separately.
+
+## 3. Essential Slash Commands (\`/\`) & Context Shortcuts
+| Command | Purpose | Surfaces |
+|---|---|---|
+| \`/plan\` / \`/grill-me\` | Interview requirements & draft an approved plan before editing (\`/plan /grill-me <task>\`) | App, CLI, IDEs |
+| \`/browser\` | Live UI testing, clicking & visual verification in built-in browser or Chrome | App, CLI, IDEs |
+| \`/goal\` | Run autonomously without pausing until the goal is verified complete | App, CLI, IDEs |
+| \`/btw\` | Ask a read-only side question without interrupting or polluting chat history | App, CLI, IDEs |
+| \`/compact\` | Summarize a long conversation into a crisp checkpoint to free context | App, CLI |
+| \`/learn\` | Save session corrections as reusable rules or skills (with your approval) | App, CLI, IDEs |
+| \`/swarm\` / \`/run-workflow\` | Coordinate multiple agents in parallel or staged pipelines | App, CLI |
+| \`/schedule\` / \`/automation\` | One-shot timers or recurring background cron automations | App, CLI, Web |
+| \`/effort\` / \`/permissions\` / \`/usage\` | Configure reasoning effort, permission rules & quota right in \`agy\` CLI | CLI |
+
+- **\`@\` Mentions:** Type \`@\` to attach exact files, folders, rules, past chats, or MCP tools—and invoke any installed skill via \`/<skill-name>\`.
+`,
+  },
+  {
     id: 'agents-cost-guide',
     title: 'Available AI Agents: Pros, Cons & Cost Comparison Sheet',
     subtitle: 'Side-by-side comparison of ChatGPT, Gemini, Claude, Perplexity, Antigravity, Claude Code, Codex, Cursor, Copilot, and local Ollama agents—plus token pricing basics.',

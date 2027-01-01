@@ -30,6 +30,7 @@ export function ProfilePicker({
   const [readingLevel, setReadingLevel] = useState<ReadingLevel>('standard');
   const [includeCorporate, setIncludeCorporate] = useState(true);
   const [includeCoding, setIncludeCoding] = useState(true);
+  const [includeAntigravity, setIncludeAntigravity] = useState(true);
   const [pin, setPin] = useState('');
   const [clearPin, setClearPin] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
@@ -48,6 +49,7 @@ export function ProfilePicker({
     setReadingLevel(preset === 'kid' ? 'explorer' : 'standard');
     setIncludeCorporate(preset !== 'kid');
     setIncludeCoding(true);
+    setIncludeAntigravity(preset !== 'kid');
     setPin('');
     setClearPin(false);
     setFormError(null);
@@ -63,6 +65,7 @@ export function ProfilePicker({
     setReadingLevel(p.readingLevel);
     setIncludeCorporate(p.includeCorporate);
     setIncludeCoding(p.includeCoding);
+    setIncludeAntigravity(p.includeAntigravity);
     setPin('');
     setClearPin(false);
     setFormError(null);
@@ -91,6 +94,7 @@ export function ProfilePicker({
           readingLevel,
           includeCorporate,
           includeCoding,
+          includeAntigravity,
           ...(pin.trim() ? { pin: pin.trim() } : {}),
           ...(clearPin ? { clearPin: true } : {}),
         });
@@ -102,6 +106,7 @@ export function ProfilePicker({
           readingLevel,
           includeCorporate,
           includeCoding,
+          includeAntigravity,
           ...(pin.trim() ? { pin: pin.trim() } : {}),
         });
       }
@@ -164,7 +169,7 @@ export function ProfilePicker({
         </span>
         <h1>Who&apos;s learning AI today?</h1>
         <p className="picker-subtitle">
-          11 hands-on modules with interactive simulations, adaptive reading depth (ages 11–52), downloadable guides, and mastery quizzes saved privately on your home lab.
+          12 hands-on modules with interactive simulations, adaptive reading depth (ages 11–52), downloadable guides, and mastery quizzes saved privately on your home lab.
         </p>
       </div>
 
@@ -212,6 +217,7 @@ export function ProfilePicker({
                   <span>Core (9)</span>
                   {p.includeCorporate && <span>+ Corporate</span>}
                   {p.includeCoding && <span>+ Coding</span>}
+                  {p.includeAntigravity && <span>+ Antigravity</span>}
                 </div>
               </button>
               <button
@@ -320,6 +326,14 @@ export function ProfilePicker({
                 onChange={(e) => setIncludeCoding(e.target.checked)}
               />
               <span>Include AI-Assisted Coding Best Practices track (Module 10)</span>
+            </label>
+            <label className="checkbox-row">
+              <input
+                type="checkbox"
+                checked={includeAntigravity}
+                onChange={(e) => setIncludeAntigravity(e.target.checked)}
+              />
+              <span>Include Using Google Antigravity track (Module 12 — Optional)</span>
             </label>
           </div>
 

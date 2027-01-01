@@ -5,6 +5,7 @@ import { LLM_AND_LOCAL_MODULES } from './modules/llmsAndLocal.ts';
 import { AGENTS_AND_MCP_MODULES } from './modules/agentsAndMcp.ts';
 import { APPLIED_TRACK_MODULES } from './modules/appliedTracks.ts';
 import { REAL_WORLD_MODULES } from './modules/realWorld.ts';
+import { ANTIGRAVITY_MODULES } from './modules/antigravity.ts';
 
 export const CURRICULUM_MODULES: ModuleDefinition[] = [
   ...FOUNDATION_MODULES,
@@ -13,6 +14,7 @@ export const CURRICULUM_MODULES: ModuleDefinition[] = [
   ...AGENTS_AND_MCP_MODULES,
   ...APPLIED_TRACK_MODULES,
   ...REAL_WORLD_MODULES,
+  ...ANTIGRAVITY_MODULES,
 ].sort((a, b) => a.order - b.order);
 
 export const MODULE_MAP: Record<string, ModuleDefinition> = Object.fromEntries(
@@ -24,6 +26,7 @@ export function getVisibleModules(profile: Profile | null): ModuleDefinition[] {
   return CURRICULUM_MODULES.filter((m) => {
     if (m.track === 'corporate' && !profile.includeCorporate) return false;
     if (m.track === 'coding' && !profile.includeCoding) return false;
+    if (m.track === 'antigravity' && !profile.includeAntigravity) return false;
     return true;
   });
 }

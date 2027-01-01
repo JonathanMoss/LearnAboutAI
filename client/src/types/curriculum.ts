@@ -47,7 +47,8 @@ export type LabType =
   | 'mcp-sandbox'
   | 'corporate-safeguards'
   | 'ai-coding-studio'
-  | 'real-world-projects';
+  | 'real-world-projects'
+  | 'antigravity-studio';
 
 export interface ReferenceLink {
   title: string;
@@ -61,7 +62,7 @@ export interface ModuleDefinition {
   shortTitle: string;
   title: string;
   subtitle: string;
-  track: 'core' | 'corporate' | 'coding';
+  track: 'core' | 'corporate' | 'coding' | 'antigravity';
   prerequisites: string[];
   estimatedMinutes: number;
   badgeName: string;
@@ -83,6 +84,7 @@ export interface Profile {
   readingLevel: ReadingLevel;
   includeCorporate: boolean;
   includeCoding: boolean;
+  includeAntigravity: boolean;
   hasPin: boolean;
   createdAt: string;
 }

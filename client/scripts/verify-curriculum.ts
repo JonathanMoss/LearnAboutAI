@@ -9,8 +9,8 @@ import {
 
 console.log('Running LearnAboutAI Accuracy & Curriculum Integrity Verification...\n');
 
-// 1. Structural & Pedagogical Integrity across all 11 modules
-assert.equal(CURRICULUM_MODULES.length, 11, 'Expected 11 curriculum modules');
+// 1. Structural & Pedagogical Integrity across all 12 modules
+assert.equal(CURRICULUM_MODULES.length, 12, 'Expected 12 curriculum modules');
 const moduleIds = new Set(CURRICULUM_MODULES.map((m) => m.id));
 let totalQuestions = 0;
 let totalVariants = 0;
@@ -64,7 +64,7 @@ for (const mod of CURRICULUM_MODULES) {
 console.log(`✓ Curriculum Integrity OK: ${CURRICULUM_MODULES.length} modules, ${totalQuestions} primary questions, ${totalVariants} retry variants, 0 broken section links.`);
 
 // 2. Downloadable Resources & Rendered PDF/Print HTML Audit
-assert.ok(DOWNLOADABLE_RESOURCES.length >= 5, 'Expected at least 5 downloadable toolkit resources');
+assert.ok(DOWNLOADABLE_RESOURCES.length >= 8, 'Expected at least 8 downloadable toolkit resources');
 for (const r of DOWNLOADABLE_RESOURCES) {
   assert.ok(r.content.trim().length > 300, `Resource ${r.id} content looks unexpectedly short`);
   const rendered = renderMarkdownToHtml(r.content);

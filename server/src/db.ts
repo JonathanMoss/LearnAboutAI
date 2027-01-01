@@ -19,6 +19,7 @@ db.exec(`
     reading_level TEXT NOT NULL DEFAULT 'standard',
     include_corporate INTEGER NOT NULL DEFAULT 1,
     include_coding INTEGER NOT NULL DEFAULT 1,
+    include_antigravity INTEGER NOT NULL DEFAULT 1,
     pin_hash TEXT,
     created_at TEXT NOT NULL
   );
@@ -60,6 +61,12 @@ db.exec(`
   );
 `);
 
+// Safe additive migration for existing SQLite databases created before Module 12
+const profileCols = db.prepare('PRAGMA table_info(profiles)').all() as unknown as Array<{ name: string }>;
+if (!profileCols.some((c) => c.name === 'include_antigravity')) {
+  db.exec('ALTER TABLE profiles ADD COLUMN include_antigravity INTEGER NOT NULL DEFAULT 1;');
+}
+
 export interface ProfileRow {
   id: string;
   name: string;
@@ -68,6 +75,7 @@ export interface ProfileRow {
   reading_level: 'explorer' | 'standard' | 'pro';
   include_corporate: number;
   include_coding: number;
+  include_antigravity: number;
   pin_hash: string | null;
   created_at: string;
 }
