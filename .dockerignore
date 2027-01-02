@@ -1,8 +1,14 @@
 node_modules
 client/node_modules
 server/node_modules
+e2e/node_modules
 client/dist
 server/dist
+coverage
+client/coverage
+server/coverage
+e2e/playwright-report
+e2e/test-results
 data
 .git
 .env

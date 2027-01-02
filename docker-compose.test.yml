@@ -1,0 +1,47 @@
+# Dedicated Docker test/check stack: runs linting, typechecking, unit/integration tests
+# (with >=90% coverage), dependency audits, Hadolint, and Playwright E2E strictly inside containers.
+services:
+  check:
+    build:
+      context: .
+      dockerfile: Dockerfile.test
+      target: checks
+    command: >
+      sh -c "
+        npm --prefix server run lint &&
+        npm --prefix client run lint &&
+        npm --prefix server run typecheck &&
+        npm --prefix client run typecheck &&
+        npm --prefix client run verify &&
+        npm --prefix server run test:coverage &&
+        npm --prefix client run test:coverage &&
+        npm --prefix server audit --audit-level=moderate &&
+        npm --prefix client audit --audit-level=moderate
+      "
+
+  app-e2e:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - DB_PATH=/app/data/learnai-e2e.db
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+  e2e:
+    build:
+      context: .
+      dockerfile: Dockerfile.test
+      target: e2e
+    depends_on:
+      app-e2e:
+        condition: service_healthy
+    environment:
+      - BASE_URL=http://app-e2e:3000
+      - CI=true
+    command: ["npm", "test"]

@@ -5,6 +5,10 @@ services:
       dockerfile: Dockerfile
     container_name: learn-about-ai
     restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
     ports:
       - "${APP_PORT:-3000}:3000"
     environment:

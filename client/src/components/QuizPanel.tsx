@@ -1,16 +1,8 @@
 import { useMemo, useState } from 'react';
-import {
-  AlertTriangle,
-  ArrowRight,
-  Award,
-  BookOpen,
-  CheckCircle2,
-  Lock,
-  RotateCcw,
-  XCircle,
-} from 'lucide-react';
+import { ArrowRight, Award, BookOpen, Lock } from 'lucide-react';
 import { api } from '../api/client';
 import type { ModuleDefinition, ModuleProgressState } from '../types/curriculum';
+import { QuizResultsView, type GradedResult } from './QuizResultsView';
 import { RichInline } from './RichText';
 
 interface QuizPanelProps {
@@ -22,22 +14,6 @@ interface QuizPanelProps {
   onBackToTree: () => void;
 }
 
-interface GradedResult {
-  score: number;
-  total: number;
-  passed: boolean;
-  details: Array<{
-    questionId: string;
-    sectionId: string;
-    sectionTitle: string;
-    prompt: string;
-    selectedIndex: number;
-    correctIndex: number;
-    correct: boolean;
-    explanation: string;
-  }>;
-}
-
 export function QuizPanel({
   profileId,
   module,
@@ -46,10 +22,19 @@ export function QuizPanel({
   onQuizUpdated,
   onBackToTree,
 }: QuizPanelProps) {
+  const quizScopeKey = `${profileId}:${module.id}`;
+  const [trackedScope, setTrackedScope] = useState(quizScopeKey);
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<GradedResult | null>(null);
+
+  if (trackedScope !== quizScopeKey) {
+    setTrackedScope(quizScopeKey);
+    setAnswers({});
+    setResult(null);
+    setError(null);
+  }
 
   const pendingReviewSections = moduleState?.pendingReviewSections ?? [];
   const isRemediationLocked = pendingReviewSections.length > 0;
@@ -58,11 +43,7 @@ export function QuizPanel({
   const activeQuestions = useMemo(() => {
     return module.quiz.map((q) => {
       if (useRetryVariants && q.retryVariant) {
-        return {
-          id: q.id,
-          sectionId: q.sectionId,
-          ...q.retryVariant,
-        };
+        return { id: q.id, sectionId: q.sectionId, ...q.retryVariant };
       }
       return {
         id: q.id,
@@ -89,7 +70,6 @@ export function QuizPanel({
 
     const details = activeQuestions.map((q) => {
       const selectedIndex = answers[q.id];
-      const correct = selectedIndex === q.correctIndex;
       return {
         questionId: q.id,
         sectionId: q.sectionId,
@@ -97,7 +77,7 @@ export function QuizPanel({
         prompt: q.prompt,
         selectedIndex,
         correctIndex: q.correctIndex,
-        correct,
+        correct: selectedIndex === q.correctIndex,
         explanation: q.explanation,
       };
     });
@@ -124,13 +104,6 @@ export function QuizPanel({
     }
   };
 
-  const resetForRetry = () => {
-    setAnswers({});
-    setResult(null);
-    setError(null);
-  };
-
-  // Show mandatory remediation gate if sections are still pending review
   if (isRemediationLocked && !result) {
     return (
       <section className="quiz-card remediation-lock">
@@ -169,84 +142,22 @@ export function QuizPanel({
     );
   }
 
-  // Show graded results screen
   if (result) {
-    const missedDetails = result.details.filter((d) => !d.correct);
     return (
-      <section className="quiz-card">
-        <div className={`result-banner ${result.passed ? 'passed' : 'needs-review'}`}>
-          {result.passed ? <Award size={32} /> : <AlertTriangle size={32} />}
-          <div>
-            <h2>
-              {result.passed
-                ? `Mastery Unlocked! (${result.score}/${result.total}) — "${module.badgeName}" Badge Earned!`
-                : `Score: ${result.score}/${result.total} — Let's Review Missed Concepts!`}
-            </h2>
-            <p>
-              {result.passed
-                ? 'Awesome work! You demonstrated complete understanding of every concept in this module.'
-                : 'Review each linked tutorial section below and mark it reviewed to unlock your fresh retry quiz.'}
-            </p>
-          </div>
-        </div>
-
-        <div className="graded-list">
-          {result.details.map((d, idx) => (
-            <div key={d.questionId} className={`graded-item ${d.correct ? 'ok' : 'wrong'}`}>
-              <div className="graded-item-top">
-                <span className="graded-icon">
-                  {d.correct ? <CheckCircle2 size={18} /> : <XCircle size={18} />}
-                </span>
-                <div className="graded-text">
-                  <strong>
-                    Q{idx + 1}. <RichInline text={d.prompt} />
-                  </strong>
-                  <p><RichInline text={d.explanation} /></p>
-                </div>
-              </div>
-              {!d.correct && (
-                <div className="graded-remediation-row">
-                  <span>Concept covered in: <strong>{d.sectionTitle}</strong></span>
-                  <button
-                    type="button"
-                    className="btn btn-accent btn-sm"
-                    onClick={() => onJumpToSection(d.sectionId)}
-                  >
-                    <BookOpen size={14} /> Review This Section
-                  </button>
-                </div>
-              )}
-            </div>
-          ))}
-        </div>
-
-        <div className="quiz-footer-actions">
-          {result.passed ? (
-            <>
-              <button type="button" className="btn btn-primary" onClick={onBackToTree}>
-                Back to Skill Tree <ArrowRight size={15} />
-              </button>
-              <button type="button" className="btn btn-ghost" onClick={resetForRetry}>
-                <RotateCcw size={14} /> Practice Again
-              </button>
-            </>
-          ) : (
-            <button
-              type="button"
-              className="btn btn-primary"
-              onClick={() => {
-                if (missedDetails[0]) onJumpToSection(missedDetails[0].sectionId);
-              }}
-            >
-              <BookOpen size={15} /> Start Reviewing Flagged Material
-            </button>
-          )}
-        </div>
-      </section>
+      <QuizResultsView
+        badgeName={module.badgeName}
+        result={result}
+        onJumpToSection={onJumpToSection}
+        onBackToTree={onBackToTree}
+        onRetry={() => {
+          setAnswers({});
+          setResult(null);
+          setError(null);
+        }}
+      />
     );
   }
 
-  // Active quiz form
   return (
     <section className="quiz-card">
       <div className="quiz-intro">
@@ -279,10 +190,7 @@ export function QuizPanel({
                 {q.options.map((opt, optIdx) => {
                   const isSelected = picked === optIdx;
                   return (
-                    <label
-                      key={`${q.id}-${optIdx}`}
-                      className={`option-choice ${isSelected ? 'selected' : ''}`}
-                    >
+                    <label key={`${q.id}-${optIdx}`} className={`option-choice ${isSelected ? 'selected' : ''}`}>
                       <input
                         type="radio"
                         name={q.id}

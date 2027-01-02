@@ -190,13 +190,30 @@ All profiles, badges, section completions, and quiz history live in `/app/data/l
 
 ## Accuracy & Automated Verification
 
-Every Docker build automatically runs `npm run verify` ([`client/scripts/verify-curriculum.ts`](client/scripts/verify-curriculum.ts)) before compiling the production bundle, validating:
+Every Docker build automatically runs `npm run verify` ([`client/scripts/verify-curriculum.ts`](client/scripts/verify-curriculum.ts)) against the production engines before compiling the production bundle, validating:
 
 - **Curriculum Integrity:** All 12 modules, 62 primary questions, 62 retry variants, zero broken `sectionId` remediation links, valid prerequisites, and authoritative primary-source references on every module.
-- **Simulation Mathematical Accuracy:**
+- **Production Simulation Mathematical Accuracy:**
   - Neural Network XOR backpropagation converges (`MSE < 0.02`).
   - Local LLM VRAM & KV-cache sizing formulas match real GGUF footprints (e.g., `8B Q4_K_M` fits 8 GB VRAM, `14B Q4_K_M @ 16K` fits 12 GB VRAM, `14B Q4_K_M @ 128K` exceeds 12 GB due to KV cache).
   - Q-Learning Maze Mouse converges reliably to a short path on the maze grid.
+
+### Containerized QA, Coverage (≥90%), Linting & Playwright E2E
+
+All quality checks run strictly inside Docker via [`docker-compose.test.yml`](docker-compose.test.yml) and [`.github/workflows/ci.yml`](.github/workflows/ci.yml), backed by Gherkin BDD specs in [`features/`](features/):
+
+```bash
+# Lint (Biome, zero warnings), strict TypeScript, curriculum verify, Vitest coverage (>=90%) & npm audit
+docker compose -f docker-compose.test.yml run --rm --build check
+
+# Lint Dockerfiles with Hadolint
+docker run --rm -i hadolint/hadolint:v2.12.0-alpine < Dockerfile
+docker run --rm -i hadolint/hadolint:v2.12.0-alpine < Dockerfile.test
+
+# Build production image & run Playwright E2E suite against live container
+docker compose -f docker-compose.test.yml up --build --abort-on-container-exit --exit-code-from e2e e2e
+docker compose -f docker-compose.test.yml down -v
+```
 
 ---
 

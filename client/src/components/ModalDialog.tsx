@@ -52,9 +52,9 @@ export function ModalDialog({ open, title, onClose, children }: ModalDialogProps
     >
       <div className="dialog-inner">
         <header className="dialog-header">
-          <h1 id={titleId} className="dialog-title">
+          <h2 id={titleId} className="dialog-title">
             {title}
-          </h1>
+          </h2>
           <button
             type="button"
             className="icon-btn"

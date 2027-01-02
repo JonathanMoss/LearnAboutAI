@@ -1,0 +1,191 @@
+/* Downloadable Resources Hub, Certificates, References & Real-World Lab */
+.nav-active {
+  border-color: var(--brand);
+  color: var(--brand);
+}
+
+.certificate-banner {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1.1rem;
+  padding: 1.3rem 1.5rem;
+  border-radius: var(--radius);
+  background: linear-gradient(135deg, color-mix(in srgb, #6366f1 14%, var(--surface)), color-mix(in srgb, #10b981 12%, var(--surface)));
+  border: 1px solid color-mix(in srgb, var(--brand) 42%, var(--border));
+  margin-bottom: 1.4rem;
+}
+
+.cert-info {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.9rem;
+  max-width: 640px;
+}
+
+.cert-icon {
+  color: #f59e0b;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.cert-info h2 {
+  margin: 0 0 0.25rem;
+  font-size: 1.2rem;
+}
+
+.cert-info p {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.resources-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 1rem;
+}
+
+.resource-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.resource-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.resource-card h3 {
+  margin: 0.15rem 0 0;
+  font-size: 1.04rem;
+}
+
+.resource-card p {
+  margin: 0;
+  font-size: 0.87rem;
+  flex: 1;
+}
+
+.resource-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--border);
+}
+
+.references-card {
+  margin-top: 1.2rem;
+  padding: 1rem 1.25rem;
+  border-radius: var(--radius);
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.references-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.88rem;
+  margin-bottom: 0.55rem;
+}
+
+.references-list {
+  margin: 0;
+  padding-left: 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.85rem;
+}
+
+.references-list a {
+  color: var(--brand);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.references-list a:hover {
+  text-decoration: underline;
+}
+
+.cad-preview-box {
+  background: #0f172a;
+  color: #e2e8f0;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  padding: 0.85rem;
+}
+
+.cad-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.humanity-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 0.9rem;
+}
+
+.humanity-card {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.humanity-card h4 {
+  margin: 0.2rem 0 0;
+  font-size: 1rem;
+}
+
+.humanity-card p {
+  margin: 0;
+  font-size: 0.87rem;
+  color: var(--text-muted);
+  flex: 1;
+}
+
+.humanity-tech {
+  font-size: 0.78rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--border);
+}
+
+/* RichText inline code & structured prose lists */
+.inline-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.88em;
+  padding: 0.1rem 0.36rem;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--brand) 14%, var(--surface-2));
+  border: 1px solid color-mix(in srgb, var(--brand) 25%, var(--border));
+}
+
+.prose-list {
+  margin: 0.35rem 0 1rem;
+  padding-left: 1.35rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.42rem;
+  max-width: 74ch;
+}
+
+.prose-list li.sub-item {
+  margin-left: 1.15rem;
+  list-style-type: circle;
+}

@@ -1,55 +1,30 @@
 import { Fragment, type ReactNode } from 'react';
+import { parseRichInlineTokens, type InlineToken } from '../utils/richInlineParser';
+
+function renderTokens(tokens: InlineToken[], keyPrefix: string): ReactNode[] {
+  return tokens.map((tok, idx) => {
+    const key = `${keyPrefix}-${idx}`;
+    if (tok.kind === 'text') return <Fragment key={key}>{tok.value}</Fragment>;
+    if (tok.kind === 'code') {
+      return (
+        <code key={key} className="inline-code">
+          {tok.value}
+        </code>
+      );
+    }
+    if (tok.kind === 'bold') {
+      return <strong key={key}>{renderTokens(tok.children, `${key}-b`)}</strong>;
+    }
+    return <em key={key}>{renderTokens(tok.children, `${key}-i`)}</em>;
+  });
+}
 
 /**
  * Pure-React inline Markdown renderer (zero dangerouslySetInnerHTML).
  * Safely formats **bold** (including nested `code`), *italic*, and `inline code`.
  */
 export function RichInline({ text }: { text: string }) {
-  return <>{parseInline(text, 'r')}</>;
-}
-
-function parseInline(input: string, keyPrefix: string): ReactNode[] {
-  const nodes: ReactNode[] = [];
-  // Match order: `code` (so stars inside code like `sensor.*` aren't parsed as italic),
-  // **bold** (allowing nested *italic* or `code`), or *italic* (non-space inner edges).
-  const tokenRe = /`([^`]+?)`|\*\*((?:(?!\*\*).)+?)\*\*|(?<![A-Za-z0-9\\])\*([^\s*](?:[^*]*?[^\s*])?)\*(?![A-Za-z0-9])/g;
-  let lastIndex = 0;
-  let match: RegExpExecArray | null;
-  let idx = 0;
-
-  while ((match = tokenRe.exec(input)) !== null) {
-    if (match.index > lastIndex) {
-      nodes.push(input.slice(lastIndex, match.index));
-    }
-
-    if (match[1] !== undefined) {
-      nodes.push(
-        <code key={`${keyPrefix}-c-${idx++}`} className="inline-code">
-          {match[1]}
-        </code>
-      );
-    } else if (match[2] !== undefined) {
-      nodes.push(
-        <strong key={`${keyPrefix}-b-${idx++}`}>
-          {parseInline(match[2], `${keyPrefix}-b${idx}`)}
-        </strong>
-      );
-    } else if (match[3] !== undefined) {
-      nodes.push(
-        <em key={`${keyPrefix}-i-${idx++}`}>
-          {parseInline(match[3], `${keyPrefix}-i${idx}`)}
-        </em>
-      );
-    }
-
-    lastIndex = tokenRe.lastIndex;
-  }
-
-  if (lastIndex < input.length) {
-    nodes.push(input.slice(lastIndex));
-  }
-
-  return nodes;
+  return <>{renderTokens(parseRichInlineTokens(text), 'r')}</>;
 }
 
 /**
@@ -64,7 +39,6 @@ export function RichBlocks({ text }: { text: string }) {
         const lines = block.split('\n').filter((l) => l.trim().length > 0);
         if (lines.length === 0) return null;
 
-        // Walk lines inside the block to cleanly separate intro paragraphs from bullet/numbered lists
         const segments: Array<
           | { kind: 'p'; lines: string[] }
           | { kind: 'ul'; items: Array<{ text: string; sub: boolean }> }

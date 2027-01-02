@@ -1,131 +1,50 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Pause, Play, RefreshCw, StepForward } from 'lucide-react';
+import {
+  computeTaskLoss,
+  createRandomNet,
+  forward,
+  LOGIC_TASKS,
+  trainBatch,
+  type LogicTask,
+  type NetWeights,
+} from '../../utils/neuralNetEngine';
+import { drawNeuralNetSurface } from './neuralNetRenderer';
 
-type LogicTask = 'XOR' | 'AND' | 'OR';
-
-interface NetWeights {
-  // 2 inputs -> 3 hidden -> 1 output
-  wIH: number[][]; // [3][2]
-  bH: number[];    // [3]
-  wHO: number[];   // [3]
-  bO: number;
+interface TrainState {
+  net: NetWeights;
+  epochs: number;
+  lossHistory: number[];
 }
 
-const TASKS: Record<LogicTask, Array<{ x1: number; x2: number; y: number }>> = {
-  XOR: [
-    { x1: 0, x2: 0, y: 0 },
-    { x1: 0, x2: 1, y: 1 },
-    { x1: 1, x2: 0, y: 1 },
-    { x1: 1, x2: 1, y: 0 },
-  ],
-  AND: [
-    { x1: 0, x2: 0, y: 0 },
-    { x1: 0, x2: 1, y: 0 },
-    { x1: 1, x2: 0, y: 0 },
-    { x1: 1, x2: 1, y: 1 },
-  ],
-  OR: [
-    { x1: 0, x2: 0, y: 0 },
-    { x1: 0, x2: 1, y: 1 },
-    { x1: 1, x2: 0, y: 1 },
-    { x1: 1, x2: 1, y: 1 },
-  ],
-};
-
-function sigmoid(x: number): number {
-  return 1 / (1 + Math.exp(-Math.max(-20, Math.min(20, x))));
-}
-
-function createRandomNet(): NetWeights {
-  const r = () => (Math.random() * 2 - 1) * 1.4;
+function makeInitialTrainState(task: LogicTask): TrainState {
+  const net = createRandomNet();
   return {
-    wIH: [
-      [r(), r()],
-      [r(), r()],
-      [r(), r()],
-    ],
-    bH: [r() * 0.5, r() * 0.5, r() * 0.5],
-    wHO: [r(), r(), r()],
-    bO: r() * 0.4,
+    net,
+    epochs: 0,
+    lossHistory: [computeTaskLoss(net, task)],
   };
-}
-
-function forward(net: NetWeights, x1: number, x2: number) {
-  const h = net.wIH.map((row, j) => sigmoid(row[0] * x1 + row[1] * x2 + net.bH[j]));
-  const zO = h[0] * net.wHO[0] + h[1] * net.wHO[1] + h[2] * net.wHO[2] + net.bO;
-  const out = sigmoid(zO);
-  return { h, out };
-}
-
-function trainBatch(net: NetWeights, task: LogicTask, lr: number, steps: number): { next: NetWeights; loss: number } {
-  const next: NetWeights = {
-    wIH: net.wIH.map((r) => [...r]),
-    bH: [...net.bH],
-    wHO: [...net.wHO],
-    bO: net.bO,
-  };
-  const data = TASKS[task];
-  let loss = 0;
-
-  for (let s = 0; s < steps; s++) {
-    const dwIH = [
-      [0, 0],
-      [0, 0],
-      [0, 0],
-    ];
-    const dbH = [0, 0, 0];
-    const dwHO = [0, 0, 0];
-    let dbO = 0;
-    loss = 0;
-
-    for (const sample of data) {
-      const { h, out } = forward(next, sample.x1, sample.x2);
-      const err = out - sample.y;
-      loss += err * err;
-
-      // Cross-entropy / sigmoid simplified output delta
-      const dOut = err * out * (1 - out) * 2;
-      for (let j = 0; j < 3; j++) {
-        dwHO[j] += dOut * h[j];
-        const dH = dOut * next.wHO[j] * h[j] * (1 - h[j]);
-        dwIH[j][0] += dH * sample.x1;
-        dwIH[j][1] += dH * sample.x2;
-        dbH[j] += dH;
-      }
-      dbO += dOut;
-    }
-
-    const n = data.length;
-    for (let j = 0; j < 3; j++) {
-      next.wHO[j] -= (lr * dwHO[j]) / n;
-      next.wIH[j][0] -= (lr * dwIH[j][0]) / n;
-      next.wIH[j][1] -= (lr * dwIH[j][1]) / n;
-      next.bH[j] -= (lr * dbH[j]) / n;
-    }
-    next.bO -= (lr * dbO) / n;
-    loss /= n;
-  }
-
-  return { next, loss };
 }
 
 export function NeuralNetLab() {
   const surfaceRef = useRef<HTMLCanvasElement | null>(null);
   const [task, setTask] = useState<LogicTask>('XOR');
-  const [net, setNet] = useState<NetWeights>(() => createRandomNet());
+  const [trainState, setTrainState] = useState<TrainState>(() => makeInitialTrainState('XOR'));
   const [learningRate, setLearningRate] = useState(2.2);
-  const [epochs, setEpochs] = useState(0);
-  const [lossHistory, setLossHistory] = useState<number[]>([0.26]);
   const [running, setRunning] = useState(false);
   const [probe, setProbe] = useState<{ x1: number; x2: number }>({ x1: 0, x2: 1 });
 
+  const { net, epochs, lossHistory } = trainState;
+
   const stepTrain = useCallback(
     (count: number) => {
-      setNet((prev) => {
-        const { next, loss } = trainBatch(prev, task, learningRate, count);
-        setEpochs((e) => e + count);
-        setLossHistory((hist) => [...hist.slice(-59), loss]);
-        return next;
+      setTrainState((prev) => {
+        const { next, loss } = trainBatch(prev.net, task, learningRate, count);
+        return {
+          net: next,
+          epochs: prev.epochs + count,
+          lossHistory: [...prev.lossHistory.slice(-59), loss],
+        };
       });
     },
     [task, learningRate]
@@ -142,57 +61,15 @@ export function NeuralNetLab() {
   const resetNet = (nextTask: LogicTask = task) => {
     setRunning(false);
     setTask(nextTask);
-    const fresh = createRandomNet();
-    const initialLoss =
-      TASKS[nextTask].reduce((acc, s) => {
-        const { out } = forward(fresh, s.x1, s.x2);
-        return acc + (out - s.y) ** 2;
-      }, 0) / 4;
-    setNet(fresh);
-    setEpochs(0);
-    setLossHistory([initialLoss]);
+    setTrainState(makeInitialTrainState(nextTask));
   };
 
-  // Draw 2D decision surface
   useEffect(() => {
     const canvas = surfaceRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
-    const w = canvas.width;
-    const h = canvas.height;
-    const step = 6;
-    for (let x = 0; x < w; x += step) {
-      for (let y = 0; y < h; y += step) {
-        const nx = x / w;
-        const ny = 1 - y / h;
-        const { out } = forward(net, nx, ny);
-        const r = Math.round(99 + (16 - 99) * out);
-        const g = Math.round(102 + (185 - 102) * out);
-        const b = Math.round(241 + (129 - 241) * out);
-        ctx.fillStyle = `rgba(${r}, ${g}, ${b}, 0.78)`;
-        ctx.fillRect(x, y, step, step);
-      }
-    }
-
-    // Plot the 4 truth-table targets
-    for (const sample of TASKS[task]) {
-      const px = 22 + sample.x1 * (w - 44);
-      const py = h - 22 - sample.x2 * (h - 44);
-      ctx.beginPath();
-      ctx.arc(px, py, 10, 0, Math.PI * 2);
-      ctx.fillStyle = sample.y === 1 ? '#10b981' : '#4f46e5';
-      ctx.fill();
-      ctx.lineWidth = 2.5;
-      ctx.strokeStyle = '#ffffff';
-      ctx.stroke();
-
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 11px system-ui, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(String(sample.y), px, py);
-    }
+    drawNeuralNetSurface(ctx, canvas.width, canvas.height, net, task);
   }, [net, task]);
 
   const probeResult = forward(net, probe.x1, probe.x2);
@@ -365,7 +242,7 @@ export function NeuralNetLab() {
         <div className="control-block">
           <span className="control-label">Test Input Signals (Forward Pass)</span>
           <div className="btn-group">
-            {TASKS[task].map((s) => (
+            {LOGIC_TASKS[task].map((s) => (
               <button
                 key={`${s.x1}-${s.x2}`}
                 type="button"
