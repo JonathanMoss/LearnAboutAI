@@ -1,5 +1,10 @@
 import crypto from 'node:crypto';
-import type { Profile, ReadingLevel } from '@learn-about-ai/shared';
+import {
+  type FamilyProfileSummary,
+  getVisibleModules,
+  type Profile,
+  type ReadingLevel,
+} from '@learn-about-ai/shared';
 import { type NextFunction, type Request, type Response, Router } from 'express';
 import {
   createPinRateLimiter,
@@ -14,6 +19,8 @@ import {
 } from '../auth/pinSession.js';
 import type { ProfileRow } from '../db.js';
 import type { ProfilesRepository } from '../repositories/profilesRepo.js';
+import type { ProgressRepository } from '../repositories/progressRepo.js';
+import type { ReviewsRepository } from '../repositories/reviewsRepo.js';
 
 export { createPinRateLimiter, hashPin, type PinRateLimiter, verifyPinHash };
 
@@ -90,12 +97,43 @@ function parseReadingLevel(raw: unknown, fallback: ReadingLevel): ReadingLevel {
 export function createProfilesRouter(
   profilesRepo: ProfilesRepository,
   limiter: PinRateLimiter = createPinRateLimiter(),
-  sessions: PinSessionManager = createPinSessionManager()
+  sessions: PinSessionManager = createPinSessionManager(),
+  progressRepo?: ProgressRepository,
+  reviewsRepo?: ReviewsRepository
 ): Router {
   const router = Router();
 
   router.get('/', (_req, res) => {
     res.json({ profiles: profilesRepo.listAll().map(serializeProfile) });
+  });
+
+  router.get('/summary', (req, res) => {
+    const summaries: FamilyProfileSummary[] = profilesRepo.listAll().map((row) => {
+      const profile = serializeProfile(row);
+      const visible = getVisibleModules(profile);
+      const states = progressRepo ? progressRepo.getModuleStates(row.id) : [];
+      const masteredCount = states.filter((s) => Boolean(s.mastered)).length;
+      const attemptStats = reviewsRepo
+        ? reviewsRepo.getAttemptStats(row.id)
+        : { totalAttempts: 0, lastActivityAt: null };
+      const canViewDetails = !profile.hasPin || sessions.hasValidSession(req, row.id);
+      const strugglingSections =
+        canViewDetails && reviewsRepo ? reviewsRepo.getStrugglingSections(row.id, 3) : [];
+      return {
+        profileId: profile.id,
+        name: profile.name,
+        avatar: profile.avatar,
+        color: profile.color,
+        readingLevel: profile.readingLevel,
+        hasPin: profile.hasPin,
+        masteredCount,
+        totalVisibleModules: visible.length,
+        totalAttempts: attemptStats.totalAttempts,
+        lastActivityAt: attemptStats.lastActivityAt,
+        strugglingSections,
+      };
+    });
+    res.json({ summaries });
   });
 
   router.post('/logout', (_req, res) => {

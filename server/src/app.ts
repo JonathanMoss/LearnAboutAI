@@ -6,6 +6,7 @@ import { createPinSessionManager, type PinSessionManager } from './auth/pinSessi
 import { getLlmStatus } from './llm/provider.js';
 import { createProfilesRepo } from './repositories/profilesRepo.js';
 import { createProgressRepo } from './repositories/progressRepo.js';
+import { createReviewsRepo } from './repositories/reviewsRepo.js';
 import { createProfilesRouter, type PinRateLimiter } from './routes/profiles.js';
 import { createProgressRouter } from './routes/progress.js';
 
@@ -22,6 +23,8 @@ const CONTENT_SECURITY_POLICY = [
   "img-src 'self' data: blob:",
   "font-src 'self'",
   "connect-src 'self'",
+  "manifest-src 'self'",
+  "worker-src 'self'",
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",
@@ -60,9 +63,16 @@ export function createApp(db: DatabaseSync, options: CreateAppOptions = {}): Exp
 
   const profilesRepo = createProfilesRepo(db);
   const progressRepo = createProgressRepo(db);
+  const reviewsRepo = createReviewsRepo(db);
 
-  app.use('/api/profiles', createProfilesRouter(profilesRepo, options.pinRateLimiter, sessions));
-  app.use('/api/progress', createProgressRouter(db, profilesRepo, progressRepo, sessions));
+  app.use(
+    '/api/profiles',
+    createProfilesRouter(profilesRepo, options.pinRateLimiter, sessions, progressRepo, reviewsRepo)
+  );
+  app.use(
+    '/api/progress',
+    createProgressRouter(db, profilesRepo, progressRepo, sessions, reviewsRepo)
+  );
 
   if (options.clientDistPath && fs.existsSync(options.clientDistPath)) {
     const distPath = options.clientDistPath;

@@ -7,6 +7,7 @@ import {
   parseSectionProgressRow,
   type QuizAttemptRow,
 } from '../db.js';
+import type { ValidatedProgressImport } from '../services/progressImporter.js';
 
 export interface UpsertModuleStateRecord {
   profileId: string;
@@ -41,6 +42,7 @@ export interface ProgressRepository {
   updatePendingReviews(profileId: string, moduleId: string, remaining: string[]): void;
   upsertModuleState(record: UpsertModuleStateRecord): ModuleStateRow;
   recordQuizAttempt(record: RecordQuizAttemptRecord): void;
+  replaceProgress(profileId: string, imported: ValidatedProgressImport, nowIso: string): void;
 }
 
 export function createProgressRepo(db: DatabaseSync): ProgressRepository {
@@ -92,6 +94,8 @@ export function createProgressRepo(db: DatabaseSync): ProgressRepository {
     INSERT INTO quiz_attempts (id, profile_id, module_id, score, total, passed, missed_sections, created_at)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?)
   `);
+  const deleteSectionsStmt = db.prepare('DELETE FROM section_progress WHERE profile_id = ?');
+  const deleteModuleStatesStmt = db.prepare('DELETE FROM module_state WHERE profile_id = ?');
 
   return {
     getCompletedSections(profileId) {
@@ -153,6 +157,28 @@ export function createProgressRepo(db: DatabaseSync): ProgressRepository {
         JSON.stringify(record.missedSections),
         record.createdAt
       );
+    },
+    replaceProgress(profileId, imported, nowIso) {
+      deleteSectionsStmt.run(profileId);
+      deleteModuleStatesStmt.run(profileId);
+      for (const [moduleId, sectionIds] of Object.entries(imported.completedSections)) {
+        for (const sectionId of sectionIds) {
+          upsertSectionStmt.run(profileId, moduleId, sectionId, nowIso);
+        }
+      }
+      for (const mod of imported.modules) {
+        upsertModuleStateStmt.run(
+          profileId,
+          mod.moduleId,
+          mod.mastered ? 1 : 0,
+          mod.masteredAt,
+          mod.bestScore,
+          mod.totalQuestions,
+          mod.attempts,
+          JSON.stringify(mod.pendingReviewSections),
+          JSON.stringify(mod.lastMissedQuestionIds)
+        );
+      }
     },
   };
 }

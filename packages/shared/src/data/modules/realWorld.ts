@@ -10,6 +10,7 @@ export const REAL_WORLD_MODULES: ModuleDefinition[] = [
     track: 'core',
     prerequisites: ['m6', 'm7'],
     estimatedMinutes: 14,
+    lastReviewed: '2026-12-15',
     badgeName: 'Real-World Builder',
     badgeIcon: 'Globe',
     accent: '#0ea5e9',

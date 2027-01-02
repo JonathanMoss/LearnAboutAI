@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type {
+  DueConceptReview,
   ModuleProgressState,
   Profile,
   ProgressSnapshot,
@@ -120,11 +121,17 @@ export function useAcademyState() {
   );
 
   const updateSectionProgress = useCallback(
-    (moduleId: string, completedSections: string[], moduleState: ModuleProgressState | null) => {
+    (
+      moduleId: string,
+      completedSections: string[],
+      moduleState: ModuleProgressState | null,
+      dueReviews?: DueConceptReview[]
+    ) => {
       setProgress((prev) => ({
         ...prev,
         completedSections: { ...prev.completedSections, [moduleId]: completedSections },
         modules: moduleState ? { ...prev.modules, [moduleId]: moduleState } : prev.modules,
+        ...(dueReviews ? { dueReviews } : {}),
       }));
     },
     []
@@ -135,6 +142,14 @@ export function useAcademyState() {
       ...prev,
       modules: { ...prev.modules, [moduleId]: nextState },
     }));
+  }, []);
+
+  const updateDueReviews = useCallback((dueReviews: DueConceptReview[]) => {
+    setProgress((prev) => ({ ...prev, dueReviews }));
+  }, []);
+
+  const replaceProgress = useCallback((snapshot: ProgressSnapshot) => {
+    setProgress(snapshot);
   }, []);
 
   return {
@@ -150,5 +165,7 @@ export function useAcademyState() {
     changeReadingLevel,
     updateSectionProgress,
     updateQuizProgress,
+    updateDueReviews,
+    replaceProgress,
   };
 }

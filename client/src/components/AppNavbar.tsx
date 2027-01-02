@@ -1,12 +1,14 @@
 import { getAvatarEmoji, type Profile } from '@learn-about-ai/shared';
-import { Download, Monitor, Moon, Sun, Users } from 'lucide-react';
+import { BarChart3, Download, Monitor, Moon, Sun, Users } from 'lucide-react';
 import type { ColorSchemePref } from '../hooks/useColorScheme';
 
 interface AppNavbarProps {
   activeProfile: Profile | null;
   showResources: boolean;
+  showFamily: boolean;
   schemePref: ColorSchemePref;
   onBrandClick: () => void;
+  onFamilyClick: () => void;
   onResourcesClick: () => void;
   onSchemeChange: (next: ColorSchemePref) => void;
   onSwitchProfile: () => void;
@@ -15,8 +17,10 @@ interface AppNavbarProps {
 export function AppNavbar({
   activeProfile,
   showResources,
+  showFamily,
   schemePref,
   onBrandClick,
+  onFamilyClick,
   onResourcesClick,
   onSchemeChange,
   onSwitchProfile,
@@ -32,6 +36,14 @@ export function AppNavbar({
       </button>
 
       <div className="navbar-right">
+        <button
+          type="button"
+          className={`btn btn-ghost btn-sm ${showFamily ? 'nav-active' : ''}`}
+          onClick={onFamilyClick}
+        >
+          <BarChart3 size={14} /> Family
+        </button>
+
         <button
           type="button"
           className={`btn btn-ghost btn-sm ${showResources ? 'nav-active' : ''}`}

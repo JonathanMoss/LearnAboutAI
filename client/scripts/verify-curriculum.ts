@@ -26,6 +26,10 @@ const answerIndexCounts = [0, 0, 0, 0];
 for (const mod of CURRICULUM_MODULES) {
   assert.ok(mod.sections.length >= 4, `${mod.id} should have at least 4 walkthrough sections`);
   assert.ok(mod.quiz.length >= 5, `${mod.id} should have at least 5 mastery quiz questions`);
+  assert.ok(
+    typeof mod.lastReviewed === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(mod.lastReviewed),
+    `${mod.id} must have an ISO lastReviewed date (YYYY-MM-DD)`
+  );
 
   const sectionIds = new Set(mod.sections.map((s) => s.id));
   assert.equal(sectionIds.size, mod.sections.length, `${mod.id} has duplicate section IDs`);

@@ -20,11 +20,14 @@ import {
 import { getVisibleModules } from '@learn-about-ai/shared';
 import type { ModuleDefinition, Profile, ProgressSnapshot, ReadingLevel } from '@learn-about-ai/shared';
 import { RichInline } from './RichText';
+import { SpacedReviewBanner } from './SpacedReviewBanner';
 
 interface SkillTreeProps {
   profile: Profile;
   progress: ProgressSnapshot;
   onOpenModule: (moduleId: string) => void;
+  onOpenSection?: (moduleId: string, sectionId: string) => void;
+  onCompleteReview?: (moduleId: string, sectionId: string) => void;
   onOpenResources: () => void;
   onChangeReadingLevel: (level: ReadingLevel) => void;
 }
@@ -82,6 +85,8 @@ export function SkillTree({
   profile,
   progress,
   onOpenModule,
+  onOpenSection,
+  onCompleteReview,
   onOpenResources,
   onChangeReadingLevel,
 }: SkillTreeProps) {
@@ -179,6 +184,18 @@ export function SkillTree({
           </div>
         </div>
       </section>
+
+      {/* Spaced-Repetition Refresher Queue */}
+      <SpacedReviewBanner
+        dueReviews={progress.dueReviews ?? []}
+        onReviewSection={(moduleId, sectionId) => {
+          if (onOpenSection) onOpenSection(moduleId, sectionId);
+          else onOpenModule(moduleId);
+        }}
+        onMarkRefreshed={(moduleId, sectionId) => {
+          onCompleteReview?.(moduleId, sectionId);
+        }}
+      />
 
       {/* Skill Tree Tiers */}
       <section className="skill-tree-section" aria-label="Interactive AI Curriculum Skill Tree">

@@ -27,10 +27,15 @@ describe('database layer & row parsers', () => {
       const idx = db
         .prepare("SELECT name FROM sqlite_master WHERE type = 'index' AND name = ?")
         .get('idx_quiz_attempts_profile_created') as { name: string } | undefined;
+      const reviewIdx = db
+        .prepare("SELECT name FROM sqlite_master WHERE type = 'index' AND name = ?")
+        .get('idx_concept_reviews_due') as { name: string } | undefined;
       expect(journal.journal_mode.toLowerCase()).toBe('wal');
       expect(fk.foreign_keys).toBe(1);
       expect(uv.user_version).toBe(LATEST_SCHEMA_VERSION);
+      expect(LATEST_SCHEMA_VERSION).toBe(3);
       expect(idx?.name).toBe('idx_quiz_attempts_profile_created');
+      expect(reviewIdx?.name).toBe('idx_concept_reviews_due');
     } finally {
       db.close();
     }

@@ -1,4 +1,7 @@
 import type {
+  DueConceptReview,
+  FamilyProfileSummary,
+  PaginatedAttemptsResponse,
   Profile,
   ProgressSnapshot,
   QuizSubmissionRequest,
@@ -106,6 +109,42 @@ export const api = {
     return requestJson(`/api/progress/${encodeURIComponent(profileId)}/section`, {
       method: 'POST',
       body: JSON.stringify({ moduleId, sectionId }),
+    });
+  },
+
+  async getFamilySummary(): Promise<FamilyProfileSummary[]> {
+    const data = await requestJson<{ summaries: FamilyProfileSummary[] }>('/api/profiles/summary');
+    return data.summaries;
+  },
+
+  async getAttempts(
+    profileId: string,
+    limit = 10,
+    offset = 0
+  ): Promise<PaginatedAttemptsResponse> {
+    return requestJson<PaginatedAttemptsResponse>(
+      `/api/progress/${encodeURIComponent(profileId)}/attempts?limit=${limit}&offset=${offset}`
+    );
+  },
+
+  async completeConceptReview(
+    profileId: string,
+    moduleId: string,
+    sectionId: string
+  ): Promise<{ dueReviews: DueConceptReview[] }> {
+    return requestJson(`/api/progress/${encodeURIComponent(profileId)}/reviews/complete`, {
+      method: 'POST',
+      body: JSON.stringify({ moduleId, sectionId }),
+    });
+  },
+
+  async importProgress(
+    profileId: string,
+    payload: unknown
+  ): Promise<{ imported: boolean; progress: ProgressSnapshot }> {
+    return requestJson(`/api/progress/${encodeURIComponent(profileId)}/import`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
     });
   },
 

@@ -7,6 +7,7 @@ describe('useHashRoute pure helpers', () => {
     expect(parseHashRoute('#/')).toEqual({ view: 'profiles' });
     expect(parseHashRoute('#/tree')).toEqual({ view: 'tree' });
     expect(parseHashRoute('#/resources')).toEqual({ view: 'resources' });
+    expect(parseHashRoute('#/family')).toEqual({ view: 'family' });
     expect(parseHashRoute('#/module/m1')).toEqual({
       view: 'module',
       moduleId: 'm1',
@@ -36,6 +37,7 @@ describe('useHashRoute pure helpers', () => {
     expect(formatHashRoute({ view: 'profiles' })).toBe('#/');
     expect(formatHashRoute({ view: 'tree' })).toBe('#/tree');
     expect(formatHashRoute({ view: 'resources' })).toBe('#/resources');
+    expect(formatHashRoute({ view: 'family' })).toBe('#/family');
     expect(formatHashRoute({ view: 'module', moduleId: 'm1', pane: { type: 'default' } })).toBe(
       '#/module/m1'
     );

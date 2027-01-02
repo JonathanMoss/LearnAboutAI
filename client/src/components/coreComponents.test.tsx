@@ -13,11 +13,13 @@ import {
 } from '@learn-about-ai/shared';
 import { ModalDialog } from './ModalDialog';
 import { ModuleView } from './ModuleView';
+import { FamilyDashboard } from './FamilyDashboard';
 import { ProfilePicker } from './ProfilePicker';
 import { QuizPanel } from './QuizPanel';
 import { ResourcesHub } from './ResourcesHub';
 import { RichBlocks, RichInline } from './RichText';
 import { SkillTree } from './SkillTree';
+import { SpacedReviewBanner } from './SpacedReviewBanner';
 
 const SAMPLE_PROFILE: Profile = {
   id: 'prof-1',
@@ -510,5 +512,121 @@ describe('App end-to-end component integration', () => {
     await user.click(screen.getByRole('button', { name: /Alex/i }));
     expect(screen.getByText(/Who's learning AI today\?/i)).toBeInTheDocument();
     expect(window.location.hash).toBe('#/');
+  });
+});
+
+describe('Phase 4 enhancements: FamilyDashboard, SpacedReviewBanner & progress import', () => {
+  it('renders FamilyDashboard summary cards, struggling sections, and paginated attempts', async () => {
+    const user = userEvent.setup();
+    const onJump = vi.fn();
+    vi.spyOn(api, 'getFamilySummary').mockResolvedValue([
+      {
+        profileId: SAMPLE_PROFILE.id,
+        name: 'Alex',
+        avatar: 'fox',
+        color: '#10b981',
+        readingLevel: 'standard',
+        hasPin: false,
+        masteredCount: 2,
+        totalVisibleModules: 12,
+        totalAttempts: 12,
+        lastActivityAt: '2026-12-15T10:00:00Z',
+        strugglingSections: [
+          {
+            moduleId: 'm1',
+            sectionId: 'm1-s1',
+            sectionTitle: 'Rules vs. Learning from Examples',
+            missCount: 2,
+          },
+        ],
+      },
+    ]);
+    vi.spyOn(api, 'getAttempts').mockResolvedValue({
+      attempts: [
+        {
+          id: 'a1',
+          moduleId: 'm1',
+          score: 4,
+          total: 5,
+          passed: false,
+          missedSections: ['m1-s1'],
+          createdAt: '2026-12-15T10:00:00Z',
+        },
+      ],
+      total: 12,
+      limit: 10,
+      offset: 0,
+    });
+
+    render(<FamilyDashboard activeProfile={SAMPLE_PROFILE} onBack={vi.fn()} onJumpToSection={onJump} />);
+    expect(await screen.findByText(/Family Progress Dashboard/i)).toBeInTheDocument();
+    expect(await screen.findByText(/Rules vs. Learning from Examples/i)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Review' }));
+    expect(onJump).toHaveBeenCalledWith('m1', 'm1-s1');
+    await user.click(await screen.findByRole('button', { name: /Older/i }));
+    await waitFor(() => expect(api.getAttempts).toHaveBeenCalledWith(SAMPLE_PROFILE.id, 10, 10));
+  });
+
+  it('renders SpacedReviewBanner and handles Review & Mark Refreshed actions', async () => {
+    const user = userEvent.setup();
+    const onReview = vi.fn();
+    const onRefresh = vi.fn();
+    render(
+      <SpacedReviewBanner
+        dueReviews={[
+          {
+            moduleId: 'm1',
+            sectionId: 'm1-s1',
+            moduleTitle: 'What is AI & Machine Learning?',
+            sectionTitle: 'Rules vs. Learning from Examples',
+            nextReviewAt: '2026-12-01T00:00:00Z',
+            intervalDays: 3,
+            stage: 0,
+          },
+        ]}
+        onReviewSection={onReview}
+        onMarkRefreshed={onRefresh}
+      />
+    );
+    await user.click(screen.getByRole('button', { name: /^Review$/i }));
+    expect(onReview).toHaveBeenCalledWith('m1', 'm1-s1');
+    await user.click(screen.getByRole('button', { name: /Mark Refreshed/i }));
+    expect(onRefresh).toHaveBeenCalledWith('m1', 'm1-s1');
+  });
+
+  it('previews, rejects invalid, and imports JSON progress backup in ResourcesHub', async () => {
+    const user = userEvent.setup();
+    const onImported = vi.fn();
+    vi.spyOn(api, 'importProgress').mockResolvedValue({
+      imported: true,
+      progress: { completedSections: { m1: ['m1-s1'] }, modules: {}, recentAttempts: [] },
+    });
+
+    render(
+      <ResourcesHub
+        profile={SAMPLE_PROFILE}
+        progress={EMPTY_PROGRESS}
+        onBack={vi.fn()}
+        onProgressImported={onImported}
+      />
+    );
+    const input = screen.getByLabelText('Import progress backup JSON file') as HTMLInputElement;
+
+    const badFile = new File(['{"nope":true}'], 'bad.json', { type: 'application/json' });
+    fireEvent.change(input, { target: { files: [badFile] } });
+    expect(await screen.findByText(/does not look like a LearnAboutAI progress export/i)).toBeInTheDocument();
+
+    const validJson = JSON.stringify({
+      progress: {
+        completedSections: { m1: ['m1-s1', 'm1-s2'] },
+        modules: { m1: { mastered: true, bestScore: 5, totalQuestions: 5, attempts: 1 } },
+      },
+    });
+    const goodFile = new File([validJson], 'backup.json', { type: 'application/json' });
+    fireEvent.change(input, { target: { files: [goodFile] } });
+    expect(await screen.findByText(/Restore Progress Backup\?/i)).toBeInTheDocument();
+    await user.click(await screen.findByRole('button', { name: 'Confirm Restore' }));
+    await waitFor(() => expect(onImported).toHaveBeenCalledTimes(1));
+    expect(await screen.findByText(/Progress restored from backup.json/i)).toBeInTheDocument();
   });
 });

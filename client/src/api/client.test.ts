@@ -76,6 +76,28 @@ describe('API client wrapper', () => {
       answers: { 'm1-q1': 0, 'm1-q2': 1, 'm1-q3': 2, 'm1-q4': 3, 'm1-q5': 0 },
     });
     expect(quizRes.passed).toBe(true);
+
+    mockFetch(200, { summaries: [] });
+    expect(await api.getFamilySummary()).toEqual([]);
+
+    mockFetch(200, { attempts: [], total: 0, limit: 10, offset: 0 });
+    expect(await api.getAttempts('p1', 10, 0)).toEqual({
+      attempts: [],
+      total: 0,
+      limit: 10,
+      offset: 0,
+    });
+
+    mockFetch(200, { dueReviews: [] });
+    expect(await api.completeConceptReview('p1', 'm1', 'm1-s1')).toEqual({ dueReviews: [] });
+
+    mockFetch(200, {
+      imported: true,
+      progress: { completedSections: {}, modules: {}, recentAttempts: [] },
+    });
+    expect((await api.importProgress('p1', { completedSections: {}, modules: {} })).imported).toBe(
+      true
+    );
   });
 
   it('throws server error messages or generic status fallback on failure', async () => {

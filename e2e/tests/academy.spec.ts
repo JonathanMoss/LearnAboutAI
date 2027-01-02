@@ -206,10 +206,28 @@ test.describe('LearnAboutAI End-to-End Journeys', () => {
         page.getByRole('button', { name: /Download Certificate/i }).click(),
       ]);
       expect(download.suggestedFilename()).toContain('LearnAboutAI-Certificate-e2e-learner.svg');
+
+      // Family Progress Dashboard + axe scan
+      await page.getByRole('button', { name: /^Family$/i }).click();
+      await expect(page.getByRole('heading', { name: /Family Progress Dashboard/i })).toBeVisible();
+      await expect(page).toHaveURL(/#\/family$/);
+      await expectNoSeriousA11yViolations(page, 'Family Dashboard');
     } finally {
       const delRes = await request.delete(`/api/profiles/${profile.id}`);
       expect(delRes.ok()).toBe(true);
     }
+  });
+
+  test('serves PWA manifest and service worker assets', async ({ request }) => {
+    const manifestRes = await request.get('/manifest.webmanifest');
+    expect(manifestRes.status()).toBe(200);
+    const manifest = (await manifestRes.json()) as { name: string; display: string };
+    expect(manifest.name).toContain('LearnAboutAI');
+    expect(manifest.display).toBe('standalone');
+
+    const swRes = await request.get('/sw.js');
+    expect(swRes.status()).toBe(200);
+    expect(await swRes.text()).toContain('learnai-shell-v1');
   });
 
   test('renders cleanly on mobile viewport (390x844) without horizontal overflow', async ({
