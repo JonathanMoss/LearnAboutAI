@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { FastForward, Pause, Play, RefreshCw } from 'lucide-react';
+import { usePageVisible, useReducedMotion } from '../../hooks/useAnimationControl';
+import { setupHiDpiCanvas } from '../../utils/canvasSetup';
 import {
   COLS,
   createMazeSimState,
@@ -11,13 +13,19 @@ import {
 import { MazeControlsPanel } from './MazeControlsPanel';
 import { drawMazeCanvas } from './mazeMouseRenderer';
 
+const CANVAS_WIDTH = 550;
+const CANVAS_HEIGHT = 405;
+
 type BrushTool = 'wall' | 'trap' | 'cheese' | 'start' | 'erase';
 
 export function MazeMouseLab() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const prefersReducedMotion = useReducedMotion();
+  const isPageVisible = usePageVisible();
   const [preset, setPreset] = useState<MazePresetKey>('complex');
   const [brush, setBrush] = useState<BrushTool>('wall');
-  const [running, setRunning] = useState(true);
+  const [running, setRunning] = useState(() => !prefersReducedMotion);
+  const [cursor, setCursor] = useState<[number, number]>([1, 1]);
   const [speed, setSpeed] = useState(8);
   const [epsilon, setEpsilon] = useState(0.55);
   const [autoDecay, setAutoDecay] = useState(true);
@@ -60,9 +68,9 @@ export function MazeMouseLab() {
   const draw = useCallback(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const ctx = canvas.getContext('2d');
+    const ctx = setupHiDpiCanvas(canvas, CANVAS_WIDTH, CANVAS_HEIGHT);
     if (!ctx) return;
-    drawMazeCanvas(ctx, canvas.width, canvas.height, simRef.current, showHeatmap);
+    drawMazeCanvas(ctx, CANVAS_WIDTH, CANVAS_HEIGHT, simRef.current, showHeatmap);
   }, [showHeatmap]);
 
   useEffect(() => {
@@ -70,7 +78,7 @@ export function MazeMouseLab() {
   }, [draw]);
 
   useEffect(() => {
-    if (!running) return;
+    if (!running || !isPageVisible) return;
     let rafId = 0;
     let frameCount = 0;
     const tick = () => {
@@ -87,7 +95,7 @@ export function MazeMouseLab() {
     };
     rafId = window.requestAnimationFrame(tick);
     return () => window.cancelAnimationFrame(rafId);
-  }, [running, stepOne, draw, syncStats]);
+  }, [running, isPageVisible, stepOne, draw, syncStats]);
 
   const loadPreset = (key: MazePresetKey) => {
     setPreset(key);
@@ -124,15 +132,11 @@ export function MazeMouseLab() {
     draw();
   };
 
-  const handleCanvasClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const c = Math.floor(((e.clientX - rect.left) / rect.width) * COLS);
-    const r = Math.floor(((e.clientY - rect.top) / rect.height) * ROWS);
+  const paintTileAt = (r: number, c: number) => {
     if (r < 0 || r >= ROWS || c < 0 || c >= COLS) return;
 
     const s = simRef.current;
     if (brush === 'start') {
-      // Clear old start
       for (let rr = 0; rr < ROWS; rr++) {
         for (let cc = 0; cc < COLS; cc++) {
           if (s.grid[rr][cc] === 4) s.grid[rr][cc] = 0;
@@ -154,6 +158,33 @@ export function MazeMouseLab() {
       if (s.grid[r][c] !== 4) s.grid[r][c] = 0;
     }
     draw();
+  };
+
+  const handleCanvasClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const c = Math.floor(((e.clientX - rect.left) / rect.width) * COLS);
+    const r = Math.floor(((e.clientY - rect.top) / rect.height) * ROWS);
+    paintTileAt(r, c);
+  };
+
+  const handleCanvasKeyDown = (e: React.KeyboardEvent<HTMLCanvasElement>) => {
+    const [r, c] = cursor;
+    if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      setCursor([r, Math.max(0, c - 1)]);
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      setCursor([r, Math.min(COLS - 1, c + 1)]);
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      setCursor([Math.max(0, r - 1), c]);
+    } else if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      setCursor([Math.min(ROWS - 1, r + 1), c]);
+    } else if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      paintTileAt(r, c);
+    }
   };
 
   const handleEpsilonSlider = (val: number) => {
@@ -196,11 +227,13 @@ export function MazeMouseLab() {
 
         <canvas
           ref={canvasRef}
-          width={550}
-          height={405}
+          width={CANVAS_WIDTH}
+          height={CANVAS_HEIGHT}
+          tabIndex={0}
           className="lab-canvas clickable"
           onPointerDown={handleCanvasClick}
-          aria-label="Interactive Reinforcement Learning Maze Mouse simulation"
+          onKeyDown={handleCanvasKeyDown}
+          aria-label="Interactive Reinforcement Learning Maze Mouse simulation. Use arrow keys and Enter or Space to paint tiles."
         />
 
         <div className="lab-toolbar bottom">

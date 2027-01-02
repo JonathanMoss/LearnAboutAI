@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { RefreshCw, Sparkles } from 'lucide-react';
+import { setupHiDpiCanvas } from '../../utils/canvasSetup';
 import {
   drawClassifierCanvas,
   fitLinearModel,
@@ -9,6 +10,9 @@ import {
   type Point2D,
 } from './classifierEngine';
 
+const CANVAS_WIDTH = 480;
+const CANVAS_HEIGHT = 320;
+
 export function ClassifierLab() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [preset, setPreset] = useState<DatasetPreset>('noisy');
@@ -16,6 +20,8 @@ export function ClassifierLab() {
   const [modelMode, setModelMode] = useState<ModelMode>('knn1');
   const [activeClass, setActiveClass] = useState<0 | 1>(0);
   const [showTestSet, setShowTestSet] = useState(true);
+  const [cursor, setCursor] = useState<{ x: number; y: number }>({ x: 0.5, y: 0.5 });
+  const [announcement, setAnnouncement] = useState('');
 
   const trainPoints = useMemo(() => points.filter((p) => !p.isTest), [points]);
   const testPoints = useMemo(() => points.filter((p) => p.isTest), [points]);
@@ -53,16 +59,45 @@ export function ClassifierLab() {
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const ctx = canvas.getContext('2d');
+    const ctx = setupHiDpiCanvas(canvas, CANVAS_WIDTH, CANVAS_HEIGHT);
     if (!ctx) return;
-    drawClassifierCanvas(ctx, canvas.width, canvas.height, trainPoints, testPoints, predict, showTestSet);
+    drawClassifierCanvas(ctx, CANVAS_WIDTH, CANVAS_HEIGHT, trainPoints, testPoints, predict, showTestSet);
   }, [trainPoints, testPoints, predict, showTestSet]);
+
+  const addTrainingPoint = (x: number, y: number, announce = false) => {
+    const clampedX = Math.max(0.03, Math.min(0.97, x));
+    const clampedY = Math.max(0.03, Math.min(0.97, y));
+    setPoints((prev) => [...prev, { x: clampedX, y: clampedY, label: activeClass, isTest: false }]);
+    if (announce) {
+      setAnnouncement(
+        `Added ${activeClass === 0 ? 'blue' : 'amber'} point at ${Math.round(clampedX * 100)}%, ${Math.round(clampedY * 100)}%.`
+      );
+    }
+  };
 
   const handleCanvasClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
-    const x = Math.max(0.03, Math.min(0.97, (e.clientX - rect.left) / rect.width));
-    const y = Math.max(0.03, Math.min(0.97, (e.clientY - rect.top) / rect.height));
-    setPoints((prev) => [...prev, { x, y, label: activeClass, isTest: false }]);
+    addTrainingPoint((e.clientX - rect.left) / rect.width, (e.clientY - rect.top) / rect.height);
+  };
+
+  const handleCanvasKeyDown = (e: React.KeyboardEvent<HTMLCanvasElement>) => {
+    const step = 0.06;
+    if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      setCursor((prev) => ({ ...prev, x: Math.max(0.03, prev.x - step) }));
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      setCursor((prev) => ({ ...prev, x: Math.min(0.97, prev.x + step) }));
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      setCursor((prev) => ({ ...prev, y: Math.max(0.03, prev.y - step) }));
+    } else if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      setCursor((prev) => ({ ...prev, y: Math.min(0.97, prev.y + step) }));
+    } else if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      addTrainingPoint(cursor.x, cursor.y, true);
+    }
   };
 
   const loadPreset = (next: DatasetPreset) => {
@@ -104,12 +139,17 @@ export function ClassifierLab() {
 
         <canvas
           ref={canvasRef}
-          width={480}
-          height={320}
+          width={CANVAS_WIDTH}
+          height={CANVAS_HEIGHT}
+          tabIndex={0}
           className="lab-canvas clickable"
           onPointerDown={handleCanvasClick}
-          aria-label="Interactive pattern classifier canvas"
+          onKeyDown={handleCanvasKeyDown}
+          aria-label="Interactive pattern classifier canvas. Use arrow keys and Enter or Space to place points."
         />
+        <span className="hint-text" aria-live="polite">
+          {announcement || 'Tip: click or focus the canvas and press Arrow keys + Enter to add a point.'}
+        </span>
 
         <div className="lab-legend">
           <span><i className="dot indigo" /> Blue Class (Train)</span>

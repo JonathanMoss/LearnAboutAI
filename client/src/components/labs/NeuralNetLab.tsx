@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Pause, Play, RefreshCw, StepForward } from 'lucide-react';
+import { usePageVisible } from '../../hooks/useAnimationControl';
+import { setupHiDpiCanvas } from '../../utils/canvasSetup';
 import {
   computeTaskLoss,
   createRandomNet,
@@ -31,6 +33,7 @@ export function NeuralNetLab() {
   const [task, setTask] = useState<LogicTask>('XOR');
   const [trainState, setTrainState] = useState<TrainState>(() => makeInitialTrainState('XOR'));
   const [learningRate, setLearningRate] = useState(2.2);
+  const isPageVisible = usePageVisible();
   const [running, setRunning] = useState(false);
   const [probe, setProbe] = useState<{ x1: number; x2: number }>({ x1: 0, x2: 1 });
 
@@ -51,12 +54,12 @@ export function NeuralNetLab() {
   );
 
   useEffect(() => {
-    if (!running) return;
+    if (!running || !isPageVisible) return;
     const id = window.setInterval(() => {
       stepTrain(25);
     }, 60);
     return () => window.clearInterval(id);
-  }, [running, stepTrain]);
+  }, [running, isPageVisible, stepTrain]);
 
   const resetNet = (nextTask: LogicTask = task) => {
     setRunning(false);
@@ -67,9 +70,9 @@ export function NeuralNetLab() {
   useEffect(() => {
     const canvas = surfaceRef.current;
     if (!canvas) return;
-    const ctx = canvas.getContext('2d');
+    const ctx = setupHiDpiCanvas(canvas, 200, 200);
     if (!ctx) return;
-    drawNeuralNetSurface(ctx, canvas.width, canvas.height, net, task);
+    drawNeuralNetSurface(ctx, 200, 200, net, task);
   }, [net, task]);
 
   const probeResult = forward(net, probe.x1, probe.x2);

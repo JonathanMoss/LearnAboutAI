@@ -238,7 +238,7 @@ describe('ModuleView, QuizPanel, SkillTree & ResourcesHub', () => {
     await user.click(screen.getByRole('button', { name: /Confirm Section Reviewed/i }));
     await waitFor(() => expect(onProgress).toHaveBeenCalledTimes(2));
 
-    // Depth, Print/PDF, Study Guide, stepper & Previous/Next, Lab -> Quiz
+    // [BDD: Switching reading depth updates walkthrough content live]
     await user.click(screen.getByRole('button', { name: 'Pro' }));
     expect(onDepth).toHaveBeenCalledWith('pro');
     await user.click(screen.getByRole('button', { name: /Print \/ PDF/i }));
@@ -444,6 +444,7 @@ describe('ModuleView, QuizPanel, SkillTree & ResourcesHub', () => {
       />
     );
     expect(screen.getByText(/Welcome back, Alex!/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/Recommended first:/i).length).toBeGreaterThan(0);
     await user.click(screen.getByRole('button', { name: 'Pro' }));
     expect(onDepth).toHaveBeenCalledWith('pro');
     await user.click(screen.getByRole('button', { name: /Downloads & Certificate/i }));
@@ -451,6 +452,7 @@ describe('ModuleView, QuizPanel, SkillTree & ResourcesHub', () => {
     await user.click(screen.getByTitle(/Pattern Seeker/i));
     expect(onOpenMod).toHaveBeenCalledWith('m1');
 
+    // [BDD: Downloading a personalized Mastery Certificate and Study Guides]
     render(<ResourcesHub profile={SAMPLE_PROFILE} progress={richProgress} onBack={vi.fn()} />);
     await user.click(screen.getByRole('button', { name: /Download Certificate/i }));
     await user.click(screen.getByRole('button', { name: /Export Progress/i }));
@@ -502,6 +504,7 @@ describe('App end-to-end component integration', () => {
     expect(window.location.hash).toBe('#/module/m1/lab');
     await user.click(screen.getByRole('button', { name: /LearnAboutAI/i }));
     expect(screen.getByText(/Welcome back, Alex!/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/Recommended first:/i).length).toBeGreaterThan(0);
     expect(window.location.hash).toBe('#/tree');
 
     await user.click(screen.getByRole('button', { name: /Alex/i }));

@@ -18,22 +18,26 @@ describe('Express app middleware, security headers & error handling', () => {
   async function bootApp(clientDistPath?: string) {
     const db = createDatabase(':memory:');
     const app = createApp(db, { clientDistPath });
-    app.get('/api/boom', () => {
-      throw new Error('simulated crash');
-    });
     const server = await new Promise<ReturnType<typeof app.listen>>((resolve) => {
       const s = app.listen(0, '127.0.0.1', () => resolve(s));
     });
     const port = (server.address() as AddressInfo).port;
+    let closed = false;
     cleanups.push(async () => {
       await new Promise<void>((resolve) => server.close(() => resolve()));
-      db.close();
+      if (!closed) db.close();
     });
-    return `http://127.0.0.1:${port}`;
+    return {
+      baseUrl: `http://127.0.0.1:${port}`,
+      closeDb: () => {
+        closed = true;
+        db.close();
+      },
+    };
   }
 
   it('serves /api/health with security headers, handles 404, 400 malformed JSON, and 500 errors cleanly', async () => {
-    const baseUrl = await bootApp();
+    const { baseUrl, closeDb } = await bootApp();
 
     const health = await fetch(`${baseUrl}/api/health`);
     expect(health.status).toBe(200);
@@ -57,6 +61,12 @@ describe('Express app middleware, security headers & error handling', () => {
     const notFound = await fetch(`${baseUrl}/api/unknown-route`);
     expect(notFound.status).toBe(404);
     expect(await notFound.json()).toEqual({ error: 'Not found.' });
+
+    // Closing DB causes synchronous repository error -> triggers 500 handler
+    closeDb();
+    const err500 = await fetch(`${baseUrl}/api/profiles`);
+    expect(err500.status).toBe(500);
+    expect(await err500.json()).toEqual({ error: 'Internal server error.' });
   });
 
   it('serves static SPA fallback while keeping unknown /api/* routes as JSON 404', async () => {
@@ -66,11 +76,15 @@ describe('Express app middleware, security headers & error handling', () => {
     fs.writeFileSync(path.join(tmpDir, 'assets', 'app-hash123.js'), 'console.log("ok");');
     cleanups.push(async () => fs.rmSync(tmpDir, { recursive: true, force: true }));
 
-    const baseUrl = await bootApp(tmpDir);
+    const { baseUrl } = await bootApp(tmpDir);
     const spa = await fetch(`${baseUrl}/modules/m1`);
     expect(spa.status).toBe(200);
     expect(spa.headers.get('cache-control')).toBe('no-cache');
     expect(await spa.text()).toContain('SPA OK');
+
+    const htmlDirect = await fetch(`${baseUrl}/index.html`);
+    expect(htmlDirect.status).toBe(200);
+    expect(htmlDirect.headers.get('cache-control')).toBe('no-cache');
 
     const asset = await fetch(`${baseUrl}/assets/app-hash123.js`);
     expect(asset.status).toBe(200);

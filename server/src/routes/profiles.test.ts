@@ -66,6 +66,9 @@ describe('/api/profiles integration', () => {
     }
   });
 
+  // [BDD: Creating a new family profile with custom reading depth]
+  // [BDD: Unlocking a PIN-protected profile and throttling brute-force attempts]
+  // [BDD: Editing and confirming deletion of a profile]
   it('handles full profile CRUD, validation, PIN verification, rate limits, and never leaks pin_hash', async () => {
     ctx = await startTestServer();
 

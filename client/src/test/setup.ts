@@ -45,6 +45,7 @@ const mockCanvasCtx = {
   translate: noop,
   rotate: noop,
   scale: noop,
+  setTransform: noop,
   setLineDash: noop,
   createLinearGradient: () => ({ addColorStop: noop }),
 };

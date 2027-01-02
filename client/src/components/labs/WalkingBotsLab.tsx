@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Dna, FastForward, Pause, Play, RefreshCw } from 'lucide-react';
+import { usePageVisible, useReducedMotion } from '../../hooks/useAnimationControl';
+import { setupHiDpiCanvas } from '../../utils/canvasSetup';
 import {
   createRandomGenome,
   EPISODE_TICKS,
@@ -10,9 +12,14 @@ import {
 } from '../../utils/walkingBotsEngine';
 import { drawWalkingBotsCanvas } from './walkingBotsRenderer';
 
+const CANVAS_WIDTH = 560;
+const CANVAS_HEIGHT = 275;
+
 export function WalkingBotsLab() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const [running, setRunning] = useState(true);
+  const prefersReducedMotion = useReducedMotion();
+  const isPageVisible = usePageVisible();
+  const [running, setRunning] = useState(() => !prefersReducedMotion);
   const [speed, setSpeed] = useState(2);
   const [mutationRate, setMutationRate] = useState(0.16);
   const [gravityPreset, setGravityPreset] = useState<'earth' | 'moon' | 'mars'>('earth');
@@ -89,13 +96,13 @@ export function WalkingBotsLab() {
   const draw = useCallback(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const ctx = canvas.getContext('2d');
+    const ctx = setupHiDpiCanvas(canvas, CANVAS_WIDTH, CANVAS_HEIGHT);
     if (!ctx) return;
-    drawWalkingBotsCanvas(ctx, canvas.width, canvas.height, simRef.current);
+    drawWalkingBotsCanvas(ctx, CANVAS_WIDTH, CANVAS_HEIGHT, simRef.current);
   }, []);
 
   useEffect(() => {
-    if (!running) {
+    if (!running || !isPageVisible) {
       draw();
       return;
     }
@@ -113,7 +120,7 @@ export function WalkingBotsLab() {
     };
     rafId = window.requestAnimationFrame(loop);
     return () => window.cancelAnimationFrame(rafId);
-  }, [running, advanceTick, draw, syncUi]);
+  }, [running, isPageVisible, advanceTick, draw, syncUi]);
 
   const fastForwardGens = (gens: number) => {
     const totalTicks = gens * EPISODE_TICKS;
