@@ -8,7 +8,7 @@ services:
       target: checks
     command: >
       sh -c "
-        npm run build:shared &&
+        npm run build &&
         npm run lint &&
         npm run typecheck &&
         npm run verify &&
@@ -21,6 +21,15 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    tmpfs:
+      - /tmp:size=64m,noexec,nosuid
+    volumes:
+      - e2e_data:/app/data
     environment:
       - NODE_ENV=production
       - PORT=3000
@@ -43,3 +52,6 @@ services:
       - BASE_URL=http://app-e2e:3000
       - CI=true
     command: ["npm", "test"]
+
+volumes:
+  e2e_data:

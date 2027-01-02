@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createPinSessionManager, PIN_SESSION_COOKIE } from './pinSession.js';
+import { PIN_SESSION_COOKIE, createPinSessionManager } from './pinSession.js';
 
 describe('pinSessionManager', () => {
   it('issues and verifies HMAC-signed session cookies bound to profileId and TTL', () => {

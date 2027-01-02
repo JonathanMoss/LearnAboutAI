@@ -30,12 +30,24 @@
   opacity: 0.7;
 }
 
-.tc-0 { background: rgba(99, 102, 241, 0.2); }
-.tc-1 { background: rgba(16, 185, 129, 0.2); }
-.tc-2 { background: rgba(245, 158, 11, 0.22); }
-.tc-3 { background: rgba(236, 72, 153, 0.2); }
-.tc-4 { background: rgba(6, 182, 212, 0.22); }
-.tc-5 { background: rgba(168, 85, 247, 0.2); }
+.tc-0 {
+  background: rgba(99, 102, 241, 0.2);
+}
+.tc-1 {
+  background: rgba(16, 185, 129, 0.2);
+}
+.tc-2 {
+  background: rgba(245, 158, 11, 0.22);
+}
+.tc-3 {
+  background: rgba(236, 72, 153, 0.2);
+}
+.tc-4 {
+  background: rgba(6, 182, 212, 0.22);
+}
+.tc-5 {
+  background: rgba(168, 85, 247, 0.2);
+}
 
 .attention-strip {
   display: flex;
@@ -190,9 +202,15 @@
   transition: width 0.25s ease;
 }
 
-.seg-weights { background: #6366f1; }
-.seg-kv { background: #06b6d4; }
-.seg-overhead { background: #64748b; }
+.seg-weights {
+  background: #6366f1;
+}
+.seg-kv {
+  background: #06b6d4;
+}
+.seg-overhead {
+  background: #64748b;
+}
 
 .budget-marker {
   position: absolute;
@@ -252,6 +270,7 @@
 }
 
 @keyframes blink {
-  to { visibility: hidden; }
+  to {
+    visibility: hidden;
+  }
 }
-

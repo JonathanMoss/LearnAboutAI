@@ -1,4 +1,4 @@
-import { getAvatarEmoji, type Profile } from '@learn-about-ai/shared';
+import { type Profile, getAvatarEmoji } from '@learn-about-ai/shared';
 import { BarChart3, Download, Monitor, Moon, Sun, Users } from 'lucide-react';
 import type { ColorSchemePref } from '../hooks/useColorScheme';
 
@@ -28,7 +28,9 @@ export function AppNavbar({
   return (
     <header className="app-navbar">
       <button type="button" className="brand-btn" onClick={onBrandClick}>
-        <span className="brand-logo" aria-hidden="true">🧠</span>
+        <span className="brand-logo" aria-hidden="true">
+          🧠
+        </span>
         <span className="brand-text">
           <strong>LearnAboutAI</strong>
           <small>Family AI Academy</small>

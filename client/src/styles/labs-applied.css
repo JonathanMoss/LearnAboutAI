@@ -151,9 +151,18 @@
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
-.cap-pill.read { background: rgba(16, 185, 129, 0.16); color: #10b981; }
-.cap-pill.write { background: rgba(245, 158, 11, 0.18); color: #f59e0b; }
-.cap-pill.resource { background: rgba(99, 102, 241, 0.16); color: #818cf8; }
+.cap-pill.read {
+  background: rgba(16, 185, 129, 0.16);
+  color: #10b981;
+}
+.cap-pill.write {
+  background: rgba(245, 158, 11, 0.18);
+  color: #f59e0b;
+}
+.cap-pill.resource {
+  background: rgba(99, 102, 241, 0.16);
+  color: #818cf8;
+}
 
 .trace-console {
   background: #0f172a;
@@ -337,8 +346,14 @@
   border-radius: 999px;
 }
 
-.diff-tag.good { background: #10b981; color: #052e16; }
-.diff-tag.warn { background: #f59e0b; color: #451a03; }
+.diff-tag.good {
+  background: #10b981;
+  color: #052e16;
+}
+.diff-tag.warn {
+  background: #f59e0b;
+  color: #451a03;
+}
 
 .compare-box {
   padding: 1rem;
@@ -347,8 +362,12 @@
   border: 1px solid var(--border);
 }
 
-.compare-box.good { border-left: 4px solid #10b981; }
-.compare-box.bad { border-left: 4px solid #ef4444; }
+.compare-box.good {
+  border-left: 4px solid #10b981;
+}
+.compare-box.bad {
+  border-left: 4px solid #ef4444;
+}
 .compare-box ul {
   margin: 0.5rem 0 0;
   padding-left: 1.2rem;
@@ -357,4 +376,3 @@
   gap: 0.3rem;
   font-size: 0.88rem;
 }
-

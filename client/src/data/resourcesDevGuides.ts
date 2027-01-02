@@ -5,7 +5,8 @@ export const DEV_DOWNLOADABLE_RESOURCES: DownloadableResource[] = [
   {
     id: 'dev-prompt-testing-guide',
     title: 'AI Software Dev Prompt & Testing Regime Cheat Sheet',
-    subtitle: 'Copy-paste 5-part software dev prompt template, layered testing-coverage regime table, Red-Green TDD bug-fix prompt, and skeptical reviewer workflow.',
+    subtitle:
+      'Copy-paste 5-part software dev prompt template, layered testing-coverage regime table, Red-Green TDD bug-fix prompt, and skeptical reviewer workflow.',
     category: 'Coding',
     filename: 'LearnAboutAI-AI-Dev-Prompt-and-Testing-Guide.md',
     mime: 'text/markdown;charset=utf-8',
@@ -64,7 +65,8 @@ Process:
   {
     id: 'antigravity-one-pager',
     title: 'Google Antigravity Quick-Reference One-Pager (v2.4.31)',
-    subtitle: 'Single-page printable desk reference covering models & thinking levels, permission presets (Deny > Ask > Allow), Terminal Sandbox, and top `/` slash commands.',
+    subtitle:
+      'Single-page printable desk reference covering models & thinking levels, permission presets (Deny > Ask > Allow), Terminal Sandbox, and top `/` slash commands.',
     category: 'Coding',
     filename: 'LearnAboutAI-Google-Antigravity-One-Pager.md',
     mime: 'text/markdown;charset=utf-8',
@@ -114,7 +116,8 @@ Rules always follow strict precedence: **Deny overrides Ask; Ask overrides Allow
   {
     id: 'agents-cost-guide',
     title: 'Available AI Agents: Pros, Cons & Cost Comparison Sheet',
-    subtitle: 'Side-by-side comparison of ChatGPT, Gemini, Claude, Perplexity, Antigravity, Claude Code, Codex, Cursor, Copilot, and local Ollama agents—plus token pricing basics.',
+    subtitle:
+      'Side-by-side comparison of ChatGPT, Gemini, Claude, Perplexity, Antigravity, Claude Code, Codex, Cursor, Copilot, and local Ollama agents—plus token pricing basics.',
     category: 'Family Guide',
     filename: 'LearnAboutAI-Agents-Comparison-and-Costs.md',
     mime: 'text/markdown;charset=utf-8',
@@ -142,7 +145,8 @@ Rules always follow strict precedence: **Deny overrides Ask; Ask overrides Allow
   {
     id: 'maker-prompt-pack',
     title: 'Home Lab, 3D Printing & Game Creation Prompt Pack',
-    subtitle: 'Copy-paste spec-first prompts for OpenSCAD 3D prints, Home Assistant YAML automations, and family weekend game builds.',
+    subtitle:
+      'Copy-paste spec-first prompts for OpenSCAD 3D prints, Home Assistant YAML automations, and family weekend game builds.',
     category: 'Maker Projects',
     filename: 'LearnAboutAI-Maker-Project-Prompts.md',
     mime: 'text/markdown;charset=utf-8',

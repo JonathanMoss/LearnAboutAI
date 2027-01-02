@@ -1,19 +1,19 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
-import { afterEach, describe, expect, it, vi } from 'vitest';
-import { api } from '../api/client';
-import { App } from '../App';
 import {
   CURRICULUM_MODULES,
-  getActiveQuizQuestions,
   type ModuleProgressState,
   type Profile,
   type ProgressSnapshot,
+  getActiveQuizQuestions,
   stripRichInlineSyntax,
 } from '@learn-about-ai/shared';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { App } from '../App';
+import { api } from '../api/client';
+import { FamilyDashboard } from './FamilyDashboard';
 import { ModalDialog } from './ModalDialog';
 import { ModuleView } from './ModuleView';
-import { FamilyDashboard } from './FamilyDashboard';
 import { ProfilePicker } from './ProfilePicker';
 import { QuizPanel } from './QuizPanel';
 import { ResourcesHub } from './ResourcesHub';
@@ -86,7 +86,17 @@ describe('RichText & ModalDialog', () => {
 
     const dialog = container.querySelector('dialog')!;
     dialog.getBoundingClientRect = () =>
-      ({ left: 100, right: 300, top: 100, bottom: 300, width: 200, height: 200, x: 100, y: 100, toJSON: () => ({}) }) as DOMRect;
+      ({
+        left: 100,
+        right: 300,
+        top: 100,
+        bottom: 300,
+        width: 200,
+        height: 200,
+        x: 100,
+        y: 100,
+        toJSON: () => ({}),
+      }) as DOMRect;
     fireEvent.pointerDown(dialog, { clientX: 10, clientY: 10 });
     fireEvent.pointerUp(dialog, { clientX: 10, clientY: 10 });
     expect(onClose).toHaveBeenCalledTimes(1);
@@ -147,7 +157,9 @@ describe('ProfilePicker', () => {
     const editPinInput = screen.getByLabelText('Enter 4-digit profile PIN');
     await user.type(editPinInput, '1234');
     await user.click(screen.getByRole('button', { name: 'Unlock Profile' }));
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Save Changes' })).toBeInTheDocument());
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Save Changes' })).toBeInTheDocument()
+    );
     const checkboxes = screen.getAllByRole('checkbox');
     for (const cb of checkboxes) {
       await user.click(cb);
@@ -341,7 +353,11 @@ describe('ModuleView, QuizPanel, SkillTree & ResourcesHub', () => {
       <QuizPanel
         profileId="prof-1"
         module={CURRICULUM_MODULES[1]}
-        moduleState={{ ...failedState, moduleId: CURRICULUM_MODULES[1].id, pendingReviewSections: [CURRICULUM_MODULES[1].sections[0].id] }}
+        moduleState={{
+          ...failedState,
+          moduleId: CURRICULUM_MODULES[1].id,
+          pendingReviewSections: [CURRICULUM_MODULES[1].sections[0].id],
+        }}
         onJumpToSection={onJump}
         onQuizUpdated={onQuizUpdated}
         onBackToTree={onBackToTree}
@@ -352,7 +368,12 @@ describe('ModuleView, QuizPanel, SkillTree & ResourcesHub', () => {
 
     // Unlocked retry quiz -> pass all -> Practice Again & Back to Skill Tree
     const unlockedState: ModuleProgressState = { ...failedState, pendingReviewSections: [] };
-    const passedState: ModuleProgressState = { ...unlockedState, mastered: true, bestScore: mod.quiz.length, attempts: 2 };
+    const passedState: ModuleProgressState = {
+      ...unlockedState,
+      mastered: true,
+      bestScore: mod.quiz.length,
+      attempts: 2,
+    };
     const retryQuestions = getActiveQuizQuestions(mod, 'retry');
     vi.spyOn(api, 'submitQuiz').mockResolvedValue({
       passed: true,
@@ -558,7 +579,9 @@ describe('Phase 4 enhancements: FamilyDashboard, SpacedReviewBanner & progress i
       offset: 0,
     });
 
-    render(<FamilyDashboard activeProfile={SAMPLE_PROFILE} onBack={vi.fn()} onJumpToSection={onJump} />);
+    render(
+      <FamilyDashboard activeProfile={SAMPLE_PROFILE} onBack={vi.fn()} onJumpToSection={onJump} />
+    );
     expect(await screen.findByText(/Family Progress Dashboard/i)).toBeInTheDocument();
     expect(await screen.findByText(/Rules vs. Learning from Examples/i)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Review' }));
@@ -614,7 +637,9 @@ describe('Phase 4 enhancements: FamilyDashboard, SpacedReviewBanner & progress i
 
     const badFile = new File(['{"nope":true}'], 'bad.json', { type: 'application/json' });
     fireEvent.change(input, { target: { files: [badFile] } });
-    expect(await screen.findByText(/does not look like a LearnAboutAI progress export/i)).toBeInTheDocument();
+    expect(
+      await screen.findByText(/does not look like a LearnAboutAI progress export/i)
+    ).toBeInTheDocument();
 
     const validJson = JSON.stringify({
       progress: {

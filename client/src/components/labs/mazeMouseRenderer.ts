@@ -1,4 +1,4 @@
-import { COLS, DIRS, ROWS, type MazeSimState } from '../../utils/mazeMouseEngine';
+import { COLS, DIRS, type MazeSimState, ROWS } from '../../utils/mazeMouseEngine';
 
 function drawMazeTile(
   ctx: CanvasRenderingContext2D,

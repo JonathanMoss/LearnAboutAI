@@ -25,7 +25,12 @@ function isPlainRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-function parseBoundedInt(value: unknown, min: number, max: number, fallback: number): number | null {
+function parseBoundedInt(
+  value: unknown,
+  min: number,
+  max: number,
+  fallback: number
+): number | null {
   if (value === undefined) return fallback;
   if (typeof value !== 'number' || !Number.isInteger(value) || value < min || value > max) {
     return null;
@@ -62,7 +67,10 @@ export function validateProgressImport(
   const rawModules = root.modules;
 
   if (!isPlainRecord(rawCompleted) || !isPlainRecord(rawModules)) {
-    return { ok: false, error: 'Import payload must include completedSections and modules objects.' };
+    return {
+      ok: false,
+      error: 'Import payload must include completedSections and modules objects.',
+    };
   }
 
   const completedEntries = Object.entries(rawCompleted);
@@ -95,11 +103,18 @@ export function validateProgressImport(
       totalQuestions !== null ? parseBoundedInt(rawState.bestScore, 0, totalQuestions, 0) : null;
     const attempts = parseBoundedInt(rawState.attempts, 0, MAX_ATTEMPTS, 0);
     const pendingReviewSections = parseSectionArray(moduleId, rawState.pendingReviewSections);
-    if (totalQuestions === null || bestScore === null || attempts === null || !pendingReviewSections) {
+    if (
+      totalQuestions === null ||
+      bestScore === null ||
+      attempts === null ||
+      !pendingReviewSections
+    ) {
       return { ok: false, error: `Invalid numeric or section values for module ${moduleId}.` };
     }
     const lastMissedRaw = Array.isArray(rawState.lastMissedQuestionIds)
-      ? rawState.lastMissedQuestionIds.filter((v): v is string => typeof v === 'string').slice(0, MAX_SCORE)
+      ? rawState.lastMissedQuestionIds
+          .filter((v): v is string => typeof v === 'string')
+          .slice(0, MAX_SCORE)
       : [];
     const mastered = Boolean(rawState.mastered);
     const masteredAt = typeof rawState.masteredAt === 'string' ? rawState.masteredAt : null;

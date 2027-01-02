@@ -1,21 +1,21 @@
 import crypto from 'node:crypto';
 import {
   type FamilyProfileSummary,
-  getVisibleModules,
   type Profile,
   type ReadingLevel,
+  getVisibleModules,
 } from '@learn-about-ai/shared';
 import { type NextFunction, type Request, type Response, Router } from 'express';
 import {
+  type PinRateLimiter,
   createPinRateLimiter,
   hashPin,
-  type PinRateLimiter,
   verifyPinHash,
 } from '../auth/pinCrypto.js';
 import {
+  type PinSessionManager,
   checkProfilePinAccess,
   createPinSessionManager,
-  type PinSessionManager,
 } from '../auth/pinSession.js';
 import type { ProfileRow } from '../db.js';
 import type { ProfilesRepository } from '../repositories/profilesRepo.js';
@@ -85,9 +85,7 @@ function parseColor(raw: unknown, fallback: string): ValidationResult<string> {
 }
 
 function parseAvatar(raw: unknown, fallback: string): string {
-  return typeof raw === 'string' && raw.trim()
-    ? raw.trim().slice(0, MAX_AVATAR_LENGTH)
-    : fallback;
+  return typeof raw === 'string' && raw.trim() ? raw.trim().slice(0, MAX_AVATAR_LENGTH) : fallback;
 }
 
 function parseReadingLevel(raw: unknown, fallback: ReadingLevel): ReadingLevel {
@@ -267,7 +265,9 @@ export function createProfilesRouter(
             ? body.includeCorporate
             : Boolean(row.include_corporate),
         includeCoding:
-          typeof body.includeCoding === 'boolean' ? body.includeCoding : Boolean(row.include_coding),
+          typeof body.includeCoding === 'boolean'
+            ? body.includeCoding
+            : Boolean(row.include_coding),
         includeAntigravity:
           typeof body.includeAntigravity === 'boolean'
             ? body.includeAntigravity

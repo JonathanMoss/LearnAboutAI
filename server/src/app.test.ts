@@ -72,7 +72,10 @@ describe('Express app middleware, security headers & error handling', () => {
   it('serves static SPA fallback while keeping unknown /api/* routes as JSON 404', async () => {
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'learnai-spa-'));
     fs.mkdirSync(path.join(tmpDir, 'assets'), { recursive: true });
-    fs.writeFileSync(path.join(tmpDir, 'index.html'), '<!doctype html><html><body>SPA OK</body></html>');
+    fs.writeFileSync(
+      path.join(tmpDir, 'index.html'),
+      '<!doctype html><html><body>SPA OK</body></html>'
+    );
     fs.writeFileSync(path.join(tmpDir, 'assets', 'app-hash123.js'), 'console.log("ok");');
     cleanups.push(async () => fs.rmSync(tmpDir, { recursive: true, force: true }));
 

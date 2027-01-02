@@ -1,12 +1,12 @@
-import { useEffect, useState } from 'react';
 import {
   type FamilyProfileSummary,
-  getAvatarEmoji,
   MODULE_MAP,
   type PaginatedAttemptsResponse,
   type Profile,
+  getAvatarEmoji,
 } from '@learn-about-ai/shared';
 import { ArrowLeft, BarChart3, ChevronLeft, ChevronRight, Lock } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { api } from '../api/client';
 
 interface FamilyDashboardProps {
@@ -17,11 +17,7 @@ interface FamilyDashboardProps {
 
 const PAGE_SIZE = 10;
 
-export function FamilyDashboard({
-  activeProfile,
-  onBack,
-  onJumpToSection,
-}: FamilyDashboardProps) {
+export function FamilyDashboard({ activeProfile, onBack, onJumpToSection }: FamilyDashboardProps) {
   const [summaries, setSummaries] = useState<FamilyProfileSummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -79,7 +75,8 @@ export function FamilyDashboard({
         </span>
         <h1>Family Progress Dashboard</h1>
         <p className="muted">
-          Track mastery badges, quiz activity, and concepts worth reviewing across every learner profile on your home lab.
+          Track mastery badges, quiz activity, and concepts worth reviewing across every learner
+          profile on your home lab.
         </p>
       </header>
 
@@ -89,7 +86,9 @@ export function FamilyDashboard({
         <div className="loading-screen">Loading family progress...</div>
       ) : summaries.length === 0 ? (
         <section className="family-empty-card">
-          <p className="muted">No family profiles yet. Create a profile to start tracking mastery progress.</p>
+          <p className="muted">
+            No family profiles yet. Create a profile to start tracking mastery progress.
+          </p>
         </section>
       ) : (
         <section className="family-grid" aria-label="Family learner progress cards">
@@ -132,7 +131,10 @@ export function FamilyDashboard({
                   <div className="family-struggle-list">
                     <span className="control-label">Most Missed Concepts</span>
                     {s.strugglingSections.map((item) => (
-                      <div key={`${item.moduleId}:${item.sectionId}`} className="family-struggle-row">
+                      <div
+                        key={`${item.moduleId}:${item.sectionId}`}
+                        className="family-struggle-row"
+                      >
                         <span>
                           {item.sectionTitle} <small className="muted">({item.missCount}×)</small>
                         </span>
@@ -158,7 +160,9 @@ export function FamilyDashboard({
       {activeProfile && attemptsPage && attemptsPage.total > 0 && (
         <section className="family-history-card" aria-label="Recent quiz attempt history">
           <div className="family-history-head">
-            <h2>{activeProfile.name}&apos;s Quiz Attempt History ({attemptsPage.total})</h2>
+            <h2>
+              {activeProfile.name}&apos;s Quiz Attempt History ({attemptsPage.total})
+            </h2>
             <div className="btn-group">
               <button
                 type="button"

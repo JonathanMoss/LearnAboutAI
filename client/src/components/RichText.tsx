@@ -1,9 +1,9 @@
-import { Fragment, type ReactNode } from 'react';
 import {
   type InlineToken,
   parseMarkdownBlocks,
   parseRichInlineTokens,
 } from '@learn-about-ai/shared';
+import { Fragment, type ReactNode } from 'react';
 
 function renderTokens(tokens: InlineToken[], keyPrefix: string): ReactNode[] {
   return tokens.map((tok, idx) => {

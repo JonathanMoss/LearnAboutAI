@@ -68,7 +68,7 @@ describe('reviewsRepo', () => {
         "INSERT INTO quiz_attempts (id, profile_id, module_id, score, total, passed, missed_sections, created_at) VALUES ('a3', ?, 'm1', 0, 5, 0, 'not-json', '2026-01-03T00:00:00Z')"
       ).run(p.id);
       db.prepare(
-        'INSERT INTO quiz_attempts (id, profile_id, module_id, score, total, passed, missed_sections, created_at) VALUES (\'a4\', ?, \'legacy-mod\', 0, 5, 0, \'["legacy-sec"]\', \'2026-01-04T00:00:00Z\')'
+        "INSERT INTO quiz_attempts (id, profile_id, module_id, score, total, passed, missed_sections, created_at) VALUES ('a4', ?, 'legacy-mod', 0, 5, 0, '[\"legacy-sec\"]', '2026-01-04T00:00:00Z')"
       ).run(p.id);
 
       const struggling = reviews.getStrugglingSections(p.id);

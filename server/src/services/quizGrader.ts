@@ -1,10 +1,10 @@
 import {
-  getActiveQuizQuestions,
   type GradedQuestionDetail,
-  isValidModuleId,
   MODULE_MAP,
   type ModuleDefinition,
   type QuizVariantMode,
+  getActiveQuizQuestions,
+  isValidModuleId,
 } from '@learn-about-ai/shared';
 
 export interface ValidatedQuizSubmission {

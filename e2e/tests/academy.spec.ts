@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, type Page, test } from '@playwright/test';
+import { type Page, expect, test } from '@playwright/test';
 
 const M1_RETRY_CORRECT_SNIPPETS = [
   'photos vary wildly in lighting',
@@ -10,9 +10,7 @@ const M1_RETRY_CORRECT_SNIPPETS = [
 ];
 
 async function expectNoSeriousA11yViolations(page: Page, contextLabel: string): Promise<void> {
-  const results = await new AxeBuilder({ page })
-    .withTags(['wcag2a', 'wcag2aa'])
-    .analyze();
+  const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
   const severe = results.violations.filter(
     (v) => v.impact === 'serious' || v.impact === 'critical'
   );
@@ -20,7 +18,10 @@ async function expectNoSeriousA11yViolations(page: Page, contextLabel: string): 
     const summary = severe
       .map(
         (v) =>
-          `[${v.impact}] ${v.id}: ${v.help} (${v.nodes.map((n) => n.target.join(' ')).slice(0, 5).join(', ')})`
+          `[${v.impact}] ${v.id}: ${v.help} (${v.nodes
+            .map((n) => n.target.join(' '))
+            .slice(0, 5)
+            .join(', ')})`
       )
       .join('\n');
     throw new Error(`Accessibility violations on ${contextLabel}:\n${summary}`);
@@ -58,10 +59,14 @@ test.describe('LearnAboutAI End-to-End Journeys', () => {
     await expect(page.locator('button.profile-card-main', { hasText: 'E2E Parent' })).toBeVisible();
 
     const listRes = await request.get('/api/profiles');
-    const { profiles } = (await listRes.json()) as { profiles: Array<{ id: string; name: string }> };
+    const { profiles } = (await listRes.json()) as {
+      profiles: Array<{ id: string; name: string }>;
+    };
     const parentProfile = profiles.find((p) => p.name === 'E2E Parent')!;
     expect(
-      (await request.patch(`/api/profiles/${parentProfile.id}`, { data: { clearPin: true } })).status()
+      (
+        await request.patch(`/api/profiles/${parentProfile.id}`, { data: { clearPin: true } })
+      ).status()
     ).toBe(401);
     expect((await request.delete(`/api/profiles/${parentProfile.id}`)).status()).toBe(401);
 
@@ -83,7 +88,9 @@ test.describe('LearnAboutAI End-to-End Journeys', () => {
     await page.getByRole('button', { name: /^Delete$/i }).click();
     await expect(page.getByRole('alert')).toContainText("Delete E2E Parent's profile?");
     await page.getByRole('button', { name: 'Confirm Delete' }).click();
-    await expect(page.locator('button.profile-card-main', { hasText: 'E2E Parent' })).toHaveCount(0);
+    await expect(page.locator('button.profile-card-main', { hasText: 'E2E Parent' })).toHaveCount(
+      0
+    );
   });
 
   test('completes full mastery loop (409 lock, review, UI retry pass, badge, certificate & a11y)', async ({
@@ -107,12 +114,16 @@ test.describe('LearnAboutAI End-to-End Journeys', () => {
     try {
       await page.goto('/');
       await page.locator('button.profile-card-main', { hasText: 'E2E Learner' }).click();
-      await expect(page.getByRole('heading', { name: /Welcome back, E2E Learner!/i })).toBeVisible();
+      await expect(
+        page.getByRole('heading', { name: /Welcome back, E2E Learner!/i })
+      ).toBeVisible();
       await expect(page.getByText(/Recommended first:/i).first()).toBeVisible();
       await expectNoSeriousA11yViolations(page, 'Skill Tree');
 
       await page.getByRole('button', { name: /Continue: 1\./i }).click();
-      await expect(page.getByRole('heading', { level: 1, name: /What is AI & Machine Learning\?/i })).toBeVisible();
+      await expect(
+        page.getByRole('heading', { level: 1, name: /What is AI & Machine Learning\?/i })
+      ).toBeVisible();
       await expect(page).toHaveURL(/#\/module\/m1$/);
       await expectNoSeriousA11yViolations(page, 'Module View Section');
 
@@ -150,12 +161,19 @@ test.describe('LearnAboutAI End-to-End Journeys', () => {
 
       // Verify backend rejects forged score (400) and enforces atomic 409 lock
       expect(
-        (await request.post(`/api/progress/${profile.id}/quiz`, { data: { moduleId: 'm1', score: 5, total: 5 } })).status()
+        (
+          await request.post(`/api/progress/${profile.id}/quiz`, {
+            data: { moduleId: 'm1', score: 5, total: 5 },
+          })
+        ).status()
       ).toBe(400);
       expect(
         (
           await request.post(`/api/progress/${profile.id}/quiz`, {
-            data: { moduleId: 'm1', answers: { 'm1-q1': 0, 'm1-q2': 0, 'm1-q3': 0, 'm1-q4': 0, 'm1-q5': 0 } },
+            data: {
+              moduleId: 'm1',
+              answers: { 'm1-q1': 0, 'm1-q2': 0, 'm1-q3': 0, 'm1-q4': 0, 'm1-q5': 0 },
+            },
           })
         ).status()
       ).toBe(409);
@@ -168,7 +186,8 @@ test.describe('LearnAboutAI End-to-End Journeys', () => {
         await expect(confirmBtn).toBeVisible();
         await Promise.all([
           page.waitForResponse(
-            (res) => res.url().includes(`/api/progress/${profile.id}/section`) && res.status() === 200
+            (res) =>
+              res.url().includes(`/api/progress/${profile.id}/section`) && res.status() === 200
           ),
           confirmBtn.click(),
         ]);
@@ -198,7 +217,9 @@ test.describe('LearnAboutAI End-to-End Journeys', () => {
 
       // Resources Hub + axe scan + Certificate download
       await page.getByRole('button', { name: /^Resources$/i }).click();
-      await expect(page.getByRole('heading', { name: /Downloadable Family AI Toolkit/i })).toBeVisible();
+      await expect(
+        page.getByRole('heading', { name: /Downloadable Family AI Toolkit/i })
+      ).toBeVisible();
       await expectNoSeriousA11yViolations(page, 'Resources Hub');
 
       const [download] = await Promise.all([

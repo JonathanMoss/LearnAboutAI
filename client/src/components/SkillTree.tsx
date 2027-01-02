@@ -1,3 +1,10 @@
+import { getVisibleModules } from '@learn-about-ai/shared';
+import type {
+  ModuleDefinition,
+  Profile,
+  ProgressSnapshot,
+  ReadingLevel,
+} from '@learn-about-ai/shared';
 import {
   AlertTriangle,
   Award,
@@ -17,8 +24,6 @@ import {
   ShieldCheck,
   Sparkles,
 } from 'lucide-react';
-import { getVisibleModules } from '@learn-about-ai/shared';
-import type { ModuleDefinition, Profile, ProgressSnapshot, ReadingLevel } from '@learn-about-ai/shared';
 import { RichInline } from './RichText';
 import { SpacedReviewBanner } from './SpacedReviewBanner';
 
@@ -110,11 +115,13 @@ export function SkillTree({
       <section className="hero-dashboard">
         <div className="hero-left">
           <span className="eyebrow-pill">
-            <Award size={14} /> {masteredCount} of {visibleModules.length} Modules Mastered ({pctComplete}%)
+            <Award size={14} /> {masteredCount} of {visibleModules.length} Modules Mastered (
+            {pctComplete}%)
           </span>
           <h1>Welcome back, {profile.name}!</h1>
           <p className="hero-sub">
-            Follow the skill tree in order—or jump straight into any interactive lab that sparks your curiosity. Earn a Mastery Badge on each module by passing its quiz with 5/5!
+            Follow the skill tree in order—or jump straight into any interactive lab that sparks
+            your curiosity. Earn a Mastery Badge on each module by passing its quiz with 5/5!
           </p>
 
           <div className="progress-bar-wrap">
@@ -134,8 +141,8 @@ export function SkillTree({
                 {(progress.modules[recommendedModule.id]?.pendingReviewSections.length ?? 0) > 0
                   ? `Review Flagged Concepts: ${recommendedModule.shortTitle}`
                   : masteredCount === visibleModules.length
-                  ? `Revisit ${recommendedModule.shortTitle}`
-                  : `Continue: ${recommendedModule.order}. ${recommendedModule.shortTitle}`}
+                    ? `Revisit ${recommendedModule.shortTitle}`
+                    : `Continue: ${recommendedModule.order}. ${recommendedModule.shortTitle}`}
               </button>
             )}
 
@@ -250,8 +257,8 @@ export function SkillTree({
                               {m.track === 'corporate'
                                 ? 'Corporate Track'
                                 : m.track === 'coding'
-                                ? 'Coding Track'
-                                : 'Optional • Antigravity'}
+                                  ? 'Coding Track'
+                                  : 'Optional • Antigravity'}
                             </span>
                           )}
                           {mastered ? (
@@ -275,9 +282,13 @@ export function SkillTree({
                       </div>
 
                       <div className="node-body">
-                        <span className="node-order">Module {m.order} • ~{m.estimatedMinutes} min</span>
+                        <span className="node-order">
+                          Module {m.order} • ~{m.estimatedMinutes} min
+                        </span>
                         <h3>{m.title}</h3>
-                        <p><RichInline text={m.subtitle} /></p>
+                        <p>
+                          <RichInline text={m.subtitle} />
+                        </p>
                         {!mastered && completedCount === 0 && missingPrereqTitles.length > 0 && (
                           <span className="prereq-hint">
                             Recommended first: {missingPrereqTitles.join(', ')}
@@ -286,7 +297,9 @@ export function SkillTree({
                       </div>
 
                       <div className="node-footer">
-                        <span className="lab-chip">🧪 <RichInline text={m.labTitle} /></span>
+                        <span className="lab-chip">
+                          🧪 <RichInline text={m.labTitle} />
+                        </span>
                         {state && state.attempts > 0 && (
                           <span className="score-chip">
                             Best Quiz: {state.bestScore}/{state.totalQuestions}

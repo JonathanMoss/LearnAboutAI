@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
 import { isValidModuleId } from '@learn-about-ai/shared';
+import { useCallback, useEffect, useState } from 'react';
 
 export type ModuleRoutePane =
   | { type: 'default' }

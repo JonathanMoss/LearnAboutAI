@@ -184,8 +184,12 @@
   align-items: flex-start;
 }
 
-.graded-item.ok .graded-icon { color: #10b981; }
-.graded-item.wrong .graded-icon { color: #ef4444; }
+.graded-item.ok .graded-icon {
+  color: #10b981;
+}
+.graded-item.wrong .graded-icon {
+  color: #ef4444;
+}
 
 .graded-text p {
   margin: 0.3rem 0 0;
@@ -238,4 +242,3 @@
     grid-template-columns: 1fr;
   }
 }
-

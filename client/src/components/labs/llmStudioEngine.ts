@@ -38,18 +38,46 @@ export const ATTENTION_DEMOS: AttentionDemo[] = [
   {
     id: 'big',
     label: 'Trophy ("too BIG")',
-    words: ['The', 'trophy', "didn't", 'fit', 'in', 'the', 'suitcase', 'because', 'it', 'was', 'too', 'BIG.'],
+    words: [
+      'The',
+      'trophy',
+      "didn't",
+      'fit',
+      'in',
+      'the',
+      'suitcase',
+      'because',
+      'it',
+      'was',
+      'too',
+      'BIG.',
+    ],
     focusIndex: 8,
     weights: [0.02, 0.56, 0.04, 0.06, 0.02, 0.01, 0.08, 0.03, 0.04, 0.02, 0.03, 0.09],
-    insight: 'Seeing "BIG", Self-Attention shines a bright 56% spotlight from "it" directly onto "trophy"!',
+    insight:
+      'Seeing "BIG", Self-Attention shines a bright 56% spotlight from "it" directly onto "trophy"!',
   },
   {
     id: 'small',
     label: 'Suitcase ("too SMALL")',
-    words: ['The', 'trophy', "didn't", 'fit', 'in', 'the', 'suitcase', 'because', 'it', 'was', 'too', 'SMALL.'],
+    words: [
+      'The',
+      'trophy',
+      "didn't",
+      'fit',
+      'in',
+      'the',
+      'suitcase',
+      'because',
+      'it',
+      'was',
+      'too',
+      'SMALL.',
+    ],
     focusIndex: 8,
     weights: [0.01, 0.09, 0.04, 0.05, 0.02, 0.02, 0.58, 0.03, 0.03, 0.02, 0.03, 0.08],
-    insight: 'Changing just ONE word ("SMALL") flips Self-Attention—now "it" attends 58% to "suitcase"!',
+    insight:
+      'Changing just ONE word ("SMALL") flips Self-Attention—now "it" attends 58% to "suitcase"!',
   },
   {
     id: 'bank',
@@ -57,7 +85,8 @@ export const ATTENTION_DEMOS: AttentionDemo[] = [
     words: ['We', 'sat', 'on', 'the', 'muddy', 'river', 'bank', 'watching', 'boats', 'pass.'],
     focusIndex: 6,
     weights: [0.02, 0.05, 0.03, 0.02, 0.24, 0.44, 0.05, 0.04, 0.09, 0.02],
-    insight: '"Bank" attends heavily to "river" (44%) and "muddy" (24%), disambiguating nature vs. finance!',
+    insight:
+      '"Bank" attends heavily to "river" (44%) and "muddy" (24%), disambiguating nature vs. finance!',
   },
 ];
 

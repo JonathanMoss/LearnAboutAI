@@ -1,5 +1,5 @@
-import { useState } from 'react';
 import { Bot, CheckCircle2, ChevronRight, RotateCcw, ShieldAlert } from 'lucide-react';
+import { useState } from 'react';
 import { RichInline } from '../RichText';
 import { AGENT_LANDSCAPE, AGENT_SCENARIOS, calculateAgentCost } from './agentLoopData';
 
@@ -95,9 +95,13 @@ export function AgentLoopLab() {
           </div>
 
           <div className={`step-detail-card phase-border-${currentStep.phase.toLowerCase()}`}>
-            <span className={`phase-tag phase-${currentStep.phase.toLowerCase()}`}>{currentStep.phase}</span>
+            <span className={`phase-tag phase-${currentStep.phase.toLowerCase()}`}>
+              {currentStep.phase}
+            </span>
             <h4>{currentStep.title}</h4>
-            <p><RichInline text={currentStep.detail} /></p>
+            <p>
+              <RichInline text={currentStep.detail} />
+            </p>
             {currentStep.payload && <pre className="code-snippet">{currentStep.payload}</pre>}
 
             <div className="step-actions">
@@ -145,7 +149,8 @@ export function AgentLoopLab() {
 
             {approved === false && (
               <div className="callout warning compact">
-                <strong>Safe Stop!</strong> Because you declined at the Human-in-the-Loop gate, the agent cancelled the external action and changed nothing.
+                <strong>Safe Stop!</strong> Because you declined at the Human-in-the-Loop gate, the
+                agent cancelled the external action and changed nothing.
               </div>
             )}
           </div>
@@ -165,17 +170,23 @@ export function AgentLoopLab() {
             <tbody>
               {AGENT_LANDSCAPE.map((row) => (
                 <tr key={row.name}>
-                  <td><strong>{row.name}</strong></td>
+                  <td>
+                    <strong>{row.name}</strong>
+                  </td>
                   <td>{row.category}</td>
                   <td>{row.pros}</td>
                   <td>{row.cons}</td>
-                  <td><strong>{row.cost}</strong></td>
+                  <td>
+                    <strong>{row.cost}</strong>
+                  </td>
                 </tr>
               ))}
             </tbody>
           </table>
           <p className="hint-text" style={{ marginTop: '0.6rem' }}>
-            *Pricing tiers change frequently across vendors; ranges above reflect typical consumer subscriptions (~$10–$20/mo), heavy pro plans (~$100–$200/mo), API token billing, and $0/token local self-hosting.
+            *Pricing tiers change frequently across vendors; ranges above reflect typical consumer
+            subscriptions (~$10–$20/mo), heavy pro plans (~$100–$200/mo), API token billing, and
+            $0/token local self-hosting.
           </p>
         </div>
       ) : (
@@ -198,7 +209,10 @@ export function AgentLoopLab() {
 
               <div className="slider-header">
                 <label htmlFor="cost-ctx">Average Context Size (Prompt + Files)</label>
-                <strong>{contextTokensK}K tokens (~{Math.round(contextTokensK * 750).toLocaleString()} words)</strong>
+                <strong>
+                  {contextTokensK}K tokens (~{Math.round(contextTokensK * 750).toLocaleString()}{' '}
+                  words)
+                </strong>
               </div>
               <input
                 id="cost-ctx"
@@ -212,19 +226,35 @@ export function AgentLoopLab() {
 
               <span className="control-label">Model Pricing Tier</span>
               <div className="chip-wrap">
-                <button type="button" className={`chip-btn ${tier === 'local' ? 'active' : ''}`} onClick={() => setTier('local')}>
+                <button
+                  type="button"
+                  className={`chip-btn ${tier === 'local' ? 'active' : ''}`}
+                  onClick={() => setTier('local')}
+                >
                   Local Ollama ($0/tok)
                 </button>
-                <button type="button" className={`chip-btn ${tier === 'budget' ? 'active' : ''}`} onClick={() => setTier('budget')}>
+                <button
+                  type="button"
+                  className={`chip-btn ${tier === 'budget' ? 'active' : ''}`}
+                  onClick={() => setTier('budget')}
+                >
                   Fast Cloud (~$0.35/1M in)
                 </button>
-                <button type="button" className={`chip-btn ${tier === 'frontier' ? 'active' : ''}`} onClick={() => setTier('frontier')}>
+                <button
+                  type="button"
+                  className={`chip-btn ${tier === 'frontier' ? 'active' : ''}`}
+                  onClick={() => setTier('frontier')}
+                >
                   Frontier Cloud (~$3/1M in)
                 </button>
               </div>
 
               <label className="checkbox-row">
-                <input type="checkbox" checked={promptCache} onChange={(e) => setPromptCache(e.target.checked)} />
+                <input
+                  type="checkbox"
+                  checked={promptCache}
+                  onChange={(e) => setPromptCache(e.target.checked)}
+                />
                 <span>Prompt Caching enabled (~75% discount on repeated input context)</span>
               </label>
             </div>
@@ -242,7 +272,11 @@ export function AgentLoopLab() {
               </div>
               <div className="metric-box">
                 <span>Est. Session API Cost</span>
-                <strong className={costCalc.estCost === 0 ? 'text-good' : costCalc.estCost > 1.5 ? 'text-warn' : ''}>
+                <strong
+                  className={
+                    costCalc.estCost === 0 ? 'text-good' : costCalc.estCost > 1.5 ? 'text-warn' : ''
+                  }
+                >
                   ${costCalc.estCost.toFixed(3)}
                 </strong>
               </div>
@@ -250,7 +284,9 @@ export function AgentLoopLab() {
             <div className="lab-insight">
               <Bot size={16} />
               <p>
-                <strong>{costCalc.label}:</strong> Notice how toggling <strong>Prompt Caching</strong> or routing simple steps to a fast/local model slashes API costs dramatically during 20–40 turn agent loops!
+                <strong>{costCalc.label}:</strong> Notice how toggling{' '}
+                <strong>Prompt Caching</strong> or routing simple steps to a fast/local model
+                slashes API costs dramatically during 20–40 turn agent loops!
               </p>
             </div>
           </div>

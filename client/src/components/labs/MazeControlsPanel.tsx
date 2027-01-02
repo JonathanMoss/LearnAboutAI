@@ -48,7 +48,9 @@ export function MazeControlsPanel({
         </div>
         <div className="metric-box">
           <span>Best Path</span>
-          <strong className="text-good">{stats.bestSteps ? `${stats.bestSteps} steps` : '—'}</strong>
+          <strong className="text-good">
+            {stats.bestSteps ? `${stats.bestSteps} steps` : '—'}
+          </strong>
         </div>
         <div className="metric-box">
           <span>Cheese Rate</span>
@@ -113,11 +115,19 @@ export function MazeControlsPanel({
         />
 
         <label className="checkbox-row">
-          <input type="checkbox" checked={autoDecay} onChange={(e) => onAutoDecayChange(e.target.checked)} />
+          <input
+            type="checkbox"
+            checked={autoDecay}
+            onChange={(e) => onAutoDecayChange(e.target.checked)}
+          />
           <span>Auto-decay Exploration as mouse learns</span>
         </label>
         <label className="checkbox-row">
-          <input type="checkbox" checked={showHeatmap} onChange={(e) => onShowHeatmapChange(e.target.checked)} />
+          <input
+            type="checkbox"
+            checked={showHeatmap}
+            onChange={(e) => onShowHeatmapChange(e.target.checked)}
+          />
           <span>Show Q-Value Heatmap &amp; Policy Arrows</span>
         </label>
       </div>
@@ -147,7 +157,8 @@ export function MazeControlsPanel({
       <div className="lab-insight">
         <Sparkles size={16} />
         <p>
-          Hit <strong>+50 Episodes</strong> to watch green Q-values ripple backward from the cheese, then drop a wall right onto the mouse&apos;s best path to watch it adapt!
+          Hit <strong>+50 Episodes</strong> to watch green Q-values ripple backward from the cheese,
+          then drop a wall right onto the mouse&apos;s best path to watch it adapt!
         </p>
       </div>
     </div>

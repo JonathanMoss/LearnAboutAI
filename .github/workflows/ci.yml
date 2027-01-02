@@ -6,27 +6,50 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+
 jobs:
   docker-checks:
-    name: Lint, Typecheck, Coverage (>=90%), Audit & Hadolint
+    name: Build, Lint, Format, Typecheck, Coverage (>=90%), Audit & Hadolint
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       - name: Lint Dockerfiles with Hadolint
         run: |
           docker run --rm -i hadolint/hadolint:v2.12.0-alpine < Dockerfile
           docker run --rm -i hadolint/hadolint:v2.12.0-alpine < Dockerfile.test
 
-      - name: Run Lint, Typecheck, Curriculum Verify, Coverage & Audit in Docker
+      - name: Run Build, Lint, Typecheck, Curriculum Verify, Coverage & Audit in Docker
         run: docker compose -f docker-compose.test.yml run --rm --build check
+
+  docker-security:
+    name: Trivy Container Image Security Scan
+    runs-on: ubuntu-latest
+    needs: docker-checks
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Build Production Image
+        run: docker build -t learn-about-ai:ci .
+
+      - name: Scan Production Image with Trivy (HIGH/CRITICAL, fixable)
+        run: >
+          docker run --rm
+          -v /var/run/docker.sock:/var/run/docker.sock
+          aquasec/trivy:0.77.0 image
+          --severity HIGH,CRITICAL
+          --ignore-unfixed
+          --exit-code 1
+          learn-about-ai:ci
 
   docker-e2e:
     name: Production Docker Build & Playwright E2E
     runs-on: ubuntu-latest
     needs: docker-checks
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       - name: Run Playwright E2E Suite Against Production Container
         run: |

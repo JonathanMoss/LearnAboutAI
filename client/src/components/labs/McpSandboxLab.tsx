@@ -1,5 +1,5 @@
-import { useState } from 'react';
 import { Check, Plug, ShieldAlert, ShieldCheck, Terminal, X } from 'lucide-react';
+import { useState } from 'react';
 
 interface McpServerDef {
   id: string;
@@ -80,7 +80,9 @@ export function McpSandboxLab() {
       });
       setTrace(logs);
       setAwaitingApproval(false);
-      setFinalOutcome('Notice how cleanly MCP isolates capabilities: unplugging the Calendar server immediately removes access.');
+      setFinalOutcome(
+        'Notice how cleanly MCP isolates capabilities: unplugging the Calendar server immediately removes access.'
+      );
       return;
     }
 
@@ -124,7 +126,9 @@ export function McpSandboxLab() {
           body: '{"status":"created","eventId":"evt_8492"}',
         },
       ]);
-      setFinalOutcome('Approved! The Host forwarded the JSON-RPC call to the Calendar MCP Server and returned confirmation to the LLM.');
+      setFinalOutcome(
+        'Approved! The Host forwarded the JSON-RPC call to the Calendar MCP Server and returned confirmation to the LLM.'
+      );
     } else {
       setTrace((prev) => [
         ...prev,
@@ -134,7 +138,9 @@ export function McpSandboxLab() {
           body: 'Host returned { "error": "User declined write tool create_event" } to the LLM. Calendar untouched!',
         },
       ]);
-      setFinalOutcome('Denied safely! The Host blocked the write call—proving that the LLM never gets direct raw access without Host permission.');
+      setFinalOutcome(
+        'Denied safely! The Host blocked the write call—proving that the LLM never gets direct raw access without Host permission.'
+      );
     }
   };
 
@@ -163,7 +169,10 @@ export function McpSandboxLab() {
               </div>
               <div className="mcp-caps">
                 {srv.tools.map((t) => (
-                  <span key={t.name} className={`cap-pill ${t.mode === 'write' ? 'write' : 'read'}`}>
+                  <span
+                    key={t.name}
+                    className={`cap-pill ${t.mode === 'write' ? 'write' : 'read'}`}
+                  >
                     Tool: {t.name} ({t.mode})
                   </span>
                 ))}
@@ -178,16 +187,21 @@ export function McpSandboxLab() {
         </div>
 
         <button type="button" className="btn btn-primary" onClick={runMcpFlow}>
-          <Terminal size={15} /> Send Prompt: &quot;Check Sunday weather &amp; schedule a Family Bike Ride&quot;
+          <Terminal size={15} /> Send Prompt: &quot;Check Sunday weather &amp; schedule a Family
+          Bike Ride&quot;
         </button>
       </div>
 
       <div className="lab-controls">
-        <span className="control-label">2. Live JSON-RPC Message Trace &amp; Host Security Gate</span>
+        <span className="control-label">
+          2. Live JSON-RPC Message Trace &amp; Host Security Gate
+        </span>
         <div className="trace-console">
           {trace.length === 0 ? (
             <p className="muted">
-              Click the button on the left to watch the MCP Host discover tools (<code>tools/list</code>), run read-only lookups, and pause for your approval on write actions!
+              Click the button on the left to watch the MCP Host discover tools (
+              <code>tools/list</code>), run read-only lookups, and pause for your approval on write
+              actions!
             </p>
           ) : (
             trace.map((entry, idx) => (
@@ -209,13 +223,22 @@ export function McpSandboxLab() {
               <strong>Host Permission Prompt</strong>
             </div>
             <p>
-              Allow <strong>Family Calendar MCP Server</strong> to execute write tool <code>create_event</code> (&quot;Family Bike Ride, Sunday 2:00 PM&quot;)?
+              Allow <strong>Family Calendar MCP Server</strong> to execute write tool{' '}
+              <code>create_event</code> (&quot;Family Bike Ride, Sunday 2:00 PM&quot;)?
             </p>
             <div className="btn-group">
-              <button type="button" className="btn btn-primary btn-sm" onClick={() => handleDecision(true)}>
+              <button
+                type="button"
+                className="btn btn-primary btn-sm"
+                onClick={() => handleDecision(true)}
+              >
                 <Check size={14} /> Approve Tool Call
               </button>
-              <button type="button" className="btn btn-danger btn-sm" onClick={() => handleDecision(false)}>
+              <button
+                type="button"
+                className="btn btn-danger btn-sm"
+                onClick={() => handleDecision(false)}
+              >
                 <X size={14} /> Deny
               </button>
             </div>

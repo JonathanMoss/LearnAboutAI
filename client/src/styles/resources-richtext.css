@@ -12,7 +12,11 @@
   gap: 1.1rem;
   padding: 1.3rem 1.5rem;
   border-radius: var(--radius);
-  background: linear-gradient(135deg, color-mix(in srgb, #6366f1 14%, var(--surface)), color-mix(in srgb, #10b981 12%, var(--surface)));
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, #6366f1 14%, var(--surface)),
+    color-mix(in srgb, #10b981 12%, var(--surface))
+  );
   border: 1px solid color-mix(in srgb, var(--brand) 42%, var(--border));
   margin-bottom: 1.4rem;
 }

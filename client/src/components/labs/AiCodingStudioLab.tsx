@@ -1,12 +1,12 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
 import { AlertTriangle, Check, Copy, ShieldCheck, Sparkles } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { AiCodingDiffTab } from './AiCodingDiffTab';
 import {
-  buildDevPrompt,
   DEV_SCENARIOS,
-  PROMPT_OPTIONS,
   type DevScenarioId,
+  PROMPT_OPTIONS,
   type PromptFlags,
+  buildDevPrompt,
 } from './aiCodingStudioData';
 
 export function AiCodingStudioLab() {
@@ -40,10 +40,7 @@ export function AiCodingStudioLab() {
     () => PROMPT_OPTIONS.reduce((acc, opt) => acc + (flags[opt.id] ? opt.weight : 0), 0),
     [flags]
   );
-  const missingRisks = useMemo(
-    () => PROMPT_OPTIONS.filter((opt) => !flags[opt.id]),
-    [flags]
-  );
+  const missingRisks = useMemo(() => PROMPT_OPTIONS.filter((opt) => !flags[opt.id]), [flags]);
   const builtPrompt = useMemo(() => buildDevPrompt(scenarioId, flags), [scenarioId, flags]);
 
   const toggleFlag = (id: keyof PromptFlags) => {
@@ -69,13 +66,25 @@ export function AiCodingStudioLab() {
     <div className="lab-stack">
       <div className="lab-toolbar">
         <div className="btn-group">
-          <button type="button" className={`chip-btn ${tab === 'builder' ? 'active' : ''}`} onClick={() => setTab('builder')}>
+          <button
+            type="button"
+            className={`chip-btn ${tab === 'builder' ? 'active' : ''}`}
+            onClick={() => setTab('builder')}
+          >
             1. Dev Prompt &amp; Test-Regime Builder
           </button>
-          <button type="button" className={`chip-btn ${tab === 'diff' ? 'active' : ''}`} onClick={() => setTab('diff')}>
+          <button
+            type="button"
+            className={`chip-btn ${tab === 'diff' ? 'active' : ''}`}
+            onClick={() => setTab('diff')}
+          >
             2. AI Code Diff Detective (3 Traps)
           </button>
-          <button type="button" className={`chip-btn ${tab === 'spec' ? 'active' : ''}`} onClick={() => setTab('spec')}>
+          <button
+            type="button"
+            className={`chip-btn ${tab === 'spec' ? 'active' : ''}`}
+            onClick={() => setTab('spec')}
+          >
             3. Vibe vs. Spec-First
           </button>
         </div>
@@ -126,7 +135,9 @@ export function AiCodingStudioLab() {
               <div className="metric-box">
                 <span>Open Risk Gaps</span>
                 <strong className={missingRisks.length === 0 ? 'text-good' : 'text-warn'}>
-                  {missingRisks.length === 0 ? 'None — Production Ready!' : `${missingRisks.length} gap(s)`}
+                  {missingRisks.length === 0
+                    ? 'None — Production Ready!'
+                    : `${missingRisks.length} gap(s)`}
                 </strong>
               </div>
             </div>
@@ -162,10 +173,15 @@ export function AiCodingStudioLab() {
 
             {missingRisks.length > 0 ? (
               <div className="callout warning compact">
-                <strong><AlertTriangle size={14} className="inline-icon" /> What Can Go Wrong Without Missing Clauses:</strong>
+                <strong>
+                  <AlertTriangle size={14} className="inline-icon" /> What Can Go Wrong Without
+                  Missing Clauses:
+                </strong>
                 <ul style={{ margin: '0.4rem 0 0', paddingLeft: '1.1rem' }}>
                   {missingRisks.map((r) => (
-                    <li key={r.id}><strong>{r.label}:</strong> {r.missingRisk}</li>
+                    <li key={r.id}>
+                      <strong>{r.label}:</strong> {r.missingRisk}
+                    </li>
                   ))}
                 </ul>
               </div>
@@ -173,7 +189,9 @@ export function AiCodingStudioLab() {
               <div className="lab-insight">
                 <ShieldCheck size={16} className="text-good" />
                 <p>
-                  <strong>100/100 Engineering Prompt!</strong> You gave the AI exact scope, constraints, a plan-first gate, and a layered testing regime that prevents vanity coverage!
+                  <strong>100/100 Engineering Prompt!</strong> You gave the AI exact scope,
+                  constraints, a plan-first gate, and a layered testing regime that prevents vanity
+                  coverage!
                 </p>
               </div>
             )}
@@ -205,9 +223,14 @@ export function AiCodingStudioLab() {
           {promptStyle === 'vague' ? (
             <div className="compare-box bad">
               <strong>Prompt:</strong>
-              <pre className="code-snippet">&quot;Add user profiles and make it save progress to a database.&quot;</pre>
+              <pre className="code-snippet">
+                &quot;Add user profiles and make it save progress to a database.&quot;
+              </pre>
               <ul>
-                <li>❌ AI invents its own folder layout &amp; installs 4 random libraries you didn&apos;t want.</li>
+                <li>
+                  ❌ AI invents its own folder layout &amp; installs 4 random libraries you
+                  didn&apos;t want.
+                </li>
                 <li>❌ Modifies 18 files at once with zero unit tests or rollback checkpoint.</li>
                 <li>❌ Quietly stores plain-text PINs instead of salted hashes.</li>
               </ul>
@@ -216,7 +239,7 @@ export function AiCodingStudioLab() {
             <div className="compare-box good">
               <strong>Prompt (after a clean Git checkpoint):</strong>
               <pre className="code-snippet">
-{`Goal: Add PATCH /api/profiles/:id in server/src/routes/profiles.ts.
+                {`Goal: Add PATCH /api/profiles/:id in server/src/routes/profiles.ts.
 Constraints:
 - Use existing Node 22 node:sqlite helper in db.ts (no new npm packages).
 - Validate 4-digit PINs and hash with crypto.scryptSync.
@@ -239,7 +262,8 @@ Process:
           <div className="lab-insight">
             <Sparkles size={16} />
             <p>
-              Spend 60 seconds writing constraints, non-goals, and your testing regime—it turns AI from a messy code generator into a reliable engineering partner!
+              Spend 60 seconds writing constraints, non-goals, and your testing regime—it turns AI
+              from a messy code generator into a reliable engineering partner!
             </p>
           </div>
         </div>

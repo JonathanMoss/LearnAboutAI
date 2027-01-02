@@ -21,7 +21,8 @@ export const AGENT_SCENARIOS: AgentScenario[] = [
       {
         phase: 'PLAN',
         title: 'Break Goal into Checkable Steps',
-        detail: 'First check the family calendar for free hours, then inspect Saturday weather before picking an outdoor vs. indoor venue.',
+        detail:
+          'First check the family calendar for free hours, then inspect Saturday weather before picking an outdoor vs. indoor venue.',
       },
       {
         phase: 'ACT',
@@ -38,7 +39,8 @@ export const AGENT_SCENARIOS: AgentScenario[] = [
       {
         phase: 'REFLECT',
         title: 'Adapt Plan Mid-Flight',
-        detail: 'Outdoor botanical picnic would be miserable! Pivot to indoor Science Discovery Museum and verify opening hours & family pass pricing.',
+        detail:
+          'Outdoor botanical picnic would be miserable! Pivot to indoor Science Discovery Museum and verify opening hours & family pass pricing.',
       },
       {
         phase: 'ACT',
@@ -49,12 +51,14 @@ export const AGENT_SCENARIOS: AgentScenario[] = [
       {
         phase: 'APPROVAL',
         title: 'Human-in-the-Loop Gate (Payment / Booking)',
-        detail: 'Purchasing tickets spends real money! The agent pauses and asks the parent to approve before charging any card.',
+        detail:
+          'Purchasing tickets spends real money! The agent pauses and asks the parent to approve before charging any card.',
       },
       {
         phase: 'DONE',
         title: 'Mission Complete Safely',
-        detail: 'Approved! Agent confirms the reservation and adds the Science Museum outing + rainy-day reminder to the family calendar.',
+        detail:
+          'Approved! Agent confirms the reservation and adds the Science Museum outing + rainy-day reminder to the family calendar.',
       },
     ],
   },
@@ -66,7 +70,8 @@ export const AGENT_SCENARIOS: AgentScenario[] = [
       {
         phase: 'PLAN',
         title: 'Reproduce Before Editing',
-        detail: 'Locate `splitAllowance.ts`, run existing unit tests, and add a failing test for splitting $10.00 three ways.',
+        detail:
+          'Locate `splitAllowance.ts`, run existing unit tests, and add a failing test for splitting $10.00 three ways.',
       },
       {
         phase: 'ACT',
@@ -77,12 +82,14 @@ export const AGENT_SCENARIOS: AgentScenario[] = [
       {
         phase: 'OBSERVE',
         title: 'Root Cause Confirmed',
-        detail: 'Observed exact failure: `Math.floor(1000 / 3) * 3 = 999` cents, discarding the remainder cent.',
+        detail:
+          'Observed exact failure: `Math.floor(1000 / 3) * 3 = 999` cents, discarding the remainder cent.',
       },
       {
         phase: 'REFLECT',
         title: 'Design Minimal Fix',
-        detail: 'Compute in integer cents and distribute the remainder penny cleanly across the first `remainder` recipients.',
+        detail:
+          'Compute in integer cents and distribute the remainder penny cleanly across the first `remainder` recipients.',
       },
       {
         phase: 'ACT',
@@ -93,7 +100,8 @@ export const AGENT_SCENARIOS: AgentScenario[] = [
       {
         phase: 'APPROVAL',
         title: 'Human Code Review Before Merge',
-        detail: 'Agent presents the concise git diff and test output for human review before committing.',
+        detail:
+          'Agent presents the concise git diff and test output for human review before committing.',
       },
       {
         phase: 'DONE',
@@ -161,8 +169,8 @@ export function calculateAgentCost(
     tier === 'local'
       ? { inPerM: 0, outPerM: 0, label: 'Local Home Lab (Ollama)' }
       : tier === 'budget'
-      ? { inPerM: 0.35, outPerM: 1.5, label: 'Fast Cloud Model (Flash / Mini class)' }
-      : { inPerM: 3.0, outPerM: 15.0, label: 'Frontier Reasoning Model (Pro / Opus class)' };
+        ? { inPerM: 0.35, outPerM: 1.5, label: 'Fast Cloud Model (Flash / Mini class)' }
+        : { inPerM: 3.0, outPerM: 15.0, label: 'Frontier Reasoning Model (Pro / Opus class)' };
   const cacheMultiplier = promptCache ? 0.25 : 1.0;
   const estCost = totalInputM * rates.inPerM * cacheMultiplier + totalOutputM * rates.outPerM;
   return {

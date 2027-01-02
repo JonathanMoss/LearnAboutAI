@@ -5,12 +5,16 @@ services:
       dockerfile: Dockerfile
     container_name: learn-about-ai
     restart: unless-stopped
+    read_only: true
     security_opt:
       - no-new-privileges:true
     cap_drop:
       - ALL
+    tmpfs:
+      - /tmp:size=64m,noexec,nosuid
     ports:
-      - "${APP_PORT:-3000}:3000"
+      # Set APP_BIND_ADDR=127.0.0.1 when placing behind a reverse proxy (e.g., Nginx)
+      - "${APP_BIND_ADDR:-0.0.0.0}:${APP_PORT:-3000}:3000"
     environment:
       - NODE_ENV=production
       - PORT=3000

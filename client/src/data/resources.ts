@@ -1,5 +1,5 @@
-import { buildMasteryCertificateSvg } from '../utils/certificate.ts';
 import { renderMarkdownToHtml } from '@learn-about-ai/shared';
+import { buildMasteryCertificateSvg } from '../utils/certificate.ts';
 import {
   buildModuleStudyGuide,
   openPrintableHandout,

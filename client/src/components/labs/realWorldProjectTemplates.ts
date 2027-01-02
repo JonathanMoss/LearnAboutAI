@@ -3,29 +3,37 @@ export const HUMANITY_CARDS = [
     domain: 'Medicine & Biology',
     title: 'Protein Folding & Faster Drug Discovery',
     aiTech: 'Geometric Deep Learning & Diffusion (Module 2 & 5)',
-    impact: 'Predicted 200M+ 3D protein shapes (AlphaFold), helping researchers design treatments for rare diseases and malaria vaccines far faster.',
+    impact:
+      'Predicted 200M+ 3D protein shapes (AlphaFold), helping researchers design treatments for rare diseases and malaria vaccines far faster.',
   },
   {
     domain: 'Accessibility',
     title: 'Live Vision & Captioning Superpowers',
     aiTech: 'Multimodal Vision + Speech Models (Module 5 & 6)',
-    impact: 'Describes rooms, menus, and medicine labels aloud for blind users; delivers instant accurate captions for deaf & hard-of-hearing communities.',
+    impact:
+      'Describes rooms, menus, and medicine labels aloud for blind users; delivers instant accurate captions for deaf & hard-of-hearing communities.',
   },
   {
     domain: 'Climate & Planet',
     title: 'Extreme Weather & Clean Energy Grids',
     aiTech: 'Graph Neural Nets & RL Balancing (Module 2 & 3)',
-    impact: 'Forecasts cyclones & heatwaves at a fraction of supercomputer energy, spots early wildfire smoke on cameras, and balances solar/battery grids.',
+    impact:
+      'Forecasts cyclones & heatwaves at a fraction of supercomputer energy, spots early wildfire smoke on cameras, and balances solar/battery grids.',
   },
   {
     domain: 'Education',
     title: 'Patient, Adaptive 1-on-1 Tutoring',
     aiTech: 'LLMs + Grounded Retrieval (Module 5 & 7)',
-    impact: "Explains tricky math or science at any reading level using analogies tailored to each student's hobbies—without rushing or judging.",
+    impact:
+      "Explains tricky math or science at any reading level using analogies tailored to each student's hobbies—without rushing or judging.",
   },
 ];
 
-export function downloadTextFile(filename: string, content: string, mime = 'text/plain;charset=utf-8'): void {
+export function downloadTextFile(
+  filename: string,
+  content: string,
+  mime = 'text/plain;charset=utf-8'
+): void {
   const blob = new Blob([content], { type: mime });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
@@ -189,26 +197,26 @@ export function buildFamilyGameSpec(
           ],
         }
       : gameGenre === 'platformer'
-      ? {
-          title: 'Clockwork Fox Jump',
-          loop: 'Run, double-jump, and collect glowing gears across 3 hand-crafted levels while dodging patrolling wind-up beetles.',
-          slices: [
-            'Slice 1: Tilemap floor, gravity, coyote-time jump feel, and jump buffer.',
-            'Slice 2: Collectible gears with particle pop & level exit portal.',
-            'Slice 3: Simple patrol enemy AI + checkpoint respawn without frustration.',
-            'Slice 4: Family level editor (JSON array) so kids can design new stages!',
-          ],
-        }
-      : {
-          title: 'Laser Mirror Lab',
-          loop: 'Rotate mirrors and prisms on a 7x7 grid to bounce colored light beams into matching crystal targets.',
-          slices: [
-            'Slice 1: Grid state & ray-casting light path renderer.',
-            'Slice 2: Click-to-rotate 45° mirrors and color-mixing prisms.',
-            'Slice 3: Level validation (all targets lit = level cleared!) + 5 starter puzzles.',
-            'Slice 4: Built-in solver check so AI-generated puzzles are mathematically verified solvable!',
-          ],
-        };
+        ? {
+            title: 'Clockwork Fox Jump',
+            loop: 'Run, double-jump, and collect glowing gears across 3 hand-crafted levels while dodging patrolling wind-up beetles.',
+            slices: [
+              'Slice 1: Tilemap floor, gravity, coyote-time jump feel, and jump buffer.',
+              'Slice 2: Collectible gears with particle pop & level exit portal.',
+              'Slice 3: Simple patrol enemy AI + checkpoint respawn without frustration.',
+              'Slice 4: Family level editor (JSON array) so kids can design new stages!',
+            ],
+          }
+        : {
+            title: 'Laser Mirror Lab',
+            loop: 'Rotate mirrors and prisms on a 7x7 grid to bounce colored light beams into matching crystal targets.',
+            slices: [
+              'Slice 1: Grid state & ray-casting light path renderer.',
+              'Slice 2: Click-to-rotate 45° mirrors and color-mixing prisms.',
+              'Slice 3: Level validation (all targets lit = level cleared!) + 5 starter puzzles.',
+              'Slice 4: Built-in solver check so AI-generated puzzles are mathematically verified solvable!',
+            ],
+          };
 
   return `# Family Game Spec: ${genreDetails.title} (${engineLabel})
 Goal: ${genreDetails.loop}

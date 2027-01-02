@@ -90,9 +90,7 @@ export function parseMaze(rows: string[]): { grid: CellType[][]; start: [number,
 }
 
 export function createQTable(): number[][][] {
-  return Array.from({ length: ROWS }, () =>
-    Array.from({ length: COLS }, () => [0, 0, 0, 0])
-  );
+  return Array.from({ length: ROWS }, () => Array.from({ length: COLS }, () => [0, 0, 0, 0]));
 }
 
 export function createMazeSimState(preset: MazePresetKey, initialEpsilon = 0.55): MazeSimState {

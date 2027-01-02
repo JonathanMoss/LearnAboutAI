@@ -1,17 +1,17 @@
 import crypto from 'node:crypto';
 import type { DatabaseSync } from 'node:sqlite';
 import {
-  getQuizVariantForAttempt,
-  isValidSectionId,
   type ModuleProgressState,
   type ProgressSnapshot,
   type QuizSubmissionResponse,
+  getQuizVariantForAttempt,
+  isValidSectionId,
 } from '@learn-about-ai/shared';
 import { Router } from 'express';
 import {
+  type PinSessionManager,
   checkProfilePinAccess,
   createPinSessionManager,
-  type PinSessionManager,
 } from '../auth/pinSession.js';
 import { type ModuleStateRow, runInTransaction } from '../db.js';
 import type { ProfilesRepository } from '../repositories/profilesRepo.js';
@@ -214,7 +214,9 @@ export function createProgressRouter(
           profileId,
           moduleId,
           mastered: graded.passed || Boolean(existing?.mastered),
-          masteredAt: graded.passed ? (existing?.mastered_at ?? now) : (existing?.mastered_at ?? null),
+          masteredAt: graded.passed
+            ? (existing?.mastered_at ?? now)
+            : (existing?.mastered_at ?? null),
           bestScore: Math.max(existing?.best_score ?? 0, graded.score),
           totalQuestions: graded.total,
           attempts: attempts + 1,

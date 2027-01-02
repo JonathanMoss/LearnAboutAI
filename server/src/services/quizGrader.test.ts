@@ -1,4 +1,4 @@
-import { getActiveQuizQuestions, MODULE_MAP } from '@learn-about-ai/shared';
+import { MODULE_MAP, getActiveQuizQuestions } from '@learn-about-ai/shared';
 import { describe, expect, it } from 'vitest';
 import { gradeQuizSubmission, validateQuizSubmission } from './quizGrader.js';
 

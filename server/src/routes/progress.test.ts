@@ -1,5 +1,5 @@
 import type { AddressInfo } from 'node:net';
-import { getActiveQuizQuestions, MODULE_MAP } from '@learn-about-ai/shared';
+import { MODULE_MAP, getActiveQuizQuestions } from '@learn-about-ai/shared';
 import { afterEach, describe, expect, it } from 'vitest';
 import { createApp } from '../app.js';
 import { createDatabase } from '../db.js';
@@ -121,7 +121,10 @@ describe('/api/progress integration', () => {
     const failQuiz = await fetch(`${ctx.baseUrl}/api/progress/${profile.id}/quiz`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ moduleId: 'm1', answers: buildModuleAnswers('m1', 'primary', [0, 1]) }),
+      body: JSON.stringify({
+        moduleId: 'm1',
+        answers: buildModuleAnswers('m1', 'primary', [0, 1]),
+      }),
     });
     expect(failQuiz.status).toBe(200);
     const failBody = (await failQuiz.json()) as {
@@ -155,7 +158,9 @@ describe('/api/progress integration', () => {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ moduleId: 'm1', sectionId: 'm1-s1' }),
     });
-    const review1Body = (await review1.json()) as { moduleState: { pendingReviewSections: string[] } };
+    const review1Body = (await review1.json()) as {
+      moduleState: { pendingReviewSections: string[] };
+    };
     expect(review1Body.moduleState.pendingReviewSections).toEqual(['m1-s2']);
 
     const review2 = await fetch(`${ctx.baseUrl}/api/progress/${profile.id}/section`, {
@@ -163,7 +168,9 @@ describe('/api/progress integration', () => {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ moduleId: 'm1', sectionId: 'm1-s2' }),
     });
-    const review2Body = (await review2.json()) as { moduleState: { pendingReviewSections: string[] } };
+    const review2Body = (await review2.json()) as {
+      moduleState: { pendingReviewSections: string[] };
+    };
     expect(review2Body.moduleState.pendingReviewSections).toEqual([]);
 
     // Pass retry variant -> server grades and awards mastery
@@ -233,7 +240,8 @@ describe('/api/progress integration', () => {
     const cookie = verify.headers.get('set-cookie')!.split(';')[0];
 
     expect(
-      (await fetch(`${ctx.baseUrl}/api/progress/${profile.id}`, { headers: { Cookie: cookie } })).status
+      (await fetch(`${ctx.baseUrl}/api/progress/${profile.id}`, { headers: { Cookie: cookie } }))
+        .status
     ).toBe(200);
     expect(
       (
@@ -294,7 +302,9 @@ describe('/api/progress integration', () => {
     expect(((await advRes.json()) as { dueReviews: unknown[] }).dueReviews).toEqual([]);
 
     // Paginated attempts
-    const attemptsRes = await fetch(`${ctx.baseUrl}/api/progress/${profile.id}/attempts?limit=1&offset=0`);
+    const attemptsRes = await fetch(
+      `${ctx.baseUrl}/api/progress/${profile.id}/attempts?limit=1&offset=0`
+    );
     expect(attemptsRes.status).toBe(200);
     const attemptsBody = (await attemptsRes.json()) as { total: number; attempts: unknown[] };
     expect(attemptsBody.total).toBe(1);
@@ -325,7 +335,10 @@ describe('/api/progress integration', () => {
     expect(importRes.status).toBe(200);
     const imported = (await importRes.json()) as {
       imported: boolean;
-      progress: { completedSections: Record<string, string[]>; modules: Record<string, { mastered: boolean }> };
+      progress: {
+        completedSections: Record<string, string[]>;
+        modules: Record<string, { mastered: boolean }>;
+      };
     };
     expect(imported.imported).toBe(true);
     expect(imported.progress.completedSections.m1).toEqual(['m1-s1', 'm1-s2']);

@@ -1,5 +1,5 @@
-import { lazy, Suspense } from 'react';
 import type { LabType } from '@learn-about-ai/shared';
+import { Suspense, lazy } from 'react';
 
 const ClassifierLab = lazy(() =>
   import('./ClassifierLab').then((m) => ({ default: m.ClassifierLab }))

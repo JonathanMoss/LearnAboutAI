@@ -1,13 +1,13 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
 import { Dna, FastForward, Pause, Play, RefreshCw } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { usePageVisible, useReducedMotion } from '../../hooks/useAnimationControl';
 import { setupHiDpiCanvas } from '../../utils/canvasSetup';
 import {
-  createRandomGenome,
   EPISODE_TICKS,
+  START_X,
+  createRandomGenome,
   evolveNextGeneration,
   spawnBot,
-  START_X,
   stepBotPhysics,
 } from '../../utils/walkingBotsEngine';
 import { drawWalkingBotsCanvas } from './walkingBotsRenderer';
@@ -47,7 +47,11 @@ export function WalkingBotsLab() {
 
   const getGravity = useCallback(
     () =>
-      cfgRef.current.gravityPreset === 'moon' ? 0.14 : cfgRef.current.gravityPreset === 'mars' ? 0.24 : 0.36,
+      cfgRef.current.gravityPreset === 'moon'
+        ? 0.14
+        : cfgRef.current.gravityPreset === 'mars'
+          ? 0.24
+          : 0.36,
     []
   );
 
@@ -80,9 +84,7 @@ export function WalkingBotsLab() {
         cfgRef.current.mutationRate,
         0.55
       );
-      const bestMeters = Math.max(
-        ...s.bots.map((b) => Math.max(0, (b.maxX - START_X) / 28))
-      );
+      const bestMeters = Math.max(...s.bots.map((b) => Math.max(0, (b.maxX - START_X) / 28)));
       if (bestMeters > s.allTimeBest) s.allTimeBest = bestMeters;
       s.history.push({ gen: s.generation, best: bestFit, avg: avgFit });
       if (s.history.length > 35) s.history.shift();
@@ -151,11 +153,19 @@ export function WalkingBotsLab() {
       <div className="lab-stage">
         <div className="lab-toolbar">
           <div className="btn-group">
-            <button type="button" className="btn btn-primary btn-sm" onClick={() => setRunning((r) => !r)}>
+            <button
+              type="button"
+              className="btn btn-primary btn-sm"
+              onClick={() => setRunning((r) => !r)}
+            >
               {running ? <Pause size={14} /> : <Play size={14} />}
               {running ? 'Pause' : 'Evolve'}
             </button>
-            <button type="button" className="btn btn-accent btn-sm" onClick={() => fastForwardGens(5)}>
+            <button
+              type="button"
+              className="btn btn-accent btn-sm"
+              onClick={() => fastForwardGens(5)}
+            >
               <FastForward size={14} /> +5 Generations
             </button>
             <button type="button" className="btn btn-ghost btn-sm" onClick={resetEvolution}>
@@ -185,8 +195,12 @@ export function WalkingBotsLab() {
         />
 
         <div className="lab-legend">
-          <span><i className="dot amber" /> Current Leader (Top Neural Brain)</span>
-          <span><i className="dot slate" /> Sibling Population (23 other bots competing)</span>
+          <span>
+            <i className="dot amber" /> Current Leader (Top Neural Brain)
+          </span>
+          <span>
+            <i className="dot slate" /> Sibling Population (23 other bots competing)
+          </span>
         </div>
       </div>
 
@@ -233,7 +247,9 @@ export function WalkingBotsLab() {
             value={mutationRate}
             onChange={(e) => setMutationRate(Number(e.target.value))}
           />
-          <span className="hint-text">Try 0% (evolution stalls), 16% (balanced), or 55% (chaotic!)</span>
+          <span className="hint-text">
+            Try 0% (evolution stalls), 16% (balanced), or 55% (chaotic!)
+          </span>
         </div>
 
         {/* Mini live brain visualizer for the leader */}
@@ -257,7 +273,9 @@ export function WalkingBotsLab() {
 
         {/* Generation Fitness History Graph */}
         <div className="chart-box">
-          <span className="mini-caption">Fitness Across Generations (Gold = Best, Slate = Avg)</span>
+          <span className="mini-caption">
+            Fitness Across Generations (Gold = Best, Slate = Avg)
+          </span>
           <svg viewBox="0 0 260 66" className="sparkline-svg">
             {uiState.history.length > 1 && (
               <>
@@ -295,7 +313,8 @@ export function WalkingBotsLab() {
         <div className="lab-insight">
           <Dna size={16} />
           <p>
-            Click <strong>+5 Generations</strong> twice to jump ahead and watch random flopping evolve into rhythmic strides!
+            Click <strong>+5 Generations</strong> twice to jump ahead and watch random flopping
+            evolve into rhythmic strides!
           </p>
         </div>
       </div>

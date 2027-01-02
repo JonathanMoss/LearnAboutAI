@@ -1,4 +1,3 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
 import type {
   DueConceptReview,
   ModuleProgressState,
@@ -6,6 +5,7 @@ import type {
   ProgressSnapshot,
   ReadingLevel,
 } from '@learn-about-ai/shared';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '../api/client';
 
 const ACTIVE_PROFILE_KEY = 'learnai_active_profile_id';
@@ -59,7 +59,7 @@ export function useAcademyState() {
     try {
       const list = await api.listProfiles();
       setProfiles(list);
-      setActiveProfile((prev) => (prev ? list.find((p) => p.id === prev.id) ?? null : null));
+      setActiveProfile((prev) => (prev ? (list.find((p) => p.id === prev.id) ?? null) : null));
 
       if (!restoredOnceRef.current) {
         restoredOnceRef.current = true;
