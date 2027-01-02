@@ -7,7 +7,7 @@ import {
   tokenizeDemo,
 } from './llmStudioEngine';
 
-export function LlmStudioLab() {
+export function LlmStudioLab({ rng = Math.random }: { rng?: () => number } = {}) {
   const [tab, setTab] = useState<'tokens' | 'attention' | 'temperature'>('tokens');
   const [inputText, setInputText] = useState('Unbelievable! Artificial Intelligence transforms everyday creativity in 2026.');
   const [attnId, setAttnId] = useState('big');
@@ -28,7 +28,7 @@ export function LlmStudioLab() {
       setSampledWord(probs[0].word);
       return;
     }
-    const r = Math.random();
+    const r = rng();
     let acc = 0;
     for (const p of probs) {
       acc += p.prob;

@@ -55,6 +55,8 @@ describe('/api/progress integration', () => {
     }
   });
 
+  // [BDD: Failing a quiz triggers the mandatory remediation lock (HTTP 409)]
+  // [BDD: Confirming flagged section reviews unlocks fresh retry variants and mastery badge]
   it('validates curriculum IDs, grades quizzes server-side, enforces 409 lock, and awards mastery', async () => {
     ctx = await startTestServer();
 

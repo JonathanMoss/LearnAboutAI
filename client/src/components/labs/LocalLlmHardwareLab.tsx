@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Cpu, Gauge, Play, RotateCcw, Server, Sparkles } from 'lucide-react';
+import { usePageVisible } from '../../hooks/useAnimationControl';
 import {
   calculateLocalLlmFit,
   CONTEXT_CHOICES,
@@ -20,6 +21,7 @@ export function LocalLlmHardwareLab() {
   const [modelId, setModelId] = useState('14b');
   const [quantId, setQuantId] = useState('q4');
   const [contextK, setContextK] = useState(16);
+  const isPageVisible = usePageVisible();
   const [streaming, setStreaming] = useState(false);
   const [shownTokens, setShownTokens] = useState(0);
 
@@ -38,7 +40,7 @@ export function LocalLlmHardwareLab() {
   };
 
   useEffect(() => {
-    if (!streaming || calc.tokPerSec <= 0) return;
+    if (!streaming || !isPageVisible || calc.tokPerSec <= 0) return;
     const msPerToken = Math.max(18, Math.round(1000 / calc.tokPerSec));
     const timer = window.setInterval(() => {
       setShownTokens((prev) => {
@@ -50,7 +52,7 @@ export function LocalLlmHardwareLab() {
       });
     }, msPerToken);
     return () => window.clearInterval(timer);
-  }, [streaming, calc.tokPerSec]);
+  }, [streaming, isPageVisible, calc.tokPerSec]);
 
   const barCeiling = Math.max(calc.budgetGb, calc.totalGb, 8);
 

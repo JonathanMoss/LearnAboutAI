@@ -17,6 +17,7 @@
     "typecheck": "npm --workspace=@learn-about-ai/shared run typecheck && npm --workspace=server run typecheck && npm --workspace=client run typecheck",
     "lint": "npm --workspace=@learn-about-ai/shared run lint && npm --workspace=server run lint && npm --workspace=client run lint",
     "verify": "npm --workspace=client run verify",
+    "verify:bdd": "node scripts/verify-bdd-traceability.mjs",
     "test:shared": "npm --workspace=@learn-about-ai/shared run test:coverage",
     "test:server": "npm --workspace=server run test:coverage",
     "test:client": "npm --workspace=client run test:coverage",

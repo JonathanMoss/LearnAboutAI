@@ -84,7 +84,12 @@
 }
 
 .badge-token.locked {
-  opacity: 0.48;
+  color: var(--text-muted);
+  background: var(--surface-2);
+}
+
+.badge-token.locked .badge-icon-ring {
+  opacity: 0.55;
   filter: grayscale(0.9);
 }
 
@@ -218,17 +223,17 @@
 
 .status-pill.mastered {
   background: color-mix(in srgb, #10b981 18%, transparent);
-  color: #10b981;
+  color: var(--accent-text);
 }
 
 .status-pill.review {
   background: color-mix(in srgb, #f59e0b 20%, transparent);
-  color: #f59e0b;
+  color: var(--warn-text);
 }
 
 .status-pill.progress {
   background: color-mix(in srgb, var(--brand) 18%, transparent);
-  color: var(--brand);
+  color: var(--brand-text);
 }
 
 .status-pill.ready {
@@ -238,7 +243,7 @@
 
 .track-pill {
   background: color-mix(in srgb, #a855f7 16%, transparent);
-  color: #a855f7;
+  color: var(--track-text);
 }
 
 .node-body {
@@ -278,7 +283,15 @@
 }
 
 .score-chip {
-  color: var(--brand);
+  color: var(--brand-text);
   font-weight: 700;
+}
+
+.prereq-hint {
+  display: inline-block;
+  margin-top: 0.45rem;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--text-muted);
 }
 

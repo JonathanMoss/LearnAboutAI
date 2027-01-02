@@ -209,9 +209,10 @@ export function SkillTree({
                   const totalSections = m.sections.length;
                   const pendingReviews = state?.pendingReviewSections.length ?? 0;
                   const mastered = Boolean(state?.mastered);
-                  const prereqsDone = m.prerequisites.every(
-                    (pid) => !visibleMap.has(pid) || Boolean(progress.modules[pid]?.mastered)
-                  );
+                  const missingPrereqTitles = m.prerequisites
+                    .filter((pid) => visibleMap.has(pid) && !progress.modules[pid]?.mastered)
+                    .map((pid) => visibleMap.get(pid)!.shortTitle);
+                  const prereqsDone = missingPrereqTitles.length === 0;
                   const Icon = ICON_MAP[m.badgeIcon] ?? Sparkles;
 
                   return (
@@ -260,6 +261,11 @@ export function SkillTree({
                         <span className="node-order">Module {m.order} • ~{m.estimatedMinutes} min</span>
                         <h3>{m.title}</h3>
                         <p><RichInline text={m.subtitle} /></p>
+                        {!mastered && completedCount === 0 && missingPrereqTitles.length > 0 && (
+                          <span className="prereq-hint">
+                            Recommended first: {missingPrereqTitles.join(', ')}
+                          </span>
+                        )}
                       </div>
 
                       <div className="node-footer">

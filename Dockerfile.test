@@ -11,6 +11,9 @@ RUN npm ci
 COPY packages/shared/ ./packages/shared/
 COPY server/ ./server/
 COPY client/ ./client/
+COPY features/ ./features/
+COPY scripts/ ./scripts/
+COPY e2e/tests/ ./e2e/tests/
 
 FROM mcr.microsoft.com/playwright:v1.66.1-noble AS e2e
 WORKDIR /app/e2e

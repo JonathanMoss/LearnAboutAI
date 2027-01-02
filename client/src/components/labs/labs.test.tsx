@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import type { LabType } from '@learn-about-ai/shared';
 import { LabHost } from './LabHost';
+import { LlmStudioLab } from './LlmStudioLab';
 
 async function renderLazyLab(labType: LabType, strict = false) {
   const node = strict ? (
@@ -42,6 +43,7 @@ describe('Interactive Labs Suite', () => {
     unmount();
   });
 
+  // [BDD: Running neural network training without StrictMode state corruption]
   it('NeuralNetLab increments epochs by exactly 20 under StrictMode and handles controls', async () => {
     const user = userEvent.setup();
     const { container } = await renderLazyLab('neural-net', true);
@@ -76,6 +78,12 @@ describe('Interactive Labs Suite', () => {
     await user.click(screen.getByRole('button', { name: /Amber/i }));
     fireEvent.pointerDown(canvas, { clientX: 300, clientY: 200 });
     await user.click(screen.getByRole('button', { name: /Blue/i }));
+    fireEvent.keyDown(canvas, { key: 'ArrowRight' });
+    fireEvent.keyDown(canvas, { key: 'ArrowLeft' });
+    fireEvent.keyDown(canvas, { key: 'ArrowDown' });
+    fireEvent.keyDown(canvas, { key: 'ArrowUp' });
+    fireEvent.keyDown(canvas, { key: 'Enter' });
+    expect(screen.getByText(/Added blue point/i)).toBeInTheDocument();
     await user.click(screen.getByRole('checkbox'));
   });
 
@@ -94,6 +102,11 @@ describe('Interactive Labs Suite', () => {
       await user.click(screen.getByRole('button', { name: label }));
       fireEvent.pointerDown(canvas, { clientX: 120, clientY: 120 });
     }
+    fireEvent.keyDown(canvas, { key: 'ArrowRight' });
+    fireEvent.keyDown(canvas, { key: 'ArrowDown' });
+    fireEvent.keyDown(canvas, { key: 'ArrowLeft' });
+    fireEvent.keyDown(canvas, { key: 'ArrowUp' });
+    fireEvent.keyDown(canvas, { key: ' ' });
     for (const slider of container.querySelectorAll('input[type="range"]')) {
       fireEvent.change(slider, { target: { value: '0.5' } });
     }
@@ -119,21 +132,38 @@ describe('Interactive Labs Suite', () => {
     await user.click(screen.getByRole('button', { name: /Fresh Population/i }));
   });
 
-  it('LlmStudioLab exercises tokenizer, self-attention spotlight, and temperature sampler', async () => {
+  it('LlmStudioLab exercises tokenizer, self-attention spotlight, and deterministic temperature sampler', async () => {
     const user = userEvent.setup();
-    const { container } = await renderLazyLab('llm-studio');
+    const { unmount } = render(<LlmStudioLab rng={() => 0.12} />);
     const input = screen.getByRole('textbox');
     await user.clear(input);
     await user.type(input, 'Hello AI world');
-    for (const btn of screen.getAllByRole('button')) {
-      fireEvent.click(btn);
+    expect(screen.getByText('Hello', { selector: 'span.token-text' })).toBeInTheDocument();
+
+    // Self-Attention Spotlight tab
+    await user.click(screen.getByRole('button', { name: /Self-Attention Spotlight/i }));
+    expect(screen.getByText('QUERY')).toBeInTheDocument();
+    const attnButtons = screen.getAllByRole('button').filter((b) => b.className.includes('chip-btn'));
+    for (const b of attnButtons.slice(3)) {
+      await user.click(b);
     }
-    for (const slider of container.querySelectorAll('input[type="range"]')) {
-      fireEvent.change(slider, { target: { value: '0.9' } });
-    }
-    for (const btn of screen.getAllByRole('button')) {
-      fireEvent.click(btn);
-    }
+
+    // Next-Token & Temperature tab (greedy low temp + probabilistic injected rng + fallback)
+    await user.click(screen.getByRole('button', { name: /Next-Token & Temperature/i }));
+    await user.click(screen.getByRole('button', { name: /Prompt #2/i }));
+    const slider = screen.getByRole('slider');
+    fireEvent.change(slider, { target: { value: '0.05' } });
+    await user.click(screen.getByRole('button', { name: /Sample Next Token/i }));
+    fireEvent.change(slider, { target: { value: '0.9' } });
+    await user.click(screen.getByRole('button', { name: /Sample Next Token/i }));
+    unmount();
+
+    // Fallback when rng returns 0.99999
+    render(<LlmStudioLab rng={() => 0.99999} />);
+    await user.click(screen.getByRole('button', { name: /Next-Token & Temperature/i }));
+    fireEvent.change(screen.getByRole('slider'), { target: { value: '1.4' } });
+    await user.click(screen.getByRole('button', { name: /Sample Next Token/i }));
+    expect(screen.getByRole('button', { name: /Sample Next Token/i })).toBeInTheDocument();
   });
 
   it('LocalLlmHardwareLab switches hardware, model, quant, context, and previews streaming', async () => {

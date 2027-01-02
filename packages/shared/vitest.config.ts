@@ -8,8 +8,15 @@ export default defineConfig({
       provider: 'v8',
       reporter: ['text', 'lcov'],
       include: ['src/**/*.ts'],
-      exclude: ['src/**/*.test.ts', 'src/types/**', 'src/index.ts'],
+      exclude: [
+        'src/**/*.test.ts',
+        'src/types/**',
+        'src/index.ts',
+        'src/data/modules/**',
+        'src/data/references.ts',
+      ],
       thresholds: {
+        perFile: true,
         lines: 90,
         functions: 90,
         branches: 85,
