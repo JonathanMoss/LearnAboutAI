@@ -1,0 +1,34 @@
+name: CI Quality & E2E Verification
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  docker-checks:
+    name: Lint, Typecheck, Coverage (>=90%), Audit & Hadolint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Lint Dockerfiles with Hadolint
+        run: |
+          docker run --rm -i hadolint/hadolint:v2.12.0-alpine < Dockerfile
+          docker run --rm -i hadolint/hadolint:v2.12.0-alpine < Dockerfile.test
+
+      - name: Run Lint, Typecheck, Curriculum Verify, Coverage & Audit in Docker
+        run: docker compose -f docker-compose.test.yml run --rm --build check
+
+  docker-e2e:
+    name: Production Docker Build & Playwright E2E
+    runs-on: ubuntu-latest
+    needs: docker-checks
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run Playwright E2E Suite Against Production Container
+        run: |
+          trap 'docker compose -f docker-compose.test.yml down -v' EXIT
+          docker compose -f docker-compose.test.yml up --build --abort-on-container-exit --exit-code-from e2e e2e

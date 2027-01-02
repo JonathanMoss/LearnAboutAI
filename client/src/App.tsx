@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Download, Monitor, Moon, Sun, Users } from 'lucide-react';
 import { api } from './api/client';
 import { getAvatarEmoji, MODULE_MAP } from './data/curriculum';
@@ -45,6 +45,7 @@ export function App() {
   const [showResources, setShowResources] = useState(false);
   const [schemePref, setSchemePref] = useState<ColorSchemePref>(() => readInitialScheme());
   const [error, setError] = useState<string | null>(null);
+  const progressSeqRef = useRef(0);
 
   const loadProfiles = useCallback(async () => {
     try {
@@ -75,11 +76,16 @@ export function App() {
   }, []);
 
   const loadProgress = useCallback(async (profileId: string) => {
+    const seq = ++progressSeqRef.current;
     try {
       const snap = await api.getProgress(profileId);
-      setProgress(snap);
+      if (seq === progressSeqRef.current) {
+        setProgress(snap);
+      }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load progress.');
+      if (seq === progressSeqRef.current) {
+        setError(err instanceof Error ? err.message : 'Failed to load progress.');
+      }
     }
   }, []);
 

@@ -1,0 +1,284 @@
+/* Main Page Container & Skill Tree */
+.page-container {
+  width: min(1160px, 94vw);
+  margin: 0 auto;
+  padding: 1.6rem 0 4rem;
+}
+
+.hero-dashboard {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 1.4rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.6rem;
+  box-shadow: var(--shadow);
+  margin-bottom: 2.2rem;
+}
+
+.hero-left h1 {
+  margin: 0.65rem 0 0.45rem;
+  font-size: clamp(1.6rem, 3vw, 2.15rem);
+  letter-spacing: -0.02em;
+}
+
+.hero-sub {
+  margin: 0 0 1rem;
+  color: var(--text-muted);
+}
+
+.progress-bar-wrap progress {
+  width: 100%;
+  height: 11px;
+  border-radius: 999px;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.9rem;
+  margin-top: 1.15rem;
+}
+
+.depth-switcher {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.depth-switcher-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.badge-shelf {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 1rem;
+}
+
+.badge-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 0.55rem;
+  margin-top: 0.65rem;
+}
+
+.badge-token {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: 10px;
+  padding: 0.55rem 0.35rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.badge-token.locked {
+  opacity: 0.48;
+  filter: grayscale(0.9);
+}
+
+.badge-token.earned {
+  border-color: var(--node-accent, var(--brand));
+}
+
+.badge-icon-ring {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--node-accent, var(--brand)) 18%, transparent);
+  color: var(--node-accent, var(--brand));
+}
+
+/* Skill Tree */
+.skill-tree-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.tier-connector {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.25rem 0 0.55rem;
+}
+
+.connector-line {
+  width: 2px;
+  height: 24px;
+  background: var(--border);
+}
+
+.connector-arrow {
+  width: 0;
+  height: 0;
+  border-left: 6px solid transparent;
+  border-right: 6px solid transparent;
+  border-top: 7px solid var(--border);
+}
+
+.tier-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.65rem;
+  margin-bottom: 0.85rem;
+}
+
+.tier-header h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.tier-header span {
+  font-size: 0.86rem;
+  color: var(--text-muted);
+}
+
+.tree-nodes-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 1rem;
+}
+
+.skill-node {
+  text-align: left;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--node-accent, var(--brand));
+  border-radius: var(--radius);
+  padding: 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.skill-node:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow);
+  border-color: var(--node-accent, var(--brand));
+}
+
+.skill-node.mastered {
+  background: color-mix(in srgb, #10b981 5%, var(--surface));
+}
+
+.skill-node.needs-review {
+  border-color: var(--warn);
+}
+
+.node-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.node-icon-box {
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--node-accent, var(--brand)) 16%, transparent);
+  color: var(--node-accent, var(--brand));
+}
+
+.node-status-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  justify-content: flex-end;
+}
+
+.status-pill,
+.track-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.73rem;
+  font-weight: 700;
+}
+
+.status-pill.mastered {
+  background: color-mix(in srgb, #10b981 18%, transparent);
+  color: #10b981;
+}
+
+.status-pill.review {
+  background: color-mix(in srgb, #f59e0b 20%, transparent);
+  color: #f59e0b;
+}
+
+.status-pill.progress {
+  background: color-mix(in srgb, var(--brand) 18%, transparent);
+  color: var(--brand);
+}
+
+.status-pill.ready {
+  background: var(--surface-2);
+  color: var(--text-muted);
+}
+
+.track-pill {
+  background: color-mix(in srgb, #a855f7 16%, transparent);
+  color: #a855f7;
+}
+
+.node-body {
+  flex: 1;
+}
+
+.node-order {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.node-body h3 {
+  margin: 0.2rem 0 0.35rem;
+  font-size: 1.06rem;
+}
+
+.node-body p {
+  margin: 0;
+  font-size: 0.87rem;
+  color: var(--text-muted);
+}
+
+.node-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.4rem;
+  padding-top: 0.55rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.76rem;
+}
+
+.lab-chip {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.score-chip {
+  color: var(--brand);
+  font-weight: 700;
+}
+

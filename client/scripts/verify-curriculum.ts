@@ -6,6 +6,15 @@ import {
   buildModuleStudyGuide,
   renderMarkdownToHtml,
 } from '../src/data/resources.ts';
+import { stripRichInlineSyntax } from '../src/utils/richInlineParser.ts';
+import { trainBatch, type NetWeights } from '../src/utils/neuralNetEngine.ts';
+import {
+  HARDWARE_PRESETS,
+  MODEL_CHOICES,
+  QUANT_CHOICES,
+  calculateLocalLlmFit,
+} from '../src/utils/localLlmSizing.ts';
+import { createMazeSimState, stepMazeSim } from '../src/utils/mazeMouseEngine.ts';
 
 console.log('Running LearnAboutAI Accuracy & Curriculum Integrity Verification...\n');
 
@@ -56,15 +65,10 @@ for (const mod of CURRICULUM_MODULES) {
     assert.ok(/^https?:\/\//.test(ref.url), `${mod.id} reference URL invalid: ${ref.url}`);
   }
 
-  // Verify downloadable study guide generator & rendered HTML
   const guide = buildModuleStudyGuide(mod, 'standard');
   assert.ok(guide.includes(mod.title) && guide.includes('Key Takeaway'), `Study guide failed for ${mod.id}`);
 
-  // Verify zero unmatched/leaked raw markdown (`**` or `` ` ``) in any curriculum text after RichInline parsing
-  const stripParsed = (txt: string): string => {
-    const tokenRe = /`([^`]+?)`|\*\*((?:(?!\*\*).)+?)\*\*|(?<![A-Za-z0-9\\])\*([^\s*](?:[^*]*?[^\s*])?)\*(?![A-Za-z0-9])/g;
-    return txt.replace(tokenRe, (_m, c, b, em) => (c ?? (b ? stripParsed(b) : em ? stripParsed(em) : '')));
-  };
+  // Verify zero unmatched/leaked raw markdown using the production RichInline parser
   const allTexts: Array<[string, string]> = [
     [`${mod.id}.subtitle`, mod.subtitle],
     [`${mod.id}.labGoal`, mod.labGoal],
@@ -94,7 +98,7 @@ for (const mod of CURRICULUM_MODULES) {
     ]),
   ];
   for (const [label, raw] of allTexts) {
-    const plain = stripParsed(raw);
+    const plain = stripRichInlineSyntax(raw);
     assert.ok(!plain.includes('**'), `Leaked raw '**' after RichText parsing in ${label}: ${plain}`);
     assert.ok(!plain.includes('`'), `Leaked raw backtick after RichText parsing in ${label}: ${plain}`);
   }
@@ -113,140 +117,58 @@ for (const r of DOWNLOADABLE_RESOURCES) {
 }
 console.log(`✓ Downloadable Toolkit & Rendered Print/PDF HTML OK: ${DOWNLOADABLE_RESOURCES.length} guides/templates verified.`);
 
-// 3. Mathematical Accuracy Audit — Neural Network Backprop on XOR
+// 3. Production Neural Network Engine Audit — XOR Backprop
 {
-  const sigmoid = (x: number) => 1 / (1 + Math.exp(-Math.max(-20, Math.min(20, x))));
-  const xor = [
-    { x1: 0, x2: 0, y: 0 },
-    { x1: 0, x2: 1, y: 1 },
-    { x1: 1, x2: 0, y: 1 },
-    { x1: 1, x2: 1, y: 0 },
-  ];
-  // Deterministic seed weights
-  const wIH = [
-    [0.9, -0.7],
-    [-0.8, 1.1],
-    [0.6, 0.5],
-  ];
-  const bH = [0.1, -0.2, 0.05];
-  const wHO = [0.8, -0.9, 0.4];
-  let bO = 0.0;
-  let loss = 1;
-
-  for (let epoch = 0; epoch < 1800; epoch++) {
-    const dwIH = [[0, 0], [0, 0], [0, 0]];
-    const dbH = [0, 0, 0];
-    const dwHO = [0, 0, 0];
-    let dbO = 0;
-    loss = 0;
-    for (const s of xor) {
-      const h = wIH.map((r, j) => sigmoid(r[0] * s.x1 + r[1] * s.x2 + bH[j]));
-      const out = sigmoid(h[0] * wHO[0] + h[1] * wHO[1] + h[2] * wHO[2] + bO);
-      const err = out - s.y;
-      loss += err * err;
-      const dOut = err * out * (1 - out) * 2;
-      for (let j = 0; j < 3; j++) {
-        dwHO[j] += dOut * h[j];
-        const dH = dOut * wHO[j] * h[j] * (1 - h[j]);
-        dwIH[j][0] += dH * s.x1;
-        dwIH[j][1] += dH * s.x2;
-        dbH[j] += dH;
-      }
-      dbO += dOut;
-    }
-    const lr = 2.2;
-    for (let j = 0; j < 3; j++) {
-      wHO[j] -= (lr * dwHO[j]) / 4;
-      wIH[j][0] -= (lr * dwIH[j][0]) / 4;
-      wIH[j][1] -= (lr * dwIH[j][1]) / 4;
-      bH[j] -= (lr * dbH[j]) / 4;
-    }
-    bO -= (lr * dbO) / 4;
-    loss /= 4;
-  }
+  const seedNet: NetWeights = {
+    wIH: [
+      [0.9, -0.7],
+      [-0.8, 1.1],
+      [0.6, 0.5],
+    ],
+    bH: [0.1, -0.2, 0.05],
+    wHO: [0.8, -0.9, 0.4],
+    bO: 0.0,
+  };
+  const { loss } = trainBatch(seedNet, 'XOR', 2.2, 1800);
   assert.ok(loss < 0.02, `XOR neural net should converge below 0.02 loss, got ${loss}`);
-  console.log(`✓ Neural Network XOR Backprop Math OK: converged to MSE loss = ${loss.toFixed(4)}.`);
+  console.log(`✓ Production Neural Network XOR Backprop OK: converged to MSE loss = ${loss.toFixed(4)}.`);
 }
 
-// 4. Mathematical Accuracy Audit — Local LLM VRAM / Quantization Sizing
+// 4. Production Local LLM Hardware Sizing Engine Audit
 {
-  const calcTotalGb = (paramsB: number, bytesPerParam: number, ctxK: number, kvPer8k: number) =>
-    paramsB * bytesPerParam + (ctxK / 8) * kvPer8k + 0.9;
+  const rtx4070 = HARDWARE_PRESETS.find((h) => h.id === 'rtx4070')!;
+  const m8b = MODEL_CHOICES.find((m) => m.id === '8b')!;
+  const m14b = MODEL_CHOICES.find((m) => m.id === '14b')!;
+  const q4 = QUANT_CHOICES.find((q) => q.id === 'q4')!;
+  const fp16 = QUANT_CHOICES.find((q) => q.id === 'fp16')!;
 
-  const llm8bQ4 = calcTotalGb(8, 0.62, 8, 0.55);
-  const llm8bFp16 = calcTotalGb(8, 2.0, 8, 0.55);
-  const llm14bQ4_16k = calcTotalGb(14, 0.62, 16, 0.85);
-  const llm14bQ4_128k = calcTotalGb(14, 0.62, 128, 0.85);
+  const llm8bQ4 = calculateLocalLlmFit(rtx4070, m8b, q4, 8);
+  const llm8bFp16 = calculateLocalLlmFit(rtx4070, m8b, fp16, 8);
+  const llm14bQ4_16k = calculateLocalLlmFit(rtx4070, m14b, q4, 16);
+  const llm14bQ4_128k = calculateLocalLlmFit(rtx4070, m14b, q4, 128);
 
-  assert.ok(llm8bQ4 < 8, `8B Q4_K_M @ 8K should fit in 8 GB VRAM (${llm8bQ4.toFixed(1)} GB)`);
-  assert.ok(llm8bFp16 > 16, `8B FP16 @ 8K should exceed 16 GB VRAM (${llm8bFp16.toFixed(1)} GB)`);
-  assert.ok(llm14bQ4_16k <= 12, `14B Q4_K_M @ 16K should fit in 12 GB VRAM (${llm14bQ4_16k.toFixed(1)} GB)`);
-  assert.ok(llm14bQ4_128k > 12, `14B Q4_K_M @ 128K should exceed 12 GB VRAM due to KV cache (${llm14bQ4_128k.toFixed(1)} GB)`);
-  console.log(`✓ Local LLM VRAM & KV-Cache Math OK (8B Q4=${llm8bQ4.toFixed(1)}GB, 14B Q4@16K=${llm14bQ4_16k.toFixed(1)}GB, 14B Q4@128K=${llm14bQ4_128k.toFixed(1)}GB).`);
+  assert.ok(llm8bQ4.totalGb < 8 && llm8bQ4.status === 'gpu', `8B Q4_K_M @ 8K should fit in 8 GB VRAM (${llm8bQ4.totalGb.toFixed(1)} GB)`);
+  assert.ok(llm8bFp16.totalGb > 16, `8B FP16 @ 8K should exceed 16 GB VRAM (${llm8bFp16.totalGb.toFixed(1)} GB)`);
+  assert.ok(llm14bQ4_16k.totalGb <= 12 && llm14bQ4_16k.status === 'gpu', `14B Q4_K_M @ 16K should fit in 12 GB VRAM (${llm14bQ4_16k.totalGb.toFixed(1)} GB)`);
+  assert.ok(llm14bQ4_128k.totalGb > 12 && llm14bQ4_128k.status === 'offload', `14B Q4_K_M @ 128K should offload on 12 GB VRAM (${llm14bQ4_128k.totalGb.toFixed(1)} GB)`);
+  console.log(`✓ Production Local LLM VRAM & KV-Cache Math OK (8B Q4=${llm8bQ4.totalGb.toFixed(1)}GB, 14B Q4@16K=${llm14bQ4_16k.totalGb.toFixed(1)}GB, 14B Q4@128K=${llm14bQ4_128k.totalGb.toFixed(1)}GB).`);
 }
 
-// 5. Mathematical Accuracy Audit — Q-Learning Maze Mouse Convergence
+// 5. Production Maze Mouse Q-Learning Engine Audit (seeded deterministic RNG)
 {
-  const maze = [
-    'S..#......#',
-    '##.#.####.#',
-    '.....#....#',
-    '.#####.##.#',
-    '.....#..T.#',
-    '####.##.#.#',
-    '...T....#..',
-    '.#.####.##.',
-    '..........C',
-  ];
-  const R = maze.length;
-  const C = maze[0].length;
-  const dirs = [[-1, 0], [0, 1], [1, 0], [0, -1]];
-  const q = Array.from({ length: R }, () => Array.from({ length: C }, () => [0, 0, 0, 0]));
-  let eps = 0.55;
-  let bestSteps = 999;
-
-  for (let ep = 0; ep < 220; ep++) {
-    let r = 0;
-    let c = 0;
-    for (let step = 1; step <= 180; step++) {
-      const qv = q[r][c];
-      let a: number;
-      if (Math.random() < eps) {
-        a = Math.floor(Math.random() * 4);
-      } else {
-        const mx = Math.max(...qv);
-        a = qv.indexOf(mx);
-      }
-      const nr = r + dirs[a][0];
-      const nc = c + dirs[a][1];
-      let nextR = r;
-      let nextC = c;
-      let reward = -1;
-      let done = false;
-      if (nr < 0 || nr >= R || nc < 0 || nc >= C || maze[nr][nc] === '#') {
-        reward = -5;
-      } else {
-        nextR = nr;
-        nextC = nc;
-        if (maze[nextR][nextC] === 'C') {
-          reward = 100;
-          done = true;
-          if (step < bestSteps) bestSteps = step;
-        } else if (maze[nextR][nextC] === 'T') {
-          reward = -60;
-          done = true;
-        }
-      }
-      const nextMax = done ? 0 : Math.max(...q[nextR][nextC]);
-      q[r][c][a] += 0.25 * (reward + 0.94 * nextMax - q[r][c][a]);
-      r = nextR;
-      c = nextC;
-      if (done) break;
-    }
-    eps = Math.max(0.04, eps * 0.985);
+  let seed = 42;
+  const seededRng = () => {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    return seed / 0x100000000;
+  };
+  const sim = createMazeSimState('starter', 0.55);
+  let ticks = 0;
+  while (sim.episodes < 220 && ticks < 50_000) {
+    stepMazeSim(sim, { alpha: 0.25, gamma: 0.94, autoDecay: true }, seededRng);
+    ticks += 1;
   }
-  assert.ok(bestSteps <= 32, `Q-Learning mouse should solve starter maze in <=32 steps, best was ${bestSteps}`);
-  console.log(`✓ Maze Mouse Q-Learning Convergence OK: best learned path = ${bestSteps} steps.`);
+  assert.ok(sim.bestSteps !== null && sim.bestSteps <= 32, `Q-Learning mouse should solve starter maze in <=32 steps, best was ${sim.bestSteps}`);
+  console.log(`✓ Production Maze Mouse Q-Learning Convergence OK: best learned path = ${sim.bestSteps} steps.`);
 }
 
 console.log('\nALL ACCURACY & INTEGRITY CHECKS PASSED!');

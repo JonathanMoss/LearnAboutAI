@@ -1,28 +1,28 @@
 # Stage 1: Build React + Vite frontend
-FROM node:22-slim AS client-builder
+FROM node:22.14.0-slim AS client-builder
 WORKDIR /app/client
-COPY client/package*.json ./
-RUN npm install
+COPY client/package.json client/package-lock.json ./
+RUN npm ci
 COPY client/ ./
 RUN npm run verify && npm run build
 
 # Stage 2: Build Express TypeScript backend
-FROM node:22-slim AS server-builder
+FROM node:22.14.0-slim AS server-builder
 WORKDIR /app/server
-COPY server/package*.json ./
-RUN npm install
+COPY server/package.json server/package-lock.json ./
+RUN npm ci
 COPY server/ ./
 RUN npm run build
 
 # Stage 3: Minimal production runtime
-FROM node:22-slim AS runtime
+FROM node:22.14.0-slim AS runtime
 WORKDIR /app
 ENV NODE_ENV=production
 ENV PORT=3000
 ENV DB_PATH=/app/data/learnai.db
 
-COPY server/package*.json ./server/
-RUN npm --prefix server install --omit=dev && npm cache clean --force
+COPY server/package.json server/package-lock.json ./server/
+RUN npm --prefix server ci --omit=dev && npm cache clean --force
 
 COPY --from=server-builder /app/server/dist ./server/dist
 COPY --from=client-builder /app/client/dist ./client/dist

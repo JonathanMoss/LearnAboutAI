@@ -1,21 +1,16 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import {
   AlertTriangle,
   ArrowLeft,
   ArrowRight,
-  BookOpen,
   CheckCircle2,
   Download,
-  ExternalLink,
   FlaskConical,
   GraduationCap,
-  Lightbulb,
   Printer,
-  ShieldCheck,
-  Sparkles,
 } from 'lucide-react';
 import { api } from '../api/client';
-import { CURRICULUM_VERIFIED_DATE, MODULE_REFERENCES } from '../data/references';
+import { MODULE_REFERENCES } from '../data/references';
 import {
   buildModuleStudyGuide,
   openPrintableHandout,
@@ -28,8 +23,10 @@ import type {
   ReadingLevel,
 } from '../types/curriculum';
 import { LabHost } from './labs/LabHost';
+import { LessonSectionCard } from './LessonSectionCard';
+import { ModuleReferencesAside } from './ModuleReferencesAside';
 import { QuizPanel } from './QuizPanel';
-import { RichBlocks, RichInline } from './RichText';
+import { RichInline } from './RichText';
 
 interface ModuleViewProps {
   profile: Profile;
@@ -48,6 +45,17 @@ interface ModuleViewProps {
 
 type ActivePane = { type: 'section'; index: number } | { type: 'lab' } | { type: 'quiz' };
 
+function getInitialPane(
+  sections: ModuleDefinition['sections'],
+  pendingReviews: string[]
+): ActivePane {
+  if (pendingReviews.length > 0) {
+    const idx = sections.findIndex((s) => s.id === pendingReviews[0]);
+    return { type: 'section', index: idx >= 0 ? idx : 0 };
+  }
+  return { type: 'section', index: 0 };
+}
+
 export function ModuleView({
   profile,
   module,
@@ -58,24 +66,21 @@ export function ModuleView({
   onProgressUpdated,
   onQuizUpdated,
 }: ModuleViewProps) {
-  const [pane, setPane] = useState<ActivePane>({ type: 'section', index: 0 });
-  const [savingSection, setSavingSection] = useState(false);
-
-  // Reset to first section (or first pending review section!) when switching modules
-  useEffect(() => {
-    const pending = moduleState?.pendingReviewSections ?? [];
-    if (pending.length > 0) {
-      const idx = module.sections.findIndex((s) => s.id === pending[0]);
-      setPane({ type: 'section', index: idx >= 0 ? idx : 0 });
-    } else {
-      setPane({ type: 'section', index: 0 });
-    }
-  }, [module.id]);
-
   const pendingReviews = moduleState?.pendingReviewSections ?? [];
+  const [trackedModuleId, setTrackedModuleId] = useState(module.id);
+  const [pane, setPane] = useState<ActivePane>(() => getInitialPane(module.sections, pendingReviews));
+  const [savingSection, setSavingSection] = useState(false);
+  const [sectionError, setSectionError] = useState<string | null>(null);
+
+  if (trackedModuleId !== module.id) {
+    setTrackedModuleId(module.id);
+    setSectionError(null);
+    setPane(getInitialPane(module.sections, pendingReviews));
+  }
 
   const handleMarkSection = async (sectionId: string, advance: boolean) => {
     setSavingSection(true);
+    setSectionError(null);
     try {
       const res = await api.completeSection(profile.id, module.id, sectionId);
       onProgressUpdated(module.id, res.completedSections, res.moduleState);
@@ -83,7 +88,6 @@ export function ModuleView({
       if (advance && pane.type === 'section') {
         const remainingPending = res.moduleState?.pendingReviewSections ?? [];
         if (pendingReviews.includes(sectionId)) {
-          // If learner just finished a flagged remediation review, jump to next flagged section or straight back to the Quiz!
           if (remainingPending.length > 0) {
             const nextIdx = module.sections.findIndex((s) => s.id === remainingPending[0]);
             if (nextIdx >= 0) {
@@ -94,13 +98,14 @@ export function ModuleView({
           setPane({ type: 'quiz' });
           return;
         }
-
-        if (pane.index < module.sections.length - 1) {
-          setPane({ type: 'section', index: pane.index + 1 });
-        } else {
-          setPane({ type: 'lab' });
-        }
+        setPane(
+          pane.index < module.sections.length - 1
+            ? { type: 'section', index: pane.index + 1 }
+            : { type: 'lab' }
+        );
       }
+    } catch (err) {
+      setSectionError(err instanceof Error ? err.message : 'Failed to save section progress.');
     } finally {
       setSavingSection(false);
     }
@@ -115,8 +120,7 @@ export function ModuleView({
   };
 
   const currentSection = pane.type === 'section' ? module.sections[pane.index] : null;
-  const isCurrentPendingReview = currentSection ? pendingReviews.includes(currentSection.id) : false;
-  const isCurrentCompleted = currentSection ? completedSectionIds.includes(currentSection.id) : false;
+  const refs = module.references ?? MODULE_REFERENCES[module.id] ?? [];
 
   return (
     <main className="page-container module-layout" style={{ '--node-accent': module.accent } as React.CSSProperties}>
@@ -186,7 +190,6 @@ export function ModuleView({
         <p><RichInline text={module.subtitle} /></p>
       </header>
 
-      {/* Stepper Navigation Rail */}
       <nav className="module-stepper" aria-label="Module sections, lab, and quiz">
         {module.sections.map((sec, idx) => {
           const done = completedSectionIds.includes(sec.id);
@@ -199,9 +202,7 @@ export function ModuleView({
               className={`step-tab ${active ? 'active' : ''} ${flagged ? 'flagged' : done ? 'done' : ''}`}
               onClick={() => setPane({ type: 'section', index: idx })}
             >
-              <span className="step-num">
-                {flagged ? '!' : done ? '✓' : idx + 1}
-              </span>
+              <span className="step-num">{flagged ? '!' : done ? '✓' : idx + 1}</span>
               <span className="step-label">{sec.title}</span>
             </button>
           );
@@ -230,96 +231,19 @@ export function ModuleView({
         </button>
       </nav>
 
-      {/* Active Content Pane */}
       {pane.type === 'section' && currentSection && (
-        <article className={`lesson-card ${isCurrentPendingReview ? 'remediation-highlight' : ''}`}>
-          {isCurrentPendingReview && (
-            <div className="remediation-callout">
-              <AlertTriangle size={18} />
-              <div>
-                <strong>Required Review for Missed Quiz Question</strong>
-                <p>
-                  Read through this concept and the highlighted Key Takeaway below, then click <strong>&quot;Confirm Section Reviewed&quot;</strong> to unlock your Mastery Quiz retry.
-                </p>
-              </div>
-            </div>
-          )}
-
-          <div className="lesson-section-head">
-            <span className="step-kicker">
-              <BookOpen size={14} /> Walkthrough {pane.index + 1} of {module.sections.length} •{' '}
-              {profile.readingLevel.toUpperCase()} MODE
-            </span>
-            <h2><RichInline text={currentSection.title} /></h2>
-            <p className="lesson-tagline"><RichInline text={currentSection.tagline} /></p>
-          </div>
-
-          <div className="lesson-prose">
-            <RichBlocks text={currentSection.body[profile.readingLevel]} />
-          </div>
-
-          {currentSection.bullets && (
-            <ul className="lesson-bullets">
-              {currentSection.bullets.map((b) => (
-                <li key={b}><RichInline text={b} /></li>
-              ))}
-            </ul>
-          )}
-
-          <div className="takeaway-box">
-            <div className="takeaway-title">
-              <Sparkles size={16} /> Key Takeaway
-            </div>
-            <p><RichInline text={currentSection.keyTakeaway[profile.readingLevel]} /></p>
-          </div>
-
-          <div className="example-box">
-            <div className="example-title">
-              <Lightbulb size={15} /> Real-World Connection
-            </div>
-            <p><RichInline text={currentSection.realWorldExample} /></p>
-          </div>
-
-          {currentSection.callout && (
-            <div className={`callout ${currentSection.callout.tone}`}>
-              <strong>{currentSection.callout.label}:</strong> <RichInline text={currentSection.callout.text} />
-            </div>
-          )}
-
-          <footer className="lesson-footer">
-            <button
-              type="button"
-              className="btn btn-ghost"
-              disabled={pane.index === 0}
-              onClick={() => setPane({ type: 'section', index: Math.max(0, pane.index - 1) })}
-            >
-              <ArrowLeft size={15} /> Previous
-            </button>
-
-            <div className="btn-group">
-              <button
-                type="button"
-                className="btn btn-primary"
-                disabled={savingSection}
-                onClick={() => handleMarkSection(currentSection.id, true)}
-              >
-                {isCurrentPendingReview ? (
-                  <>
-                    <CheckCircle2 size={15} /> Confirm Section Reviewed &amp; Continue
-                  </>
-                ) : pane.index < module.sections.length - 1 ? (
-                  <>
-                    {isCurrentCompleted ? 'Next Section' : 'Complete & Next Section'} <ArrowRight size={15} />
-                  </>
-                ) : (
-                  <>
-                    {isCurrentCompleted ? 'Launch Interactive Lab' : 'Complete & Launch Lab'} <FlaskConical size={15} />
-                  </>
-                )}
-              </button>
-            </div>
-          </footer>
-        </article>
+        <LessonSectionCard
+          section={currentSection}
+          index={pane.index}
+          totalSections={module.sections.length}
+          readingLevel={profile.readingLevel}
+          isPendingReview={pendingReviews.includes(currentSection.id)}
+          isCompleted={completedSectionIds.includes(currentSection.id)}
+          saving={savingSection}
+          error={sectionError}
+          onPrevious={() => setPane({ type: 'section', index: Math.max(0, pane.index - 1) })}
+          onCompleteAndAdvance={() => handleMarkSection(currentSection.id, true)}
+        />
       )}
 
       {pane.type === 'lab' && (
@@ -340,13 +264,13 @@ export function ModuleView({
               Ready for Mastery Quiz <ArrowRight size={14} />
             </button>
           </div>
-
           <LabHost labType={module.labType} />
         </section>
       )}
 
       {pane.type === 'quiz' && (
         <QuizPanel
+          key={`${profile.id}-${module.id}`}
           profileId={profile.id}
           module={module}
           moduleState={moduleState}
@@ -356,27 +280,7 @@ export function ModuleView({
         />
       )}
 
-      {/* Primary Sources & Fact-Verification Footer */}
-      {(module.references ?? MODULE_REFERENCES[module.id] ?? []).length > 0 && (
-        <aside className="references-card" aria-label="Verified primary sources">
-          <div className="references-head">
-            <span>
-              <ShieldCheck size={15} className="inline-icon" /> <strong>Verified Sources &amp; Further Reading</strong>
-            </span>
-            <span className="muted-tag">Curriculum checked: {CURRICULUM_VERIFIED_DATE}</span>
-          </div>
-          <ul className="references-list">
-            {(module.references ?? MODULE_REFERENCES[module.id] ?? []).map((ref) => (
-              <li key={ref.url}>
-                <a href={ref.url} target="_blank" rel="noopener noreferrer">
-                  {ref.title} <ExternalLink size={12} className="inline-icon" />
-                </a>
-                <span className="muted"> — {ref.note}</span>
-              </li>
-            ))}
-          </ul>
-        </aside>
-      )}
+      <ModuleReferencesAside references={refs} />
     </main>
   );
 }

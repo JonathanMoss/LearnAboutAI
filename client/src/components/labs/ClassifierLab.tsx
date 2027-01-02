@@ -1,87 +1,25 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { RefreshCw, Sparkles } from 'lucide-react';
-
-interface Point2D {
-  x: number; // 0..1
-  y: number; // 0..1
-  label: 0 | 1;
-  isTest?: boolean;
-}
-
-type ModelMode = 'linear' | 'knn1' | 'knn5';
-
-function makePreset(preset: 'linear' | 'noisy' | 'ring'): Point2D[] {
-  const pts: Point2D[] = [];
-  let seed = preset === 'linear' ? 11 : preset === 'noisy' ? 27 : 42;
-  const rand = () => {
-    seed = (seed * 1664525 + 1013904223) % 4294967296;
-    return seed / 4294967296;
-  };
-
-  if (preset === 'linear') {
-    for (let i = 0; i < 36; i++) {
-      const x = 0.08 + rand() * 0.84;
-      const y = 0.08 + rand() * 0.84;
-      const label: 0 | 1 = x * 0.85 + y * 0.9 > 0.88 ? 1 : 0;
-      pts.push({ x, y, label, isTest: i >= 26 });
-    }
-  } else if (preset === 'noisy') {
-    for (let i = 0; i < 42; i++) {
-      const x = 0.08 + rand() * 0.84;
-      const y = 0.08 + rand() * 0.84;
-      let label: 0 | 1 = x + 0.4 * y > 0.72 ? 1 : 0;
-      // Inject 3 noisy training outliers to showcase overfitting on K=1
-      if (i === 4 || i === 12 || i === 19) label = label === 1 ? 0 : 1;
-      pts.push({ x, y, label, isTest: i >= 30 });
-    }
-  } else {
-    for (let i = 0; i < 46; i++) {
-      const x = 0.08 + rand() * 0.84;
-      const y = 0.08 + rand() * 0.84;
-      const d = Math.hypot(x - 0.5, y - 0.5);
-      const label: 0 | 1 = d < 0.25 ? 0 : 1;
-      pts.push({ x, y, label, isTest: i >= 34 });
-    }
-  }
-  return pts;
-}
-
-function fitLinear(trainPts: Point2D[]): { w1: number; w2: number; b: number } {
-  let w1 = 0.5;
-  let w2 = 0.5;
-  let b = -0.5;
-  const lr = 0.8;
-  for (let epoch = 0; epoch < 140; epoch++) {
-    let dw1 = 0;
-    let dw2 = 0;
-    let db = 0;
-    for (const p of trainPts) {
-      const z = w1 * p.x + w2 * p.y + b;
-      const pred = 1 / (1 + Math.exp(-Math.max(-20, Math.min(20, z))));
-      const err = pred - p.label;
-      dw1 += err * p.x;
-      dw2 += err * p.y;
-      db += err;
-    }
-    const n = Math.max(1, trainPts.length);
-    w1 -= (lr * dw1) / n;
-    w2 -= (lr * dw2) / n;
-    b -= (lr * db) / n;
-  }
-  return { w1, w2, b };
-}
+import {
+  drawClassifierCanvas,
+  fitLinearModel,
+  makeClassifierPreset,
+  type DatasetPreset,
+  type ModelMode,
+  type Point2D,
+} from './classifierEngine';
 
 export function ClassifierLab() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const [preset, setPreset] = useState<'linear' | 'noisy' | 'ring'>('noisy');
-  const [points, setPoints] = useState<Point2D[]>(() => makePreset('noisy'));
+  const [preset, setPreset] = useState<DatasetPreset>('noisy');
+  const [points, setPoints] = useState<Point2D[]>(() => makeClassifierPreset('noisy'));
   const [modelMode, setModelMode] = useState<ModelMode>('knn1');
   const [activeClass, setActiveClass] = useState<0 | 1>(0);
   const [showTestSet, setShowTestSet] = useState(true);
 
   const trainPoints = useMemo(() => points.filter((p) => !p.isTest), [points]);
   const testPoints = useMemo(() => points.filter((p) => p.isTest), [points]);
-  const linearWeights = useMemo(() => fitLinear(trainPoints), [trainPoints]);
+  const linearWeights = useMemo(() => fitLinearModel(trainPoints), [trainPoints]);
 
   const predict = useMemo(() => {
     return (x: number, y: number): number => {
@@ -117,65 +55,7 @@ export function ClassifierLab() {
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
-
-    const w = canvas.width;
-    const h = canvas.height;
-    ctx.clearRect(0, 0, w, h);
-
-    // Draw decision region heatmap
-    const cell = 8;
-    for (let gx = 0; gx < w; gx += cell) {
-      for (let gy = 0; gy < h; gy += cell) {
-        const prob = predict((gx + cell / 2) / w, (gy + cell / 2) / h);
-        const alpha = 0.16 + Math.abs(prob - 0.5) * 0.44;
-        ctx.fillStyle = prob >= 0.5 ? `rgba(245, 158, 11, ${alpha})` : `rgba(99, 102, 241, ${alpha})`;
-        ctx.fillRect(gx, gy, cell, cell);
-      }
-    }
-
-    // Subtle grid
-    ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
-    ctx.lineWidth = 1;
-    for (let i = 1; i < 5; i++) {
-      ctx.beginPath();
-      ctx.moveTo((w * i) / 5, 0);
-      ctx.lineTo((w * i) / 5, h);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(0, (h * i) / 5);
-      ctx.lineTo(w, (h * i) / 5);
-      ctx.stroke();
-    }
-
-    // Draw training points (circles)
-    for (const p of trainPoints) {
-      ctx.beginPath();
-      ctx.arc(p.x * w, p.y * h, 6.5, 0, Math.PI * 2);
-      ctx.fillStyle = p.label === 0 ? '#6366f1' : '#f59e0b';
-      ctx.fill();
-      ctx.lineWidth = 2;
-      ctx.strokeStyle = '#ffffff';
-      ctx.stroke();
-    }
-
-    // Draw test points (diamonds)
-    if (showTestSet) {
-      for (const p of testPoints) {
-        const cx = p.x * w;
-        const cy = p.y * h;
-        const predLabel = predict(p.x, p.y) >= 0.5 ? 1 : 0;
-        const wrong = predLabel !== p.label;
-        ctx.save();
-        ctx.translate(cx, cy);
-        ctx.rotate(Math.PI / 4);
-        ctx.fillStyle = p.label === 0 ? '#6366f1' : '#f59e0b';
-        ctx.fillRect(-5.5, -5.5, 11, 11);
-        ctx.lineWidth = wrong ? 2.5 : 1.8;
-        ctx.strokeStyle = wrong ? '#ef4444' : '#0f172a';
-        ctx.stroke();
-        ctx.restore();
-      }
-    }
+    drawClassifierCanvas(ctx, canvas.width, canvas.height, trainPoints, testPoints, predict, showTestSet);
   }, [trainPoints, testPoints, predict, showTestSet]);
 
   const handleCanvasClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
@@ -185,9 +65,9 @@ export function ClassifierLab() {
     setPoints((prev) => [...prev, { x, y, label: activeClass, isTest: false }]);
   };
 
-  const loadPreset = (next: 'linear' | 'noisy' | 'ring') => {
+  const loadPreset = (next: DatasetPreset) => {
     setPreset(next);
-    setPoints(makePreset(next));
+    setPoints(makeClassifierPreset(next));
   };
 
   return (
@@ -227,7 +107,7 @@ export function ClassifierLab() {
           width={480}
           height={320}
           className="lab-canvas clickable"
-          onClick={handleCanvasClick}
+          onPointerDown={handleCanvasClick}
           aria-label="Interactive pattern classifier canvas"
         />
 
