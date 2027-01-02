@@ -1,6 +1,6 @@
-import type { ModuleDefinition, ReadingLevel } from '../types/curriculum.ts';
-import { CURRICULUM_VERIFIED_DATE, MODULE_REFERENCES } from '../data/references.ts';
-import { escapeHtml, renderMarkdownToHtml } from './markdown.ts';
+import type { ModuleDefinition, ReadingLevel } from '@learn-about-ai/shared';
+import { CURRICULUM_VERIFIED_DATE, MODULE_REFERENCES } from '@learn-about-ai/shared';
+import { escapeHtml, renderMarkdownToHtml } from '@learn-about-ai/shared';
 
 export function buildModuleStudyGuide(mod: ModuleDefinition, level: ReadingLevel): string {
   const refs = mod.references ?? MODULE_REFERENCES[mod.id] ?? [];

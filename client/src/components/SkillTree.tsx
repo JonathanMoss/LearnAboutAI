@@ -17,8 +17,8 @@ import {
   ShieldCheck,
   Sparkles,
 } from 'lucide-react';
-import { getVisibleModules } from '../data/curriculum';
-import type { ModuleDefinition, Profile, ProgressSnapshot, ReadingLevel } from '../types/curriculum';
+import { getVisibleModules } from '@learn-about-ai/shared';
+import type { ModuleDefinition, Profile, ProgressSnapshot, ReadingLevel } from '@learn-about-ai/shared';
 import { RichInline } from './RichText';
 
 interface SkillTreeProps {

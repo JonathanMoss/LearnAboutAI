@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
+import { runMigrations } from './migrations.js';
 
 export type ReadingLevel = 'explorer' | 'standard' | 'pro';
 
@@ -129,66 +130,6 @@ export function parseSectionIdRow(raw: unknown): string {
   return readString(raw, 'section_id');
 }
 
-function initializeSchema(database: DatabaseSync): void {
-  database.exec(`
-    CREATE TABLE IF NOT EXISTS profiles (
-      id TEXT PRIMARY KEY,
-      name TEXT NOT NULL,
-      avatar TEXT NOT NULL DEFAULT 'rocket',
-      color TEXT NOT NULL DEFAULT '#6366f1',
-      reading_level TEXT NOT NULL DEFAULT 'standard',
-      include_corporate INTEGER NOT NULL DEFAULT 1,
-      include_coding INTEGER NOT NULL DEFAULT 1,
-      include_antigravity INTEGER NOT NULL DEFAULT 1,
-      pin_hash TEXT,
-      created_at TEXT NOT NULL
-    );
-
-    CREATE TABLE IF NOT EXISTS section_progress (
-      profile_id TEXT NOT NULL,
-      module_id TEXT NOT NULL,
-      section_id TEXT NOT NULL,
-      completed INTEGER NOT NULL DEFAULT 1,
-      reviewed_at TEXT NOT NULL,
-      PRIMARY KEY (profile_id, module_id, section_id),
-      FOREIGN KEY (profile_id) REFERENCES profiles(id) ON DELETE CASCADE
-    );
-
-    CREATE TABLE IF NOT EXISTS module_state (
-      profile_id TEXT NOT NULL,
-      module_id TEXT NOT NULL,
-      mastered INTEGER NOT NULL DEFAULT 0,
-      mastered_at TEXT,
-      best_score INTEGER NOT NULL DEFAULT 0,
-      total_questions INTEGER NOT NULL DEFAULT 5,
-      attempts INTEGER NOT NULL DEFAULT 0,
-      pending_review_sections TEXT NOT NULL DEFAULT '[]',
-      last_missed_question_ids TEXT NOT NULL DEFAULT '[]',
-      PRIMARY KEY (profile_id, module_id),
-      FOREIGN KEY (profile_id) REFERENCES profiles(id) ON DELETE CASCADE
-    );
-
-    CREATE TABLE IF NOT EXISTS quiz_attempts (
-      id TEXT PRIMARY KEY,
-      profile_id TEXT NOT NULL,
-      module_id TEXT NOT NULL,
-      score INTEGER NOT NULL,
-      total INTEGER NOT NULL,
-      passed INTEGER NOT NULL,
-      missed_sections TEXT NOT NULL DEFAULT '[]',
-      created_at TEXT NOT NULL,
-      FOREIGN KEY (profile_id) REFERENCES profiles(id) ON DELETE CASCADE
-    );
-  `);
-
-  // Safe additive migration for existing SQLite databases created before Module 12
-  const cols = database.prepare('PRAGMA table_info(profiles)').all();
-  const hasAntigravity = cols.some((c) => isRecord(c) && c.name === 'include_antigravity');
-  if (!hasAntigravity) {
-    database.exec('ALTER TABLE profiles ADD COLUMN include_antigravity INTEGER NOT NULL DEFAULT 1;');
-  }
-}
-
 export function createDatabase(dbPath: string): DatabaseSync {
   if (dbPath !== ':memory:') {
     fs.mkdirSync(path.dirname(dbPath), { recursive: true });
@@ -199,7 +140,7 @@ export function createDatabase(dbPath: string): DatabaseSync {
   }
   database.exec('PRAGMA foreign_keys = ON;');
   database.exec('PRAGMA busy_timeout = 5000;');
-  initializeSchema(database);
+  runMigrations(database, runInTransaction);
   return database;
 }
 

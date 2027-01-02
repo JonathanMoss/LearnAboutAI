@@ -1,12 +1,10 @@
 import assert from 'node:assert/strict';
-import { CURRICULUM_MODULES } from '../src/data/curriculum.ts';
-import { MODULE_REFERENCES } from '../src/data/references.ts';
+import { CURRICULUM_MODULES, MODULE_REFERENCES, stripRichInlineSyntax } from '@learn-about-ai/shared';
 import {
   DOWNLOADABLE_RESOURCES,
   buildModuleStudyGuide,
   renderMarkdownToHtml,
 } from '../src/data/resources.ts';
-import { stripRichInlineSyntax } from '../src/utils/richInlineParser.ts';
 import { trainBatch, type NetWeights } from '../src/utils/neuralNetEngine.ts';
 import {
   HARDWARE_PRESETS,

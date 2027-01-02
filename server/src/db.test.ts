@@ -13,6 +13,7 @@ import {
   parseSectionProgressRow,
   runInTransaction,
 } from './db.js';
+import { LATEST_SCHEMA_VERSION } from './migrations.js';
 
 describe('database layer & row parsers', () => {
   it('initializes file-backed SQLite database with WAL mode and busy_timeout', () => {
@@ -22,10 +23,23 @@ describe('database layer & row parsers', () => {
     try {
       const journal = db.prepare('PRAGMA journal_mode;').get() as { journal_mode: string };
       const fk = db.prepare('PRAGMA foreign_keys;').get() as { foreign_keys: number };
+      const uv = db.prepare('PRAGMA user_version;').get() as { user_version: number };
+      const idx = db
+        .prepare("SELECT name FROM sqlite_master WHERE type = 'index' AND name = ?")
+        .get('idx_quiz_attempts_profile_created') as { name: string } | undefined;
       expect(journal.journal_mode.toLowerCase()).toBe('wal');
       expect(fk.foreign_keys).toBe(1);
+      expect(uv.user_version).toBe(LATEST_SCHEMA_VERSION);
+      expect(idx?.name).toBe('idx_quiz_attempts_profile_created');
     } finally {
       db.close();
+    }
+    const reopened = createDatabase(dbPath);
+    try {
+      const uv = reopened.prepare('PRAGMA user_version;').get() as { user_version: number };
+      expect(uv.user_version).toBe(LATEST_SCHEMA_VERSION);
+    } finally {
+      reopened.close();
       fs.rmSync(tmpDir, { recursive: true, force: true });
     }
   });

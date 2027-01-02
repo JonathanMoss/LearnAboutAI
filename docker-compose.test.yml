@@ -8,15 +8,12 @@ services:
       target: checks
     command: >
       sh -c "
-        npm --prefix server run lint &&
-        npm --prefix client run lint &&
-        npm --prefix server run typecheck &&
-        npm --prefix client run typecheck &&
-        npm --prefix client run verify &&
-        npm --prefix server run test:coverage &&
-        npm --prefix client run test:coverage &&
-        npm --prefix server audit --audit-level=moderate &&
-        npm --prefix client audit --audit-level=moderate
+        npm run build:shared &&
+        npm run lint &&
+        npm run typecheck &&
+        npm run verify &&
+        npm run test &&
+        npm run audit
       "
 
   app-e2e:

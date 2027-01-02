@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Edit2, Lock, Plus, Sparkles } from 'lucide-react';
-import { getAvatarEmoji } from '../data/curriculum';
-import type { Profile } from '../types/curriculum';
+import { getAvatarEmoji } from '@learn-about-ai/shared';
+import type { Profile } from '@learn-about-ai/shared';
 import { PinUnlockModal } from './PinUnlockModal';
 import { LEVEL_META, ProfileFormModal } from './ProfileFormModal';
 

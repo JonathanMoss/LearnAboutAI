@@ -3,19 +3,26 @@
   "version": "1.0.0",
   "license": "GPL-3.0-only",
   "private": true,
+  "workspaces": [
+    "packages/shared",
+    "client",
+    "server"
+  ],
   "description": "Self-hosted family AI learning platform with interactive simulations, adaptive depth, and mastery quizzes.",
   "scripts": {
-    "build:client": "npm --prefix client run build",
-    "build:server": "npm --prefix server run build",
-    "build": "npm run build:client && npm run build:server",
-    "typecheck": "npm --prefix client run typecheck && npm --prefix server run typecheck",
-    "lint": "npm --prefix server run lint && npm --prefix client run lint",
-    "verify": "npm --prefix client run verify",
-    "test:server": "npm --prefix server run test:coverage",
-    "test:client": "npm --prefix client run test:coverage",
-    "test": "npm run test:server && npm run test:client",
-    "audit": "npm --prefix server audit --audit-level=moderate && npm --prefix client audit --audit-level=moderate",
-    "backup": "npm --prefix server run backup",
+    "build:shared": "npm --workspace=@learn-about-ai/shared run build",
+    "build:client": "npm --workspace=client run build",
+    "build:server": "npm --workspace=server run build",
+    "build": "npm run build:shared && npm run build:client && npm run build:server",
+    "typecheck": "npm --workspace=@learn-about-ai/shared run typecheck && npm --workspace=server run typecheck && npm --workspace=client run typecheck",
+    "lint": "npm --workspace=@learn-about-ai/shared run lint && npm --workspace=server run lint && npm --workspace=client run lint",
+    "verify": "npm --workspace=client run verify",
+    "test:shared": "npm --workspace=@learn-about-ai/shared run test:coverage",
+    "test:server": "npm --workspace=server run test:coverage",
+    "test:client": "npm --workspace=client run test:coverage",
+    "test": "npm run test:shared && npm run test:server && npm run test:client",
+    "audit": "npm audit --audit-level=moderate",
+    "backup": "npm --workspace=server run backup",
     "start": "node server/dist/index.js"
   }
 }

@@ -1,4 +1,4 @@
-import type { ModuleDefinition } from '../../types/curriculum';
+import type { ModuleDefinition } from '../../types/curriculum.js';
 
 export const AGENTS_AND_MCP_MODULES: ModuleDefinition[] = [
   {

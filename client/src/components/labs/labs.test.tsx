@@ -2,7 +2,7 @@ import { StrictMode } from 'react';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
-import type { LabType } from '../../types/curriculum';
+import type { LabType } from '@learn-about-ai/shared';
 import { LabHost } from './LabHost';
 
 async function renderLazyLab(labType: LabType, strict = false) {

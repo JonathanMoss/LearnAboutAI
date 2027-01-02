@@ -84,18 +84,22 @@ test.describe('LearnAboutAI End-to-End Journeys', () => {
       await page.locator('button.profile-card-main', { hasText: 'E2E Learner' }).click();
       await expect(page.getByRole('heading', { name: /Welcome back, E2E Learner!/i })).toBeVisible();
 
-      // Open Module 1 and switch reading depth
+      // Open Module 1, check hash routing & reload persistence, and switch reading depth
       await page.getByRole('button', { name: /Continue: 1\./i }).click();
       await expect(page.getByRole('heading', { level: 1, name: /What is AI & Machine Learning\?/i })).toBeVisible();
+      await expect(page).toHaveURL(/#\/module\/m1$/);
 
       await page.getByRole('button', { name: 'Pro', exact: true }).click();
       await expect(page.getByText(/PRO MODE/i)).toBeVisible();
 
-      // Complete first section and jump to Lab then Quiz
+      // Complete first section and jump to Lab, verify reload restores exact Lab pane
       await page.getByRole('button', { name: /Complete & Next Section/i }).click();
       await page.getByRole('button', { name: /Interactive Lab/i }).click();
+      await expect(page).toHaveURL(/#\/module\/m1\/lab$/);
+      await page.reload();
       await expect(page.getByRole('button', { name: /Ready for Mastery Quiz/i })).toBeVisible();
       await page.getByRole('button', { name: /Ready for Mastery Quiz/i }).click();
+      await expect(page).toHaveURL(/#\/module\/m1\/quiz$/);
 
       // Pick a guaranteed wrong answer on Question 1 (options are shuffled), and option 0 for the rest
       const questionBlocks = page.locator('fieldset.question-block');
@@ -119,9 +123,17 @@ test.describe('LearnAboutAI End-to-End Journeys', () => {
       await page.getByRole('button', { name: 'Submit Mastery Quiz' }).click();
       await expect(page.getByText(/Let's Review Missed Concepts!/i)).toBeVisible();
 
-      // Verify backend enforces HTTP 409 lock before review
+      // Verify backend rejects forged score payload (400) and enforces HTTP 409 lock before review
+      const forgedRes = await request.post(`/api/progress/${profile.id}/quiz`, {
+        data: { moduleId: 'm1', score: 5, total: 5 },
+      });
+      expect(forgedRes.status()).toBe(400);
+
       const lockedRes = await request.post(`/api/progress/${profile.id}/quiz`, {
-        data: { moduleId: 'm1', score: 5, total: 5, missedSections: [], missedQuestionIds: [] },
+        data: {
+          moduleId: 'm1',
+          answers: { 'm1-q1': 0, 'm1-q2': 0, 'm1-q3': 0, 'm1-q4': 0, 'm1-q5': 0 },
+        },
       });
       expect(lockedRes.status()).toBe(409);
 

@@ -1,22 +1,29 @@
 import crypto from 'node:crypto';
 import type { DatabaseSync } from 'node:sqlite';
+import {
+  getQuizVariantForAttempt,
+  isValidSectionId,
+  type ModuleProgressState,
+  type QuizSubmissionResponse,
+} from '@learn-about-ai/shared';
 import { Router } from 'express';
 import {
   checkProfilePinAccess,
   createPinSessionManager,
   type PinSessionManager,
 } from '../auth/pinSession.js';
-import {
-  parseModuleStateRow,
-  parseQuizAttemptRow,
-  parseSectionIdRow,
-  parseSectionProgressRow,
-  runInTransaction,
-  type ModuleStateRow,
-} from '../db.js';
+import { type ModuleStateRow, runInTransaction } from '../db.js';
+import type { ProfilesRepository } from '../repositories/profilesRepo.js';
+import type { ProgressRepository } from '../repositories/progressRepo.js';
+import { gradeQuizSubmission, validateQuizSubmission } from '../services/quizGrader.js';
 
-const MAX_ID_LENGTH = 64;
-const MAX_ARRAY_ITEMS = 50;
+class RemediationLockedError extends Error {
+  readonly pendingReviewSections: string[];
+  constructor(pendingReviewSections: string[]) {
+    super('You must review the flagged learning sections before retrying this quiz.');
+    this.pendingReviewSections = pendingReviewSections;
+  }
+}
 
 export function safeJsonArray(raw: string | null | undefined): string[] {
   if (!raw) return [];
@@ -28,7 +35,7 @@ export function safeJsonArray(raw: string | null | undefined): string[] {
   }
 }
 
-function serializeModuleState(row: ModuleStateRow) {
+function serializeModuleState(row: ModuleStateRow): ModuleProgressState {
   return {
     moduleId: row.module_id,
     mastered: Boolean(row.mastered),
@@ -41,181 +48,64 @@ function serializeModuleState(row: ModuleStateRow) {
   };
 }
 
-function parseBoundedId(raw: unknown): string | null {
-  if (typeof raw !== 'string') return null;
-  const trimmed = raw.trim();
-  if (!trimmed || trimmed.length > MAX_ID_LENGTH) return null;
-  return trimmed;
-}
-
-function parseBoundedIdList(raw: unknown): string[] | null {
-  if (raw === undefined) return [];
-  if (!Array.isArray(raw) || raw.length > MAX_ARRAY_ITEMS) return null;
-  const unique = new Set<string>();
-  for (const item of raw) {
-    const parsed = parseBoundedId(item);
-    if (parsed) unique.add(parsed);
-  }
-  return Array.from(unique);
-}
-
-export interface ValidatedQuizSubmission {
-  moduleId: string;
-  score: number;
-  total: number;
-  missedSections: string[];
-  missedQuestionIds: string[];
-}
-
-export function validateQuizPayload(
-  body: unknown
-): { ok: true; data: ValidatedQuizSubmission } | { ok: false; error: string } {
-  const rec = (typeof body === 'object' && body !== null ? body : {}) as Record<string, unknown>;
-  const moduleId = parseBoundedId(rec.moduleId);
-  const score = Number(rec.score);
-  const total = Number(rec.total);
-  const missedSections = parseBoundedIdList(rec.missedSections);
-  const missedQuestionIds = parseBoundedIdList(rec.missedQuestionIds);
-
-  if (
-    !moduleId ||
-    !Number.isInteger(score) ||
-    !Number.isInteger(total) ||
-    total <= 0 ||
-    total > MAX_ARRAY_ITEMS ||
-    score < 0 ||
-    score > total ||
-    missedSections === null ||
-    missedQuestionIds === null
-  ) {
-    return { ok: false, error: 'Invalid quiz submission payload.' };
-  }
-
-  if (score < total && missedSections.length === 0) {
-    return {
-      ok: false,
-      error: 'missedSections must include at least one section when score is below total.',
-    };
-  }
-
-  return {
-    ok: true,
-    data: { moduleId, score, total, missedSections, missedQuestionIds },
-  };
-}
-
-function getModuleState(db: DatabaseSync, profileId: string, moduleId: string): ModuleStateRow | undefined {
-  const raw = db
-    .prepare('SELECT * FROM module_state WHERE profile_id = ? AND module_id = ?')
-    .get(profileId, moduleId);
-  return raw ? parseModuleStateRow(raw) : undefined;
-}
-
 export function createProgressRouter(
   db: DatabaseSync,
+  profilesRepo: ProfilesRepository,
+  progressRepo: ProgressRepository,
   sessions: PinSessionManager = createPinSessionManager()
 ): Router {
   const router = Router();
+  const findPin = (id: string) => profilesRepo.findPinHash(id);
 
   router.get('/:profileId', (req, res) => {
     const { profileId } = req.params;
-    if (checkProfilePinAccess(db, sessions, profileId, req, res) !== 'ok') {
-      return;
-    }
+    if (checkProfilePinAccess(findPin, sessions, profileId, req, res) !== 'ok') return;
 
-    const sectionRows = db
-      .prepare('SELECT module_id, section_id FROM section_progress WHERE profile_id = ? AND completed = 1')
-      .all(profileId)
-      .map(parseSectionProgressRow);
-
-    const completedSections: Record<string, string[]> = {};
-    for (const row of sectionRows) {
-      if (!completedSections[row.module_id]) {
-        completedSections[row.module_id] = [];
-      }
-      completedSections[row.module_id].push(row.section_id);
-    }
-
-    const stateRows = db
-      .prepare('SELECT * FROM module_state WHERE profile_id = ?')
-      .all(profileId)
-      .map(parseModuleStateRow);
-
-    const modules: Record<string, ReturnType<typeof serializeModuleState>> = {};
-    for (const row of stateRows) {
+    const completedSections = progressRepo.getCompletedSections(profileId);
+    const modules: Record<string, ModuleProgressState> = {};
+    for (const row of progressRepo.getModuleStates(profileId)) {
       modules[row.module_id] = serializeModuleState(row);
     }
+    const recentAttempts = progressRepo.getRecentAttempts(profileId, 15).map((a) => ({
+      id: a.id,
+      moduleId: a.module_id,
+      score: a.score,
+      total: a.total,
+      passed: Boolean(a.passed),
+      missedSections: safeJsonArray(a.missed_sections),
+      createdAt: a.created_at,
+    }));
 
-    const recentAttempts = db
-      .prepare(`
-        SELECT id, module_id, score, total, passed, missed_sections, created_at
-        FROM quiz_attempts
-        WHERE profile_id = ?
-        ORDER BY created_at DESC
-        LIMIT 15
-      `)
-      .all(profileId)
-      .map(parseQuizAttemptRow);
-
-    res.json({
-      completedSections,
-      modules,
-      recentAttempts: recentAttempts.map((a) => ({
-        id: a.id,
-        moduleId: a.module_id,
-        score: a.score,
-        total: a.total,
-        passed: Boolean(a.passed),
-        missedSections: safeJsonArray(a.missed_sections),
-        createdAt: a.created_at,
-      })),
-    });
+    res.json({ completedSections, modules, recentAttempts });
   });
 
   router.post('/:profileId/section', (req, res) => {
     const { profileId } = req.params;
-    if (checkProfilePinAccess(db, sessions, profileId, req, res) !== 'ok') {
-      return;
-    }
+    if (checkProfilePinAccess(findPin, sessions, profileId, req, res) !== 'ok') return;
 
-    const moduleId = parseBoundedId(req.body?.moduleId);
-    const sectionId = parseBoundedId(req.body?.sectionId);
-    if (!moduleId || !sectionId) {
-      res.status(400).json({ error: 'moduleId and sectionId are required (max 64 chars).' });
+    const moduleId = typeof req.body?.moduleId === 'string' ? req.body.moduleId.trim() : '';
+    const sectionId = typeof req.body?.sectionId === 'string' ? req.body.sectionId.trim() : '';
+    if (!isValidSectionId(moduleId, sectionId)) {
+      res.status(400).json({ error: 'Unknown moduleId or sectionId.' });
       return;
     }
 
     const result = runInTransaction(db, () => {
-      const now = new Date().toISOString();
-      db.prepare(`
-        INSERT INTO section_progress (profile_id, module_id, section_id, completed, reviewed_at)
-        VALUES (?, ?, ?, 1, ?)
-        ON CONFLICT(profile_id, module_id, section_id)
-        DO UPDATE SET completed = 1, reviewed_at = excluded.reviewed_at
-      `).run(profileId, moduleId, sectionId, now);
+      progressRepo.markSectionComplete(profileId, moduleId, sectionId, new Date().toISOString());
 
-      let updatedModuleState = getModuleState(db, profileId, moduleId);
-      if (updatedModuleState) {
-        const pending = safeJsonArray(updatedModuleState.pending_review_sections);
+      let updatedState = progressRepo.getModuleState(profileId, moduleId);
+      if (updatedState) {
+        const pending = safeJsonArray(updatedState.pending_review_sections);
         if (pending.includes(sectionId)) {
           const remaining = pending.filter((s) => s !== sectionId);
-          db.prepare(`
-            UPDATE module_state
-            SET pending_review_sections = ?
-            WHERE profile_id = ? AND module_id = ?
-          `).run(JSON.stringify(remaining), profileId, moduleId);
-          updatedModuleState = getModuleState(db, profileId, moduleId);
+          progressRepo.updatePendingReviews(profileId, moduleId, remaining);
+          updatedState = progressRepo.getModuleState(profileId, moduleId);
         }
       }
 
-      const completedSections = db
-        .prepare('SELECT section_id FROM section_progress WHERE profile_id = ? AND module_id = ? AND completed = 1')
-        .all(profileId, moduleId)
-        .map(parseSectionIdRow);
-
       return {
-        completedSections,
-        moduleState: updatedModuleState ? serializeModuleState(updatedModuleState) : null,
+        completedSections: progressRepo.getCompletedSectionsForModule(profileId, moduleId),
+        moduleState: updatedState ? serializeModuleState(updatedState) : null,
       };
     });
 
@@ -224,77 +114,74 @@ export function createProgressRouter(
 
   router.post('/:profileId/quiz', (req, res) => {
     const { profileId } = req.params;
-    if (checkProfilePinAccess(db, sessions, profileId, req, res) !== 'ok') {
-      return;
-    }
+    if (checkProfilePinAccess(findPin, sessions, profileId, req, res) !== 'ok') return;
 
-    const validated = validateQuizPayload(req.body);
+    const validated = validateQuizSubmission(req.body);
     if (!validated.ok) {
       res.status(400).json({ error: validated.error });
       return;
     }
-    const { moduleId, score, total, missedSections, missedQuestionIds } = validated.data;
+    const { moduleId, module, answers } = validated.data;
 
-    const existing = getModuleState(db, profileId, moduleId);
-    if (existing) {
-      const pending = safeJsonArray(existing.pending_review_sections);
-      if (pending.length > 0) {
+    try {
+      const response: QuizSubmissionResponse = runInTransaction(db, () => {
+        const existing = progressRepo.getModuleState(profileId, moduleId);
+        if (existing) {
+          const pending = safeJsonArray(existing.pending_review_sections);
+          if (pending.length > 0) {
+            throw new RemediationLockedError(pending);
+          }
+        }
+
+        const attempts = existing?.attempts ?? 0;
+        const variant = getQuizVariantForAttempt(attempts);
+        const graded = gradeQuizSubmission(module, variant, answers);
+        const now = new Date().toISOString();
+
+        const saved = progressRepo.upsertModuleState({
+          profileId,
+          moduleId,
+          mastered: graded.passed || Boolean(existing?.mastered),
+          masteredAt: graded.passed ? (existing?.mastered_at ?? now) : (existing?.mastered_at ?? null),
+          bestScore: Math.max(existing?.best_score ?? 0, graded.score),
+          totalQuestions: graded.total,
+          attempts: attempts + 1,
+          pendingReviewSections: graded.passed ? [] : graded.missedSections,
+          lastMissedQuestionIds: graded.passed ? [] : graded.missedQuestionIds,
+        });
+
+        progressRepo.recordQuizAttempt({
+          id: crypto.randomUUID(),
+          profileId,
+          moduleId,
+          score: graded.score,
+          total: graded.total,
+          passed: graded.passed,
+          missedSections: graded.missedSections,
+          createdAt: now,
+        });
+
+        return {
+          passed: graded.passed,
+          score: graded.score,
+          total: graded.total,
+          variant: graded.variant,
+          details: graded.details,
+          moduleState: serializeModuleState(saved),
+        };
+      });
+
+      res.json(response);
+    } catch (err) {
+      if (err instanceof RemediationLockedError) {
         res.status(409).json({
-          error: 'You must review the flagged learning sections before retrying this quiz.',
-          pendingReviewSections: pending,
+          error: err.message,
+          pendingReviewSections: err.pendingReviewSections,
         });
         return;
       }
+      throw err;
     }
-
-    const passed = score === total;
-    const updated = runInTransaction(db, () => {
-      const now = new Date().toISOString();
-      const newAttempts = (existing?.attempts ?? 0) + 1;
-      const newBestScore = Math.max(existing?.best_score ?? 0, score);
-      const newMastered = passed || Boolean(existing?.mastered) ? 1 : 0;
-      const newMasteredAt = passed ? (existing?.mastered_at ?? now) : (existing?.mastered_at ?? null);
-
-      db.prepare(`
-        INSERT INTO module_state (
-          profile_id, module_id, mastered, mastered_at, best_score, total_questions,
-          attempts, pending_review_sections, last_missed_question_ids
-        )
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-        ON CONFLICT(profile_id, module_id)
-        DO UPDATE SET
-          mastered = excluded.mastered,
-          mastered_at = excluded.mastered_at,
-          best_score = excluded.best_score,
-          total_questions = excluded.total_questions,
-          attempts = excluded.attempts,
-          pending_review_sections = excluded.pending_review_sections,
-          last_missed_question_ids = excluded.last_missed_question_ids
-      `).run(
-        profileId,
-        moduleId,
-        newMastered,
-        newMasteredAt,
-        newBestScore,
-        total,
-        newAttempts,
-        JSON.stringify(passed ? [] : missedSections),
-        JSON.stringify(passed ? [] : missedQuestionIds)
-      );
-
-      db.prepare(`
-        INSERT INTO quiz_attempts (id, profile_id, module_id, score, total, passed, missed_sections, created_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-      `).run(crypto.randomUUID(), profileId, moduleId, score, total, passed ? 1 : 0, JSON.stringify(missedSections), now);
-
-      const saved = getModuleState(db, profileId, moduleId);
-      if (!saved) {
-        throw new Error('Failed to load saved module_state');
-      }
-      return saved;
-    });
-
-    res.json({ passed, moduleState: serializeModuleState(updated) });
   });
 
   return router;

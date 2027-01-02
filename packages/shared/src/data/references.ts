@@ -1,4 +1,4 @@
-import type { ReferenceLink } from '../types/curriculum';
+import type { ReferenceLink } from '../types/curriculum.js';
 
 export const CURRICULUM_VERIFIED_DATE = 'December 2026';
 

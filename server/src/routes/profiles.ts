@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import type { DatabaseSync } from 'node:sqlite';
+import type { Profile, ReadingLevel } from '@learn-about-ai/shared';
 import { type NextFunction, type Request, type Response, Router } from 'express';
 import {
   createPinRateLimiter,
@@ -12,7 +12,8 @@ import {
   createPinSessionManager,
   type PinSessionManager,
 } from '../auth/pinSession.js';
-import { parseProfileRow, type ProfileRow, type ReadingLevel } from '../db.js';
+import type { ProfileRow } from '../db.js';
+import type { ProfilesRepository } from '../repositories/profilesRepo.js';
 
 export { createPinRateLimiter, hashPin, type PinRateLimiter, verifyPinHash };
 
@@ -32,7 +33,7 @@ function asyncHandler(
   };
 }
 
-export function serializeProfile(row: ProfileRow) {
+export function serializeProfile(row: ProfileRow): Profile {
   return {
     id: row.id,
     name: row.name,
@@ -87,18 +88,14 @@ function parseReadingLevel(raw: unknown, fallback: ReadingLevel): ReadingLevel {
 }
 
 export function createProfilesRouter(
-  db: DatabaseSync,
+  profilesRepo: ProfilesRepository,
   limiter: PinRateLimiter = createPinRateLimiter(),
   sessions: PinSessionManager = createPinSessionManager()
 ): Router {
   const router = Router();
 
   router.get('/', (_req, res) => {
-    const rows = db
-      .prepare('SELECT * FROM profiles ORDER BY created_at ASC')
-      .all()
-      .map(parseProfileRow);
-    res.json({ profiles: rows.map(serializeProfile) });
+    res.json({ profiles: profilesRepo.listAll().map(serializeProfile) });
   });
 
   router.post('/logout', (_req, res) => {
@@ -126,25 +123,18 @@ export function createProfilesRouter(
         return;
       }
 
-      const id = crypto.randomUUID();
-      const createdAt = new Date().toISOString();
-      db.prepare(`
-        INSERT INTO profiles (id, name, avatar, color, reading_level, include_corporate, include_coding, include_antigravity, pin_hash, created_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-      `).run(
-        id,
-        nameResult.value,
-        parseAvatar(body.avatar, 'rocket'),
-        colorResult.value,
-        parseReadingLevel(body.readingLevel, 'standard'),
-        body.includeCorporate === false ? 0 : 1,
-        body.includeCoding === false ? 0 : 1,
-        body.includeAntigravity === false ? 0 : 1,
-        pinResult.value,
-        createdAt
-      );
-
-      const created = parseProfileRow(db.prepare('SELECT * FROM profiles WHERE id = ?').get(id));
+      const created = profilesRepo.create({
+        id: crypto.randomUUID(),
+        name: nameResult.value,
+        avatar: parseAvatar(body.avatar, 'rocket'),
+        color: colorResult.value,
+        readingLevel: parseReadingLevel(body.readingLevel, 'standard'),
+        includeCorporate: body.includeCorporate !== false,
+        includeCoding: body.includeCoding !== false,
+        includeAntigravity: body.includeAntigravity !== false,
+        pinHash: pinResult.value,
+        createdAt: new Date().toISOString(),
+      });
       res.status(201).json({ profile: serializeProfile(created) });
     })
   );
@@ -152,12 +142,11 @@ export function createProfilesRouter(
   router.post(
     '/:id/verify-pin',
     asyncHandler(async (req, res) => {
-      const raw = db.prepare('SELECT * FROM profiles WHERE id = ?').get(req.params.id);
-      if (!raw) {
+      const row = profilesRepo.findById(req.params.id);
+      if (!row) {
         res.status(404).json({ error: 'Profile not found.' });
         return;
       }
-      const row = parseProfileRow(raw);
       if (!row.pin_hash) {
         res.json({ valid: true });
         return;
@@ -187,10 +176,16 @@ export function createProfilesRouter(
   router.patch(
     '/:id',
     asyncHandler(async (req, res) => {
-      const auth = checkProfilePinAccess(db, sessions, req.params.id, req, res);
+      const auth = checkProfilePinAccess(
+        (id) => profilesRepo.findPinHash(id),
+        sessions,
+        req.params.id,
+        req,
+        res
+      );
       if (auth !== 'ok') return;
 
-      const row = parseProfileRow(db.prepare('SELECT * FROM profiles WHERE id = ?').get(req.params.id));
+      const row = profilesRepo.findById(req.params.id)!;
       const body = (req.body ?? {}) as Record<string, unknown>;
 
       let name = row.name;
@@ -223,21 +218,24 @@ export function createProfilesRouter(
         issuedNewPin = Boolean(pinHash);
       }
 
-      db.prepare(`
-        UPDATE profiles
-        SET name = ?, avatar = ?, color = ?, reading_level = ?, include_corporate = ?, include_coding = ?, include_antigravity = ?, pin_hash = ?
-        WHERE id = ?
-      `).run(
+      const updated = profilesRepo.update({
+        id: row.id,
         name,
-        parseAvatar(body.avatar, row.avatar),
-        colorResult.value,
-        parseReadingLevel(body.readingLevel, row.reading_level),
-        typeof body.includeCorporate === 'boolean' ? (body.includeCorporate ? 1 : 0) : row.include_corporate,
-        typeof body.includeCoding === 'boolean' ? (body.includeCoding ? 1 : 0) : row.include_coding,
-        typeof body.includeAntigravity === 'boolean' ? (body.includeAntigravity ? 1 : 0) : row.include_antigravity,
+        avatar: parseAvatar(body.avatar, row.avatar),
+        color: colorResult.value,
+        readingLevel: parseReadingLevel(body.readingLevel, row.reading_level),
+        includeCorporate:
+          typeof body.includeCorporate === 'boolean'
+            ? body.includeCorporate
+            : Boolean(row.include_corporate),
+        includeCoding:
+          typeof body.includeCoding === 'boolean' ? body.includeCoding : Boolean(row.include_coding),
+        includeAntigravity:
+          typeof body.includeAntigravity === 'boolean'
+            ? body.includeAntigravity
+            : Boolean(row.include_antigravity),
         pinHash,
-        row.id
-      );
+      });
 
       if (issuedNewPin) {
         res.setHeader('Set-Cookie', sessions.issueCookie(row.id));
@@ -245,16 +243,21 @@ export function createProfilesRouter(
         res.setHeader('Set-Cookie', sessions.clearCookie());
       }
 
-      const updated = parseProfileRow(db.prepare('SELECT * FROM profiles WHERE id = ?').get(row.id));
       res.json({ profile: serializeProfile(updated) });
     })
   );
 
   router.delete('/:id', (req, res) => {
-    const auth = checkProfilePinAccess(db, sessions, req.params.id, req, res);
+    const auth = checkProfilePinAccess(
+      (id) => profilesRepo.findPinHash(id),
+      sessions,
+      req.params.id,
+      req,
+      res
+    );
     if (auth !== 'ok') return;
 
-    db.prepare('DELETE FROM profiles WHERE id = ?').run(req.params.id);
+    profilesRepo.remove(req.params.id);
     limiter.reset(req.params.id);
     if (sessions.hasValidSession(req, req.params.id)) {
       res.setHeader('Set-Cookie', sessions.clearCookie());

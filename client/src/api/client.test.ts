@@ -63,13 +63,17 @@ describe('API client wrapper', () => {
       moduleState: null,
     });
 
-    mockFetch(200, { passed: true, moduleState: { moduleId: 'm1', mastered: true } });
-    const quizRes = await api.submitQuiz('p1', {
-      moduleId: 'm1',
+    mockFetch(200, {
+      passed: true,
       score: 5,
       total: 5,
-      missedSections: [],
-      missedQuestionIds: [],
+      variant: 'primary',
+      details: [],
+      moduleState: { moduleId: 'm1', mastered: true },
+    });
+    const quizRes = await api.submitQuiz('p1', {
+      moduleId: 'm1',
+      answers: { 'm1-q1': 0, 'm1-q2': 1, 'm1-q3': 2, 'm1-q4': 3, 'm1-q5': 0 },
     });
     expect(quizRes.passed).toBe(true);
   });

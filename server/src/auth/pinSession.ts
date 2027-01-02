@@ -1,6 +1,6 @@
 import crypto from 'node:crypto';
-import type { DatabaseSync } from 'node:sqlite';
 import type { Request, Response } from 'express';
+import type { PinLookupRow } from '../repositories/profilesRepo.js';
 
 export const PIN_SESSION_COOKIE = 'learnai_pin_session';
 const DEFAULT_TTL_MS = 2 * 60 * 60 * 1000;
@@ -111,15 +111,13 @@ export function createPinSessionManager(options: PinSessionOptions = {}): PinSes
 export type PinAuthResult = 'ok' | 'not_found' | 'unauthorized';
 
 export function checkProfilePinAccess(
-  db: DatabaseSync,
+  findPinHash: (profileId: string) => PinLookupRow | undefined,
   sessions: PinSessionManager,
   profileId: string,
   req: Request,
   res: Response
 ): PinAuthResult {
-  const row = db
-    .prepare('SELECT id, pin_hash FROM profiles WHERE id = ?')
-    .get(profileId) as { id: string; pin_hash: string | null } | undefined;
+  const row = findPinHash(profileId);
 
   if (!row) {
     res.status(404).json({ error: 'Profile not found.' });

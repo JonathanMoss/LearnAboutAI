@@ -8,7 +8,7 @@ import {
   Lightbulb,
   Sparkles,
 } from 'lucide-react';
-import type { LessonSection, ReadingLevel } from '../types/curriculum';
+import type { LessonSection, ReadingLevel } from '@learn-about-ai/shared';
 import { RichBlocks, RichInline } from './RichText';
 
 interface LessonSectionCardProps {

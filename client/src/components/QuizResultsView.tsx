@@ -7,22 +7,14 @@ import {
   RotateCcw,
   XCircle,
 } from 'lucide-react';
+import type { GradedQuestionDetail } from '@learn-about-ai/shared';
 import { RichInline } from './RichText';
 
 export interface GradedResult {
   score: number;
   total: number;
   passed: boolean;
-  details: Array<{
-    questionId: string;
-    sectionId: string;
-    sectionTitle: string;
-    prompt: string;
-    selectedIndex: number;
-    correctIndex: number;
-    correct: boolean;
-    explanation: string;
-  }>;
+  details: GradedQuestionDetail[];
 }
 
 interface QuizResultsViewProps {

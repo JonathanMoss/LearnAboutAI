@@ -115,3 +115,41 @@ export interface ProgressSnapshot {
   modules: Record<string, ModuleProgressState>;
   recentAttempts: QuizAttemptSummary[];
 }
+
+export type QuizVariantMode = 'primary' | 'retry';
+
+export interface ActiveQuizQuestion extends QuizQuestionVariant {
+  id: string;
+  sectionId: string;
+}
+
+export interface QuizSubmissionRequest {
+  moduleId: string;
+  answers: Record<string, number>;
+}
+
+export interface GradedQuestionDetail {
+  questionId: string;
+  sectionId: string;
+  sectionTitle: string;
+  prompt: string;
+  selectedIndex: number;
+  correctIndex: number;
+  correct: boolean;
+  explanation: string;
+}
+
+export interface QuizSubmissionResponse {
+  passed: boolean;
+  score: number;
+  total: number;
+  variant: QuizVariantMode;
+  details: GradedQuestionDetail[];
+  moduleState: ModuleProgressState;
+}
+
+export interface SectionCompleteResponse {
+  moduleId: string;
+  completedSections: string[];
+  moduleState: ModuleProgressState | null;
+}

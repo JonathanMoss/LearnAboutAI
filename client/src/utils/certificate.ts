@@ -1,4 +1,4 @@
-import type { ModuleDefinition, Profile } from '../types/curriculum.ts';
+import type { ModuleDefinition, Profile } from '@learn-about-ai/shared';
 
 export function escapeXml(text: string): string {
   return text
