@@ -23,6 +23,7 @@ assert.equal(CURRICULUM_MODULES.length, 12, 'Expected 12 curriculum modules');
 const moduleIds = new Set(CURRICULUM_MODULES.map((m) => m.id));
 let totalQuestions = 0;
 let totalVariants = 0;
+const answerIndexCounts = [0, 0, 0, 0];
 
 for (const mod of CURRICULUM_MODULES) {
   assert.ok(mod.sections.length >= 4, `${mod.id} should have at least 4 walkthrough sections`);
@@ -48,6 +49,7 @@ for (const mod of CURRICULUM_MODULES) {
     assert.ok(sectionIds.has(q.sectionId), `${q.id} links to missing sectionId ${q.sectionId} in ${mod.id}`);
     assert.equal(q.options.length, 4, `${q.id} must have 4 options`);
     assert.ok(q.correctIndex >= 0 && q.correctIndex < 4, `${q.id} correctIndex out of range`);
+    answerIndexCounts[q.correctIndex] += 1;
     assert.equal(new Set(q.options).size, 4, `${q.id} has duplicate options`);
     assert.ok(q.explanation.trim().length > 20, `${q.id} needs a clear explanation`);
 
@@ -55,6 +57,7 @@ for (const mod of CURRICULUM_MODULES) {
       totalVariants += 1;
       assert.equal(q.retryVariant.options.length, 4, `${q.id} retryVariant must have 4 options`);
       assert.ok(q.retryVariant.correctIndex >= 0 && q.retryVariant.correctIndex < 4, `${q.id} retryVariant index invalid`);
+      answerIndexCounts[q.retryVariant.correctIndex] += 1;
       assert.notEqual(q.retryVariant.prompt, q.prompt, `${q.id} retryVariant should differ from primary prompt`);
     }
   }
@@ -105,6 +108,21 @@ for (const mod of CURRICULUM_MODULES) {
 }
 
 console.log(`✓ Curriculum Integrity OK: ${CURRICULUM_MODULES.length} modules, ${totalQuestions} primary questions, ${totalVariants} retry variants, 0 broken section links.`);
+
+// 1b. Answer-position balance guard across all primary & retry questions
+const totalGradedItems = totalQuestions + totalVariants;
+const maxAllowedPerIndex = Math.floor(totalGradedItems * 0.45);
+for (let idx = 0; idx < 4; idx += 1) {
+  assert.ok(
+    answerIndexCounts[idx] >= 15,
+    `Answer index ${idx} appears only ${answerIndexCounts[idx]} times (minimum 15) — distribution: [${answerIndexCounts.join(', ')}]`
+  );
+  assert.ok(
+    answerIndexCounts[idx] <= maxAllowedPerIndex,
+    `Answer index ${idx} appears ${answerIndexCounts[idx]} times (max ${maxAllowedPerIndex}) — distribution: [${answerIndexCounts.join(', ')}]`
+  );
+}
+console.log(`✓ Answer-Position Balance OK: [${answerIndexCounts.join(', ')}] across ${totalGradedItems} items.`);
 
 // 2. Downloadable Resources & Rendered PDF/Print HTML Audit
 assert.ok(DOWNLOADABLE_RESOURCES.length >= 8, 'Expected at least 8 downloadable toolkit resources');

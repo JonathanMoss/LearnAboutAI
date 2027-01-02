@@ -5,6 +5,7 @@ import { api } from '../api/client';
 import { App } from '../App';
 import { CURRICULUM_MODULES } from '../data/curriculum';
 import type { ModuleProgressState, Profile, ProgressSnapshot } from '../types/curriculum';
+import { stripRichInlineSyntax } from '../utils/richInlineParser';
 import { ModalDialog } from './ModalDialog';
 import { ModuleView } from './ModuleView';
 import { ProfilePicker } from './ProfilePicker';
@@ -130,8 +131,14 @@ describe('ProfilePicker', () => {
     await user.click(screen.getByRole('button', { name: 'Unlock Profile' }));
     await waitFor(() => expect(onSelect).toHaveBeenCalledWith(PIN_PROFILE));
 
-    // Edit PIN-protected profile: toggle tracks + remove PIN + save
+    // Edit PIN-protected profile: must prompt PIN unlock before opening edit form
+    vi.spyOn(api, 'verifyPin').mockResolvedValueOnce(true);
     await user.click(screen.getByLabelText(`Edit ${PIN_PROFILE.name}'s profile`));
+    expect(screen.getByRole('heading', { name: /Enter PIN for Parent/i })).toBeInTheDocument();
+    const editPinInput = screen.getByLabelText('Enter 4-digit profile PIN');
+    await user.type(editPinInput, '1234');
+    await user.click(screen.getByRole('button', { name: 'Unlock Profile' }));
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Save Changes' })).toBeInTheDocument());
     const checkboxes = screen.getAllByRole('checkbox');
     for (const cb of checkboxes) {
       await user.click(cb);
@@ -282,11 +289,16 @@ describe('ModuleView, QuizPanel, SkillTree & ResourcesHub', () => {
       />
     );
 
-    // Pick wrong answer on every question
+    // Pick wrong answer on every question by matching rendered label text (options are shuffled)
     for (const q of mod.quiz) {
-      const wrongIdx = (q.correctIndex + 1) % 4;
-      const radios = document.querySelectorAll<HTMLInputElement>(`input[type="radio"][name="${q.id}"]`);
-      fireEvent.click(radios[wrongIdx]);
+      const correctText = stripRichInlineSyntax(q.options[q.correctIndex]).trim();
+      const radios = Array.from(
+        document.querySelectorAll<HTMLInputElement>(`input[type="radio"][name="${q.id}"]`)
+      );
+      const wrongRadio = radios.find(
+        (radio) => radio.parentElement?.textContent?.trim() !== correctText
+      )!;
+      fireEvent.click(wrongRadio);
     }
 
     // First submit fails with API error
@@ -332,8 +344,14 @@ describe('ModuleView, QuizPanel, SkillTree & ResourcesHub', () => {
     expect(screen.getByText(/Fresh Variant Questions/i)).toBeInTheDocument();
     for (const q of mod.quiz) {
       const variant = q.retryVariant ?? q;
-      const radios = document.querySelectorAll<HTMLInputElement>(`input[type="radio"][name="${q.id}"]`);
-      fireEvent.click(radios[variant.correctIndex]);
+      const correctText = stripRichInlineSyntax(variant.options[variant.correctIndex]).trim();
+      const radios = Array.from(
+        document.querySelectorAll<HTMLInputElement>(`input[type="radio"][name="${q.id}"]`)
+      );
+      const correctRadio = radios.find(
+        (radio) => radio.parentElement?.textContent?.trim() === correctText
+      )!;
+      fireEvent.click(correctRadio);
     }
     await user.click(screen.getByRole('button', { name: /Submit Mastery Quiz/i }));
     expect(await screen.findByText(/Mastery Unlocked!/i)).toBeInTheDocument();

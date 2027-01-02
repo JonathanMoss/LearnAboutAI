@@ -22,13 +22,13 @@ async function startTestServer() {
 }
 
 describe('PIN hashing & rate limiter helpers', () => {
-  it('hashes and verifies 4-digit PINs safely', () => {
-    const stored = hashPin('4291');
-    expect(verifyPinHash('4291', stored)).toBe(true);
-    expect(verifyPinHash('0000', stored)).toBe(false);
-    expect(verifyPinHash('4291', 'malformed')).toBe(false);
-    expect(verifyPinHash('4291', ':nothex')).toBe(false);
-    expect(verifyPinHash('4291', 'salt:zzzz')).toBe(false);
+  it('hashes and verifies 4-digit PINs safely', async () => {
+    const stored = await hashPin('4291');
+    expect(await verifyPinHash('4291', stored)).toBe(true);
+    expect(await verifyPinHash('0000', stored)).toBe(false);
+    expect(await verifyPinHash('4291', 'malformed')).toBe(false);
+    expect(await verifyPinHash('4291', ':nothex')).toBe(false);
+    expect(await verifyPinHash('4291', 'salt:zzzz')).toBe(false);
   });
 
   it('enforces bounded sliding-window rate limiting', () => {
@@ -119,6 +119,21 @@ describe('/api/profiles integration', () => {
       body: JSON.stringify({ pin: '1357' }),
     });
     expect(await okPin.json()).toEqual({ valid: true });
+    const setCookie = okPin.headers.get('set-cookie');
+    expect(setCookie).toContain('learnai_pin_session=');
+    const sessionCookie = setCookie!.split(';')[0];
+
+    // Unauthenticated PATCH/DELETE on PIN-protected profile must return 401
+    const unauthPatch = await fetch(`${ctx.baseUrl}/api/profiles/${profile.id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ clearPin: true }),
+    });
+    expect(unauthPatch.status).toBe(401);
+    const unauthDel = await fetch(`${ctx.baseUrl}/api/profiles/${profile.id}`, {
+      method: 'DELETE',
+    });
+    expect(unauthDel.status).toBe(401);
 
     for (let i = 0; i < 5; i++) {
       const failPin = await fetch(`${ctx.baseUrl}/api/profiles/${profile.id}/verify-pin`, {
@@ -137,18 +152,40 @@ describe('/api/profiles integration', () => {
     });
     expect(throttled.status).toBe(429);
 
-    // Patch invalid PIN rejected
+    // Invalid color on POST rejected
+    const badPostColor = await fetch(`${ctx.baseUrl}/api/profiles`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: 'ColorTest', color: 'not-a-hex' }),
+    });
+    expect(badPostColor.status).toBe(400);
+
+    // Patch invalid PIN, name > 32 chars, or invalid color rejected (with valid session)
     const badPatchPin = await fetch(`${ctx.baseUrl}/api/profiles/${profile.id}`, {
       method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', Cookie: sessionCookie },
       body: JSON.stringify({ pin: '12' }),
     });
     expect(badPatchPin.status).toBe(400);
 
+    const badPatchName = await fetch(`${ctx.baseUrl}/api/profiles/${profile.id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', Cookie: sessionCookie },
+      body: JSON.stringify({ name: 'A'.repeat(33) }),
+    });
+    expect(badPatchName.status).toBe(400);
+
+    const badPatchColor = await fetch(`${ctx.baseUrl}/api/profiles/${profile.id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', Cookie: sessionCookie },
+      body: JSON.stringify({ color: 'blue' }),
+    });
+    expect(badPatchColor.status).toBe(400);
+
     // Patch profile & clear PIN
     const patchRes = await fetch(`${ctx.baseUrl}/api/profiles/${profile.id}`, {
       method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', Cookie: sessionCookie },
       body: JSON.stringify({
         name: 'Alex Updated',
         readingLevel: 'pro',
@@ -172,16 +209,25 @@ describe('/api/profiles integration', () => {
     });
     expect(await pinlessVerify.json()).toEqual({ valid: true });
 
-    // Patch new PIN
+    // Patch new PIN returns a fresh session cookie
     const setNewPin = await fetch(`${ctx.baseUrl}/api/profiles/${profile.id}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ pin: '2468' }),
     });
     expect(setNewPin.status).toBe(200);
+    const newSessionCookie = setNewPin.headers.get('set-cookie')!.split(';')[0];
 
-    // Delete & 404 checks
-    const delRes = await fetch(`${ctx.baseUrl}/api/profiles/${profile.id}`, { method: 'DELETE' });
+    // Logout clears session cookie
+    const logoutRes = await fetch(`${ctx.baseUrl}/api/profiles/logout`, { method: 'POST' });
+    expect(logoutRes.status).toBe(200);
+    expect(logoutRes.headers.get('set-cookie')).toContain('Max-Age=0');
+
+    // Delete & 404 checks (authorized with fresh cookie)
+    const delRes = await fetch(`${ctx.baseUrl}/api/profiles/${profile.id}`, {
+      method: 'DELETE',
+      headers: { Cookie: newSessionCookie },
+    });
     expect(delRes.status).toBe(200);
     expect(await delRes.json()).toEqual({ deleted: true });
 

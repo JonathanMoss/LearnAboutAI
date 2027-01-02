@@ -15,6 +15,7 @@
     "test:client": "npm --prefix client run test:coverage",
     "test": "npm run test:server && npm run test:client",
     "audit": "npm --prefix server audit --audit-level=moderate && npm --prefix client audit --audit-level=moderate",
+    "backup": "npm --prefix server run backup",
     "start": "node server/dist/index.js"
   }
 }

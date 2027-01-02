@@ -10,7 +10,10 @@ test.describe('LearnAboutAI End-to-End Journeys', () => {
     expect(body.status).toBe('ok');
   });
 
-  test('manages PIN-protected profiles with 2-step delete confirmation', async ({ page }) => {
+  test('manages PIN-protected profiles with 2-step delete confirmation and server enforcement', async ({
+    page,
+    request,
+  }) => {
     await page.goto('/');
     await expect(page.getByRole('heading', { name: /Who's learning AI today\?/i })).toBeVisible();
 
@@ -23,6 +26,16 @@ test.describe('LearnAboutAI End-to-End Journeys', () => {
     await page.getByLabel('Display Name').fill('E2E Parent');
     await page.getByLabel(/Optional 4-Digit PIN/i).fill('2468');
     await page.getByRole('button', { name: 'Create Profile' }).click();
+    await expect(page.locator('button.profile-card-main', { hasText: 'E2E Parent' })).toBeVisible();
+
+    // Confirm unauthenticated PATCH & DELETE on PIN-protected profile return 401
+    const listRes = await request.get('/api/profiles');
+    const { profiles } = (await listRes.json()) as { profiles: Array<{ id: string; name: string }> };
+    const parentProfile = profiles.find((p) => p.name === 'E2E Parent')!;
+    expect(
+      (await request.patch(`/api/profiles/${parentProfile.id}`, { data: { clearPin: true } })).status()
+    ).toBe(401);
+    expect((await request.delete(`/api/profiles/${parentProfile.id}`)).status()).toBe(401);
 
     // Open PIN modal, test wrong PIN, then unlock with right PIN
     await page.locator('button.profile-card-main', { hasText: 'E2E Parent' }).click();
@@ -35,9 +48,12 @@ test.describe('LearnAboutAI End-to-End Journeys', () => {
     await page.getByRole('button', { name: 'Unlock Profile' }).click();
     await expect(page.getByRole('heading', { name: /Welcome back, E2E Parent!/i })).toBeVisible();
 
-    // Switch back to ProfilePicker and delete with 2-step confirmation
+    // Switch back to ProfilePicker, verify Edit requires PIN, then delete with 2-step confirmation
     await page.locator('button.profile-pill-btn', { hasText: 'E2E Parent' }).click();
     await page.getByLabel("Edit E2E Parent's profile").click();
+    await expect(page.getByRole('heading', { name: /Enter PIN for E2E Parent/i })).toBeVisible();
+    await page.getByLabel('Enter 4-digit profile PIN').fill('2468');
+    await page.getByRole('button', { name: 'Unlock Profile' }).click();
     await page.getByRole('button', { name: /^Delete$/i }).click();
     await expect(page.getByRole('alert')).toContainText("Delete E2E Parent's profile?");
     await page.getByRole('button', { name: 'Confirm Delete' }).click();
@@ -81,11 +97,23 @@ test.describe('LearnAboutAI End-to-End Journeys', () => {
       await expect(page.getByRole('button', { name: /Ready for Mastery Quiz/i })).toBeVisible();
       await page.getByRole('button', { name: /Ready for Mastery Quiz/i }).click();
 
-      // Answer every question with option 0 (guarantees at least one miss on Module 1)
+      // Pick a guaranteed wrong answer on Question 1 (options are shuffled), and option 0 for the rest
       const questionBlocks = page.locator('fieldset.question-block');
       const qCount = await questionBlocks.count();
       expect(qCount).toBeGreaterThanOrEqual(5);
-      for (let i = 0; i < qCount; i++) {
+      const q1Labels = questionBlocks.nth(0).locator('label.option-choice');
+      const q1Count = await q1Labels.count();
+      let pickedWrong = false;
+      for (let j = 0; j < q1Count; j++) {
+        const text = (await q1Labels.nth(j).textContent()) ?? '';
+        if (text.includes('only runs in the cloud')) {
+          await q1Labels.nth(j).locator('input[type="radio"]').click();
+          pickedWrong = true;
+          break;
+        }
+      }
+      expect(pickedWrong).toBe(true);
+      for (let i = 1; i < qCount; i++) {
         await questionBlocks.nth(i).locator('input[type="radio"]').first().click();
       }
       await page.getByRole('button', { name: 'Submit Mastery Quiz' }).click();

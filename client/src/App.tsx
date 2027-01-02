@@ -203,6 +203,9 @@ export function App() {
               type="button"
               className="profile-pill-btn"
               onClick={() => {
+                if (activeProfile.hasPin) {
+                  void api.logoutPinSession().catch(() => {});
+                }
                 setActiveProfile(null);
                 setActiveModuleId(null);
               }}

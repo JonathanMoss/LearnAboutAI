@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import type { DatabaseSync } from 'node:sqlite';
 import express, { type Express, type NextFunction, type Request, type Response } from 'express';
+import { createPinSessionManager, type PinSessionManager } from './auth/pinSession.js';
 import { getLlmStatus } from './llm/provider.js';
 import { createProfilesRouter, type PinRateLimiter } from './routes/profiles.js';
 import { createProgressRouter } from './routes/progress.js';
@@ -9,7 +10,20 @@ import { createProgressRouter } from './routes/progress.js';
 export interface CreateAppOptions {
   clientDistPath?: string;
   pinRateLimiter?: PinRateLimiter;
+  pinSessionManager?: PinSessionManager;
 }
+
+const CONTENT_SECURITY_POLICY = [
+  "default-src 'self'",
+  "script-src 'self'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob:",
+  "font-src 'self'",
+  "connect-src 'self'",
+  "frame-ancestors 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+].join('; ');
 
 function isMalformedJsonError(err: unknown): boolean {
   if (!(err instanceof SyntaxError)) return false;
@@ -19,6 +33,7 @@ function isMalformedJsonError(err: unknown): boolean {
 
 export function createApp(db: DatabaseSync, options: CreateAppOptions = {}): Express {
   const app = express();
+  const sessions = options.pinSessionManager ?? createPinSessionManager();
 
   app.disable('x-powered-by');
   app.use((_req, res, next) => {
@@ -26,6 +41,7 @@ export function createApp(db: DatabaseSync, options: CreateAppOptions = {}): Exp
     res.setHeader('X-Frame-Options', 'DENY');
     res.setHeader('Referrer-Policy', 'no-referrer');
     res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+    res.setHeader('Content-Security-Policy', CONTENT_SECURITY_POLICY);
     next();
   });
 
@@ -40,17 +56,31 @@ export function createApp(db: DatabaseSync, options: CreateAppOptions = {}): Exp
     });
   });
 
-  app.use('/api/profiles', createProfilesRouter(db, options.pinRateLimiter));
-  app.use('/api/progress', createProgressRouter(db));
+  app.use('/api/profiles', createProfilesRouter(db, options.pinRateLimiter, sessions));
+  app.use('/api/progress', createProgressRouter(db, sessions));
 
   if (options.clientDistPath && fs.existsSync(options.clientDistPath)) {
     const distPath = options.clientDistPath;
-    app.use(express.static(distPath));
+    const assetsPath = path.join(distPath, 'assets');
+    if (fs.existsSync(assetsPath)) {
+      app.use('/assets', express.static(assetsPath, { immutable: true, maxAge: '1y' }));
+    }
+    app.use(
+      express.static(distPath, {
+        index: false,
+        setHeaders: (res, filePath) => {
+          if (filePath.endsWith('.html')) {
+            res.setHeader('Cache-Control', 'no-cache');
+          }
+        },
+      })
+    );
     app.get('*', (req, res, next) => {
       if (req.path.startsWith('/api/')) {
         next();
         return;
       }
+      res.setHeader('Cache-Control', 'no-cache');
       res.sendFile(path.join(distPath, 'index.html'));
     });
   }
