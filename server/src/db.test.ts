@@ -4,6 +4,7 @@ import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { describe, expect, it } from 'vitest';
 import {
+  backupDatabase,
   createDatabase,
   parseModuleStateRow,
   parseProfileRow,
@@ -75,6 +76,33 @@ describe('database layer & row parsers', () => {
       expect(found).toBeUndefined();
     } finally {
       db.close();
+    }
+  });
+
+  it('creates a standalone WAL-safe backup via VACUUM INTO and rejects invalid paths', () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'learnai-backup-'));
+    const dbPath = path.join(tmpDir, 'source.db');
+    const backupPath = path.join(tmpDir, 'out', 'snapshot.db');
+    const db = createDatabase(dbPath);
+    try {
+      db.prepare(
+        "INSERT INTO profiles (id, name, created_at) VALUES ('p-wal', 'WalUser', '2026-01-01T00:00:00Z')"
+      ).run();
+
+      expect(() => backupDatabase(db, '   ')).toThrow(/must not be empty/i);
+      backupDatabase(db, backupPath);
+      expect(() => backupDatabase(db, backupPath)).toThrow(/already exists/i);
+
+      const snapshot = new DatabaseSync(backupPath);
+      try {
+        const row = parseProfileRow(snapshot.prepare('SELECT * FROM profiles WHERE id = ?').get('p-wal'));
+        expect(row.name).toBe('WalUser');
+      } finally {
+        snapshot.close();
+      }
+    } finally {
+      db.close();
+      fs.rmSync(tmpDir, { recursive: true, force: true });
     }
   });
 

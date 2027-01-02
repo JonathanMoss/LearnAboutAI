@@ -1,12 +1,16 @@
 import type { ModuleProgressState, Profile, ProgressSnapshot, ReadingLevel } from '../types/curriculum';
 
-async function requestJson<T>(url: string, options?: RequestInit): Promise<T> {
+const REQUEST_TIMEOUT_MS = 10_000;
+
+export async function requestJson<T>(url: string, options?: RequestInit): Promise<T> {
   const res = await fetch(url, {
+    credentials: 'same-origin',
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+    ...options,
     headers: {
       'Content-Type': 'application/json',
       ...(options?.headers ?? {}),
     },
-    ...options,
   });
 
   const data = await res.json().catch(() => ({}));
@@ -41,11 +45,18 @@ export const api = {
   },
 
   async verifyPin(profileId: string, pin: string): Promise<boolean> {
-    const data = await requestJson<{ valid: boolean }>(`/api/profiles/${profileId}/verify-pin`, {
-      method: 'POST',
-      body: JSON.stringify({ pin }),
-    });
+    const data = await requestJson<{ valid: boolean }>(
+      `/api/profiles/${encodeURIComponent(profileId)}/verify-pin`,
+      {
+        method: 'POST',
+        body: JSON.stringify({ pin }),
+      }
+    );
     return data.valid;
+  },
+
+  async logoutPinSession(): Promise<void> {
+    await requestJson('/api/profiles/logout', { method: 'POST' });
   },
 
   async updateProfile(
@@ -62,19 +73,22 @@ export const api = {
       clearPin: boolean;
     }>
   ): Promise<Profile> {
-    const data = await requestJson<{ profile: Profile }>(`/api/profiles/${profileId}`, {
-      method: 'PATCH',
-      body: JSON.stringify(payload),
-    });
+    const data = await requestJson<{ profile: Profile }>(
+      `/api/profiles/${encodeURIComponent(profileId)}`,
+      {
+        method: 'PATCH',
+        body: JSON.stringify(payload),
+      }
+    );
     return data.profile;
   },
 
   async deleteProfile(profileId: string): Promise<void> {
-    await requestJson(`/api/profiles/${profileId}`, { method: 'DELETE' });
+    await requestJson(`/api/profiles/${encodeURIComponent(profileId)}`, { method: 'DELETE' });
   },
 
   async getProgress(profileId: string): Promise<ProgressSnapshot> {
-    return requestJson<ProgressSnapshot>(`/api/progress/${profileId}`);
+    return requestJson<ProgressSnapshot>(`/api/progress/${encodeURIComponent(profileId)}`);
   },
 
   async completeSection(
@@ -86,7 +100,7 @@ export const api = {
     completedSections: string[];
     moduleState: ModuleProgressState | null;
   }> {
-    return requestJson(`/api/progress/${profileId}/section`, {
+    return requestJson(`/api/progress/${encodeURIComponent(profileId)}/section`, {
       method: 'POST',
       body: JSON.stringify({ moduleId, sectionId }),
     });
@@ -105,7 +119,7 @@ export const api = {
     passed: boolean;
     moduleState: ModuleProgressState;
   }> {
-    return requestJson(`/api/progress/${profileId}/quiz`, {
+    return requestJson(`/api/progress/${encodeURIComponent(profileId)}/quiz`, {
       method: 'POST',
       body: JSON.stringify(payload),
     });

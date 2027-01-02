@@ -22,7 +22,7 @@ export function ProfilePicker({
     preset: 'kid' | 'adult';
     nonce: number;
   }>({ open: false, editing: null, preset: 'adult', nonce: 0 });
-  const [pinTarget, setPinTarget] = useState<Profile | null>(null);
+  const [pinAction, setPinAction] = useState<{ profile: Profile; mode: 'select' | 'edit' } | null>(null);
 
   const openCreateModal = (preset: 'kid' | 'adult' = 'adult') => {
     setFormState((prev) => ({ open: true, editing: null, preset, nonce: prev.nonce + 1 }));
@@ -30,12 +30,16 @@ export function ProfilePicker({
 
   const openEditModal = (p: Profile, e: React.MouseEvent) => {
     e.stopPropagation();
+    if (p.hasPin) {
+      setPinAction({ profile: p, mode: 'edit' });
+      return;
+    }
     setFormState((prev) => ({ open: true, editing: p, preset: 'adult', nonce: prev.nonce + 1 }));
   };
 
   const handleCardClick = (p: Profile) => {
     if (p.hasPin) {
-      setPinTarget(p);
+      setPinAction({ profile: p, mode: 'select' });
     } else {
       onSelectProfile(p);
     }
@@ -127,12 +131,22 @@ export function ProfilePicker({
       />
 
       <PinUnlockModal
-        key={pinTarget?.id ?? 'closed'}
-        target={pinTarget}
-        onClose={() => setPinTarget(null)}
+        key={pinAction ? `${pinAction.profile.id}:${pinAction.mode}` : 'closed'}
+        target={pinAction?.profile ?? null}
+        onClose={() => setPinAction(null)}
         onUnlocked={(unlocked) => {
-          setPinTarget(null);
-          onSelectProfile(unlocked);
+          const mode = pinAction?.mode ?? 'select';
+          setPinAction(null);
+          if (mode === 'edit') {
+            setFormState((prev) => ({
+              open: true,
+              editing: unlocked,
+              preset: 'adult',
+              nonce: prev.nonce + 1,
+            }));
+          } else {
+            onSelectProfile(unlocked);
+          }
         }}
       />
     </main>

@@ -177,10 +177,13 @@ LearnAboutAI/
 
 All profiles, badges, section completions, and quiz history live in `/app/data/learnai.db` inside the named Docker volume `learnai_data`.
 
-- **Back up the SQLite database:**
+- **Back up the SQLite database (WAL-safe snapshot via `VACUUM INTO`):**
   ```bash
-  docker cp learn-about-ai:/app/data/learnai.db ./learnai-backup-$(date +%F).db
+  docker exec learn-about-ai node server/dist/scripts/backup.js /tmp/learnai-backup.db
+  docker cp learn-about-ai:/tmp/learnai-backup.db ./learnai-backup-$(date +%F).db
+  docker exec learn-about-ai rm -f /tmp/learnai-backup.db
   ```
+  *(Avoid copying `/app/data/learnai.db` directly while running in WAL mode, as recent writes may still live in `learnai.db-wal`.)*
 - **Inspect container health:**
   ```bash
   curl http://localhost:3000/api/health
@@ -250,8 +253,9 @@ npm --prefix client run dev
 ## Security & Privacy Design
 
 - **Zero Telemetry & Zero External Calls:** All lessons, simulations, quizzes, and downloads run locally on your LAN.
+- **Trusted LAN Only:** LearnAboutAI is designed for trusted home networks and does **not** implement multi-user internet authentication. Do not expose this container directly to the public internet without placing it behind an authenticating reverse proxy (HTTPS + access control).
 - **Non-Root Container Runtime:** The production image runs as the unprivileged `node` user with a built-in Docker `HEALTHCHECK`.
-- **Safe PIN Handling:** Optional 4-digit profile PINs are hashed server-side with per-profile random salts via `crypto.scryptSync` and verified with `crypto.timingSafeEqual`; `pin_hash` is never returned in API responses.
+- **Safe PIN Handling & Session Cookies:** Optional 4-digit profile PINs are hashed server-side with per-profile random salts via async `crypto.scrypt` and verified with `crypto.timingSafeEqual`; `pin_hash` is never returned in API responses. Successful PIN verification issues an `HttpOnly`, `SameSite=Lax`, HMAC-SHA256 signed session cookie (2-hour TTL) required for editing, deleting, or reading/updating progress on that PIN-protected profile. Set `SESSION_SECRET` in the environment if you want sessions to survive container restarts.
 - **Parameterized SQL Everywhere:** All SQLite queries use parameterized placeholders (`?`).
 
 ---

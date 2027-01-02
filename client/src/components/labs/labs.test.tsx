@@ -1,9 +1,24 @@
 import { StrictMode } from 'react';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import type { LabType } from '../../types/curriculum';
 import { LabHost } from './LabHost';
+
+async function renderLazyLab(labType: LabType, strict = false) {
+  const node = strict ? (
+    <StrictMode>
+      <LabHost labType={labType} />
+    </StrictMode>
+  ) : (
+    <LabHost labType={labType} />
+  );
+  const view = render(node);
+  await waitFor(() => {
+    expect(screen.queryByText(/Loading interactive lab/i)).not.toBeInTheDocument();
+  });
+  return view;
+}
 
 const ALL_LABS: LabType[] = [
   'classifier',
@@ -21,19 +36,15 @@ const ALL_LABS: LabType[] = [
 ];
 
 describe('Interactive Labs Suite', () => {
-  it.each(ALL_LABS)('renders %s lab cleanly via LabHost', (labType) => {
-    const { container, unmount } = render(<LabHost labType={labType} />);
+  it.each(ALL_LABS)('renders %s lab cleanly via LabHost', async (labType) => {
+    const { container, unmount } = await renderLazyLab(labType);
     expect(container.firstElementChild).not.toBeNull();
     unmount();
   });
 
   it('NeuralNetLab increments epochs by exactly 20 under StrictMode and handles controls', async () => {
     const user = userEvent.setup();
-    const { container } = render(
-      <StrictMode>
-        <LabHost labType="neural-net" />
-      </StrictMode>
-    );
+    const { container } = await renderLazyLab('neural-net', true);
     await user.click(screen.getByRole('button', { name: /\+20 Epochs/i }));
     expect(screen.getByText('20')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /Auto-Train/i }));
@@ -49,7 +60,7 @@ describe('Interactive Labs Suite', () => {
 
   it('ClassifierLab switches models, datasets, active class, test toggle, and paints points', async () => {
     const user = userEvent.setup();
-    const { container } = render(<LabHost labType="classifier" />);
+    const { container } = await renderLazyLab('classifier');
     await user.click(screen.getByRole('button', { name: /K=1/i }));
     await user.click(screen.getByRole('button', { name: /K=5/i }));
     await user.click(screen.getByRole('button', { name: /Linear/i }));
@@ -70,7 +81,7 @@ describe('Interactive Labs Suite', () => {
 
   it('MazeMouseLab runs episodes, paints every brush, adjusts sliders, and resets brain', async () => {
     const user = userEvent.setup();
-    const { container } = render(<LabHost labType="maze-mouse" />);
+    const { container } = await renderLazyLab('maze-mouse');
     await user.click(screen.getByRole('button', { name: /\+50 Episodes/i }));
     await user.click(screen.getByRole('button', { name: /Starter/i }));
     await user.click(screen.getByRole('button', { name: /Trap Gauntlet/i }));
@@ -94,7 +105,7 @@ describe('Interactive Labs Suite', () => {
 
   it('WalkingBotsLab fast-forwards generations, adjusts gravity & sliders, and resets', async () => {
     const user = userEvent.setup();
-    const { container } = render(<LabHost labType="walking-bots" />);
+    const { container } = await renderLazyLab('walking-bots');
     await user.click(screen.getByRole('button', { name: /\+5 Generations/i }));
     await user.click(screen.getByRole('button', { name: /Pause/i }));
     for (const btn of screen.getAllByRole('button')) {
@@ -110,7 +121,7 @@ describe('Interactive Labs Suite', () => {
 
   it('LlmStudioLab exercises tokenizer, self-attention spotlight, and temperature sampler', async () => {
     const user = userEvent.setup();
-    const { container } = render(<LabHost labType="llm-studio" />);
+    const { container } = await renderLazyLab('llm-studio');
     const input = screen.getByRole('textbox');
     await user.clear(input);
     await user.type(input, 'Hello AI world');
@@ -127,7 +138,7 @@ describe('Interactive Labs Suite', () => {
 
   it('LocalLlmHardwareLab switches hardware, model, quant, context, and previews streaming', async () => {
     const user = userEvent.setup();
-    render(<LabHost labType="local-llm-hardware" />);
+    await renderLazyLab('local-llm-hardware');
     await user.click(screen.getByRole('button', { name: /Mac Mini/i }));
     await user.click(screen.getByRole('button', { name: /Everyday Laptop/i }));
     await user.click(screen.getByRole('button', { name: /128K/i }));
@@ -148,7 +159,7 @@ describe('Interactive Labs Suite', () => {
 
   it('AgentLoopLab runs full loop with approve/decline, landscape tab, and cost estimator', async () => {
     const user = userEvent.setup();
-    const { container } = render(<LabHost labType="agent-loop" />);
+    const { container } = await renderLazyLab('agent-loop');
 
     // Step to APPROVAL gate, test Decline Action, then Approve Action & Finish, then Replay Loop
     for (let i = 0; i < 8; i++) {
@@ -184,7 +195,7 @@ describe('Interactive Labs Suite', () => {
 
   it('McpSandboxLab runs flow, approves and denies write tool calls, and handles unplugged server', async () => {
     const user = userEvent.setup();
-    render(<LabHost labType="mcp-sandbox" />);
+    await renderLazyLab('mcp-sandbox');
     await user.click(screen.getByRole('button', { name: /Send Prompt/i }));
     expect(screen.getByText(/Host Permission Prompt/i)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /Approve Tool Call/i }));
@@ -202,7 +213,7 @@ describe('Interactive Labs Suite', () => {
 
   it('CorporateSafeguardsLab completes redaction, prompt injection, and triage tabs', async () => {
     const user = userEvent.setup();
-    render(<LabHost labType="corporate-safeguards" />);
+    await renderLazyLab('corporate-safeguards');
     // Toggle false positive then restore, then redact all 3 real items
     await user.click(screen.getByRole('button', { name: /Please summarize/i }));
     await user.click(screen.getByRole('button', { name: /\[OVER-REDACTED\]/i }));
@@ -224,7 +235,7 @@ describe('Interactive Labs Suite', () => {
 
   it('AiCodingStudioLab exercises prompt builder, diff detective, and spec comparison', async () => {
     const user = userEvent.setup();
-    const { container } = render(<LabHost labType="ai-coding-studio" />);
+    const { container } = await renderLazyLab('ai-coding-studio');
     await user.click(screen.getByRole('button', { name: /Bug Fix/i }));
     await user.click(screen.getByRole('button', { name: /Refactor/i }));
     for (const cb of container.querySelectorAll('input[type="checkbox"]')) {
@@ -249,7 +260,7 @@ describe('Interactive Labs Suite', () => {
 
   it('RealWorldProjectsLab exercises CAD sliders, Home Assistant YAML, Game specs, and Humanity', async () => {
     const user = userEvent.setup();
-    const { container } = render(<LabHost labType="real-world-projects" />);
+    const { container } = await renderLazyLab('real-world-projects');
     for (const slider of container.querySelectorAll('input[type="range"]')) {
       fireEvent.change(slider, { target: { value: '22' } });
     }
@@ -278,7 +289,7 @@ describe('Interactive Labs Suite', () => {
 
   it('AntigravityLab exercises models, permission simulator, and slash command explorer', async () => {
     const user = userEvent.setup();
-    const { container } = render(<LabHost labType="antigravity-studio" />);
+    const { container } = await renderLazyLab('antigravity-studio');
 
     // Models tab controls
     for (const btn of screen.getAllByRole('button')) {

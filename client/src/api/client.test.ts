@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { api } from './client';
+import { api, requestJson } from './client';
 
 describe('API client wrapper', () => {
   afterEach(() => {
@@ -86,5 +86,24 @@ describe('API client wrapper', () => {
       },
     } as unknown as Response);
     await expect(api.listProfiles()).rejects.toThrow('Request failed (502)');
+  });
+
+  it('encodes profile IDs, preserves Content-Type when merging headers, and attaches timeout signal', async () => {
+    const fetchSpy = mockFetch(200, { completedSections: {}, modules: {}, recentAttempts: [] });
+    await api.getProgress('prof/1?x=1');
+    const [url, init] = fetchSpy.mock.calls[0];
+    expect(url).toBe('/api/progress/prof%2F1%3Fx%3D1');
+    expect(init?.credentials).toBe('same-origin');
+    expect(init?.signal).toBeDefined();
+
+    mockFetch(200, { ok: true });
+    await api.logoutPinSession();
+
+    const mergeSpy = mockFetch(200, { ok: true });
+    mergeSpy.mockClear();
+    await requestJson('/api/test', { headers: { 'X-Custom': 'yes' } });
+    const mergedHeaders = mergeSpy.mock.calls[0][1]?.headers as Record<string, string>;
+    expect(mergedHeaders['Content-Type']).toBe('application/json');
+    expect(mergedHeaders['X-Custom']).toBe('yes');
   });
 });

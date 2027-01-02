@@ -13,6 +13,7 @@ import { escapeHtml, renderInlineMarkdown, renderMarkdownToHtml } from './markdo
 import { createMazeSimState, parseMaze, stepMazeSim } from './mazeMouseEngine';
 import { computeTaskLoss, createRandomNet, forward, trainBatch, type NetWeights } from './neuralNetEngine';
 import { MAX_INLINE_DEPTH, parseRichInlineTokens, stripRichInlineSyntax } from './richInlineParser';
+import { hashSeed, shuffleQuizOptions } from './quizShuffle';
 import {
   createRandomGenome,
   EPISODE_TICKS,
@@ -233,5 +234,34 @@ describe('walkingBotsEngine', () => {
     expect(evolved.nextBots).toHaveLength(12);
     expect(evolved.bestFit).toBeGreaterThanOrEqual(evolved.avgFit);
     expect(evolved.nextBots[0].genome.every((w) => w >= -3.5 && w <= 3.5)).toBe(true);
+  });
+});
+
+describe('quizShuffle', () => {
+  it('deterministically shuffles options and remaps correctIndex accurately', () => {
+    const sample = {
+      prompt: 'Which option is right?',
+      options: ['Alpha', 'Beta', 'Gamma', 'Delta'],
+      correctIndex: 1,
+      explanation: 'Beta is right.',
+    };
+
+    const first = shuffleQuizOptions(sample, 'p1:m1:q1:0');
+    const replay = shuffleQuizOptions(sample, 'p1:m1:q1:0');
+    expect(first).toEqual(replay);
+    expect([...first.options].sort()).toEqual(['Alpha', 'Beta', 'Delta', 'Gamma']);
+    expect(first.options[first.correctIndex]).toBe('Beta');
+
+    const distinctPositions = new Set<number>();
+    for (let i = 0; i < 40; i += 1) {
+      const s = shuffleQuizOptions(sample, `p1:m1:q${i}:${i % 3}`);
+      expect(s.options[s.correctIndex]).toBe('Beta');
+      distinctPositions.add(s.correctIndex);
+    }
+    expect(distinctPositions.size).toBe(4);
+    expect(hashSeed('a')).not.toBe(hashSeed('b'));
+
+    const single = { prompt: 'Only?', options: ['Only'], correctIndex: 0, explanation: 'Only.' };
+    expect(shuffleQuizOptions(single, 'seed')).toBe(single);
   });
 });

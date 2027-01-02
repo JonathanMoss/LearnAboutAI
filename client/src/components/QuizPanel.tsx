@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { ArrowRight, Award, BookOpen, Lock } from 'lucide-react';
 import { api } from '../api/client';
 import type { ModuleDefinition, ModuleProgressState } from '../types/curriculum';
+import { shuffleQuizOptions } from '../utils/quizShuffle';
 import { QuizResultsView, type GradedResult } from './QuizResultsView';
 import { RichInline } from './RichText';
 
@@ -38,23 +39,25 @@ export function QuizPanel({
 
   const pendingReviewSections = moduleState?.pendingReviewSections ?? [];
   const isRemediationLocked = pendingReviewSections.length > 0;
-  const useRetryVariants = (moduleState?.attempts ?? 0) > 0;
+  const attempts = moduleState?.attempts ?? 0;
+  const useRetryVariants = attempts > 0;
 
   const activeQuestions = useMemo(() => {
     return module.quiz.map((q) => {
-      if (useRetryVariants && q.retryVariant) {
-        return { id: q.id, sectionId: q.sectionId, ...q.retryVariant };
-      }
-      return {
-        id: q.id,
-        sectionId: q.sectionId,
-        prompt: q.prompt,
-        options: q.options,
-        correctIndex: q.correctIndex,
-        explanation: q.explanation,
-      };
+      const base =
+        useRetryVariants && q.retryVariant
+          ? { id: q.id, sectionId: q.sectionId, ...q.retryVariant }
+          : {
+              id: q.id,
+              sectionId: q.sectionId,
+              prompt: q.prompt,
+              options: q.options,
+              correctIndex: q.correctIndex,
+              explanation: q.explanation,
+            };
+      return shuffleQuizOptions(base, `${profileId}:${module.id}:${q.id}:${attempts}`);
     });
-  }, [module.quiz, useRetryVariants]);
+  }, [attempts, module.id, module.quiz, profileId, useRetryVariants]);
 
   const sectionLookup = useMemo(
     () => Object.fromEntries(module.sections.map((s) => [s.id, s])),

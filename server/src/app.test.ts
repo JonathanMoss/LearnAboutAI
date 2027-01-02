@@ -40,6 +40,9 @@ describe('Express app middleware, security headers & error handling', () => {
     expect(health.headers.get('x-content-type-options')).toBe('nosniff');
     expect(health.headers.get('x-frame-options')).toBe('DENY');
     expect(health.headers.get('x-powered-by')).toBeNull();
+    const csp = health.headers.get('content-security-policy');
+    expect(csp).toContain("script-src 'self'");
+    expect(csp).not.toMatch(/script-src[^;]*'unsafe-inline'/);
     const healthJson = (await health.json()) as { status: string };
     expect(healthJson.status).toBe('ok');
 
@@ -58,13 +61,21 @@ describe('Express app middleware, security headers & error handling', () => {
 
   it('serves static SPA fallback while keeping unknown /api/* routes as JSON 404', async () => {
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'learnai-spa-'));
+    fs.mkdirSync(path.join(tmpDir, 'assets'), { recursive: true });
     fs.writeFileSync(path.join(tmpDir, 'index.html'), '<!doctype html><html><body>SPA OK</body></html>');
+    fs.writeFileSync(path.join(tmpDir, 'assets', 'app-hash123.js'), 'console.log("ok");');
     cleanups.push(async () => fs.rmSync(tmpDir, { recursive: true, force: true }));
 
     const baseUrl = await bootApp(tmpDir);
     const spa = await fetch(`${baseUrl}/modules/m1`);
     expect(spa.status).toBe(200);
+    expect(spa.headers.get('cache-control')).toBe('no-cache');
     expect(await spa.text()).toContain('SPA OK');
+
+    const asset = await fetch(`${baseUrl}/assets/app-hash123.js`);
+    expect(asset.status).toBe(200);
+    expect(asset.headers.get('cache-control')).toContain('immutable');
+    expect(asset.headers.get('cache-control')).toContain('max-age=31536000');
 
     const apiMissing = await fetch(`${baseUrl}/api/does-not-exist`);
     expect(apiMissing.status).toBe(404);

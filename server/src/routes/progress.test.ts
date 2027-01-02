@@ -227,4 +227,54 @@ describe('/api/progress integration', () => {
     expect(snap.modules.m1.mastered).toBe(true);
     expect(snap.recentAttempts).toHaveLength(2);
   });
+
+  it('requires valid PIN session cookie for progress reads and writes on PIN-protected profiles', async () => {
+    ctx = await startTestServer();
+    const pRes = await fetch(`${ctx.baseUrl}/api/profiles`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: 'Locked', pin: '4321' }),
+    });
+    const { profile } = (await pRes.json()) as { profile: { id: string } };
+
+    expect((await fetch(`${ctx.baseUrl}/api/progress/${profile.id}`)).status).toBe(401);
+    expect(
+      (
+        await fetch(`${ctx.baseUrl}/api/progress/${profile.id}/section`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ moduleId: 'm1', sectionId: 'm1-s1' }),
+        })
+      ).status
+    ).toBe(401);
+    expect(
+      (
+        await fetch(`${ctx.baseUrl}/api/progress/${profile.id}/quiz`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ moduleId: 'm1', score: 5, total: 5 }),
+        })
+      ).status
+    ).toBe(401);
+
+    const verify = await fetch(`${ctx.baseUrl}/api/profiles/${profile.id}/verify-pin`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ pin: '4321' }),
+    });
+    const cookie = verify.headers.get('set-cookie')!.split(';')[0];
+
+    expect(
+      (await fetch(`${ctx.baseUrl}/api/progress/${profile.id}`, { headers: { Cookie: cookie } })).status
+    ).toBe(200);
+    expect(
+      (
+        await fetch(`${ctx.baseUrl}/api/progress/${profile.id}/section`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Cookie: cookie },
+          body: JSON.stringify({ moduleId: 'm1', sectionId: 'm1-s1' }),
+        })
+      ).status
+    ).toBe(200);
+  });
 });

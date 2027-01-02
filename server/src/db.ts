@@ -214,3 +214,18 @@ export function runInTransaction<T>(database: DatabaseSync, fn: () => T): T {
     throw err;
   }
 }
+
+/**
+ * Creates a standalone, WAL-safe snapshot of the database using SQLite VACUUM INTO.
+ */
+export function backupDatabase(database: DatabaseSync, destPath: string): void {
+  const cleanDest = destPath.trim();
+  if (!cleanDest) {
+    throw new Error('Backup destination path must not be empty.');
+  }
+  if (fs.existsSync(cleanDest)) {
+    throw new Error(`Backup destination already exists: ${cleanDest}`);
+  }
+  fs.mkdirSync(path.dirname(cleanDest), { recursive: true });
+  database.prepare('VACUUM INTO ?').run(cleanDest);
+}

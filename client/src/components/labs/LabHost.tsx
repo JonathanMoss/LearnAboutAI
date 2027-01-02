@@ -1,18 +1,44 @@
+import { lazy, Suspense } from 'react';
 import type { LabType } from '../../types/curriculum';
-import { ClassifierLab } from './ClassifierLab';
-import { NeuralNetLab } from './NeuralNetLab';
-import { MazeMouseLab } from './MazeMouseLab';
-import { WalkingBotsLab } from './WalkingBotsLab';
-import { LlmStudioLab } from './LlmStudioLab';
-import { LocalLlmHardwareLab } from './LocalLlmHardwareLab';
-import { AgentLoopLab } from './AgentLoopLab';
-import { McpSandboxLab } from './McpSandboxLab';
-import { CorporateSafeguardsLab } from './CorporateSafeguardsLab';
-import { AiCodingStudioLab } from './AiCodingStudioLab';
-import { RealWorldProjectsLab } from './RealWorldProjectsLab';
-import { AntigravityLab } from './AntigravityLab';
 
-export function LabHost({ labType }: { labType: LabType }) {
+const ClassifierLab = lazy(() =>
+  import('./ClassifierLab').then((m) => ({ default: m.ClassifierLab }))
+);
+const NeuralNetLab = lazy(() =>
+  import('./NeuralNetLab').then((m) => ({ default: m.NeuralNetLab }))
+);
+const MazeMouseLab = lazy(() =>
+  import('./MazeMouseLab').then((m) => ({ default: m.MazeMouseLab }))
+);
+const WalkingBotsLab = lazy(() =>
+  import('./WalkingBotsLab').then((m) => ({ default: m.WalkingBotsLab }))
+);
+const LlmStudioLab = lazy(() =>
+  import('./LlmStudioLab').then((m) => ({ default: m.LlmStudioLab }))
+);
+const LocalLlmHardwareLab = lazy(() =>
+  import('./LocalLlmHardwareLab').then((m) => ({ default: m.LocalLlmHardwareLab }))
+);
+const AgentLoopLab = lazy(() =>
+  import('./AgentLoopLab').then((m) => ({ default: m.AgentLoopLab }))
+);
+const McpSandboxLab = lazy(() =>
+  import('./McpSandboxLab').then((m) => ({ default: m.McpSandboxLab }))
+);
+const CorporateSafeguardsLab = lazy(() =>
+  import('./CorporateSafeguardsLab').then((m) => ({ default: m.CorporateSafeguardsLab }))
+);
+const AiCodingStudioLab = lazy(() =>
+  import('./AiCodingStudioLab').then((m) => ({ default: m.AiCodingStudioLab }))
+);
+const RealWorldProjectsLab = lazy(() =>
+  import('./RealWorldProjectsLab').then((m) => ({ default: m.RealWorldProjectsLab }))
+);
+const AntigravityLab = lazy(() =>
+  import('./AntigravityLab').then((m) => ({ default: m.AntigravityLab }))
+);
+
+function renderLab(labType: LabType) {
   switch (labType) {
     case 'classifier':
       return <ClassifierLab />;
@@ -39,4 +65,12 @@ export function LabHost({ labType }: { labType: LabType }) {
     case 'antigravity-studio':
       return <AntigravityLab />;
   }
+}
+
+export function LabHost({ labType }: { labType: LabType }) {
+  return (
+    <Suspense fallback={<div className="loading-screen">Loading interactive lab...</div>}>
+      {renderLab(labType)}
+    </Suspense>
+  );
 }

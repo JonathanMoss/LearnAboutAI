@@ -2,6 +2,11 @@ import crypto from 'node:crypto';
 import type { DatabaseSync } from 'node:sqlite';
 import { Router } from 'express';
 import {
+  checkProfilePinAccess,
+  createPinSessionManager,
+  type PinSessionManager,
+} from '../auth/pinSession.js';
+import {
   parseModuleStateRow,
   parseQuizAttemptRow,
   parseSectionIdRow,
@@ -99,10 +104,6 @@ export function validateQuizPayload(
   };
 }
 
-function ensureProfileExists(db: DatabaseSync, profileId: string): boolean {
-  return Boolean(db.prepare('SELECT id FROM profiles WHERE id = ?').get(profileId));
-}
-
 function getModuleState(db: DatabaseSync, profileId: string, moduleId: string): ModuleStateRow | undefined {
   const raw = db
     .prepare('SELECT * FROM module_state WHERE profile_id = ? AND module_id = ?')
@@ -110,13 +111,15 @@ function getModuleState(db: DatabaseSync, profileId: string, moduleId: string): 
   return raw ? parseModuleStateRow(raw) : undefined;
 }
 
-export function createProgressRouter(db: DatabaseSync): Router {
+export function createProgressRouter(
+  db: DatabaseSync,
+  sessions: PinSessionManager = createPinSessionManager()
+): Router {
   const router = Router();
 
   router.get('/:profileId', (req, res) => {
     const { profileId } = req.params;
-    if (!ensureProfileExists(db, profileId)) {
-      res.status(404).json({ error: 'Profile not found.' });
+    if (checkProfilePinAccess(db, sessions, profileId, req, res) !== 'ok') {
       return;
     }
 
@@ -171,8 +174,7 @@ export function createProgressRouter(db: DatabaseSync): Router {
 
   router.post('/:profileId/section', (req, res) => {
     const { profileId } = req.params;
-    if (!ensureProfileExists(db, profileId)) {
-      res.status(404).json({ error: 'Profile not found.' });
+    if (checkProfilePinAccess(db, sessions, profileId, req, res) !== 'ok') {
       return;
     }
 
@@ -222,8 +224,7 @@ export function createProgressRouter(db: DatabaseSync): Router {
 
   router.post('/:profileId/quiz', (req, res) => {
     const { profileId } = req.params;
-    if (!ensureProfileExists(db, profileId)) {
-      res.status(404).json({ error: 'Profile not found.' });
+    if (checkProfilePinAccess(db, sessions, profileId, req, res) !== 'ok') {
       return;
     }
 
