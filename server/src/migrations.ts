@@ -94,6 +94,27 @@ const MIGRATIONS: Migration[] = [
       `);
     },
   },
+  {
+    version: 3,
+    name: 'spaced_repetition_concept_reviews',
+    up(database) {
+      database.exec(`
+        CREATE TABLE IF NOT EXISTS concept_reviews (
+          profile_id TEXT NOT NULL,
+          module_id TEXT NOT NULL,
+          section_id TEXT NOT NULL,
+          next_review_at TEXT NOT NULL,
+          interval_days INTEGER NOT NULL DEFAULT 3,
+          stage INTEGER NOT NULL DEFAULT 0,
+          last_reviewed_at TEXT,
+          PRIMARY KEY (profile_id, module_id, section_id),
+          FOREIGN KEY (profile_id) REFERENCES profiles(id) ON DELETE CASCADE
+        );
+        CREATE INDEX IF NOT EXISTS idx_concept_reviews_due
+        ON concept_reviews(profile_id, next_review_at);
+      `);
+    },
+  },
 ];
 
 export const LATEST_SCHEMA_VERSION = MIGRATIONS[MIGRATIONS.length - 1].version;

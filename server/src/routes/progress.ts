@@ -4,6 +4,7 @@ import {
   getQuizVariantForAttempt,
   isValidSectionId,
   type ModuleProgressState,
+  type ProgressSnapshot,
   type QuizSubmissionResponse,
 } from '@learn-about-ai/shared';
 import { Router } from 'express';
@@ -15,6 +16,8 @@ import {
 import { type ModuleStateRow, runInTransaction } from '../db.js';
 import type { ProfilesRepository } from '../repositories/profilesRepo.js';
 import type { ProgressRepository } from '../repositories/progressRepo.js';
+import type { ReviewsRepository } from '../repositories/reviewsRepo.js';
+import { validateProgressImport } from '../services/progressImporter.js';
 import { gradeQuizSubmission, validateQuizSubmission } from '../services/quizGrader.js';
 
 class RemediationLockedError extends Error {
@@ -48,11 +51,35 @@ function serializeModuleState(row: ModuleStateRow): ModuleProgressState {
   };
 }
 
+function buildSnapshot(
+  progressRepo: ProgressRepository,
+  profileId: string,
+  reviewsRepo?: ReviewsRepository
+): ProgressSnapshot {
+  const completedSections = progressRepo.getCompletedSections(profileId);
+  const modules: Record<string, ModuleProgressState> = {};
+  for (const row of progressRepo.getModuleStates(profileId)) {
+    modules[row.module_id] = serializeModuleState(row);
+  }
+  const recentAttempts = progressRepo.getRecentAttempts(profileId, 15).map((a) => ({
+    id: a.id,
+    moduleId: a.module_id,
+    score: a.score,
+    total: a.total,
+    passed: Boolean(a.passed),
+    missedSections: safeJsonArray(a.missed_sections),
+    createdAt: a.created_at,
+  }));
+  const dueReviews = reviewsRepo ? reviewsRepo.listDueReviews(profileId) : [];
+  return { completedSections, modules, recentAttempts, dueReviews };
+}
+
 export function createProgressRouter(
   db: DatabaseSync,
   profilesRepo: ProfilesRepository,
   progressRepo: ProgressRepository,
-  sessions: PinSessionManager = createPinSessionManager()
+  sessions: PinSessionManager = createPinSessionManager(),
+  reviewsRepo?: ReviewsRepository
 ): Router {
   const router = Router();
   const findPin = (id: string) => profilesRepo.findPinHash(id);
@@ -60,23 +87,51 @@ export function createProgressRouter(
   router.get('/:profileId', (req, res) => {
     const { profileId } = req.params;
     if (checkProfilePinAccess(findPin, sessions, profileId, req, res) !== 'ok') return;
+    res.json(buildSnapshot(progressRepo, profileId, reviewsRepo));
+  });
 
-    const completedSections = progressRepo.getCompletedSections(profileId);
-    const modules: Record<string, ModuleProgressState> = {};
-    for (const row of progressRepo.getModuleStates(profileId)) {
-      modules[row.module_id] = serializeModuleState(row);
+  router.get('/:profileId/attempts', (req, res) => {
+    const { profileId } = req.params;
+    if (checkProfilePinAccess(findPin, sessions, profileId, req, res) !== 'ok') return;
+
+    const rawLimit = Number(req.query.limit ?? 25);
+    const rawOffset = Number(req.query.offset ?? 0);
+    const limit = Number.isFinite(rawLimit) ? Math.max(1, Math.min(100, Math.floor(rawLimit))) : 25;
+    const offset = Number.isFinite(rawOffset) ? Math.max(0, Math.floor(rawOffset)) : 0;
+
+    if (!reviewsRepo) {
+      res.json({ attempts: [], total: 0, limit, offset });
+      return;
     }
-    const recentAttempts = progressRepo.getRecentAttempts(profileId, 15).map((a) => ({
-      id: a.id,
-      moduleId: a.module_id,
-      score: a.score,
-      total: a.total,
-      passed: Boolean(a.passed),
-      missedSections: safeJsonArray(a.missed_sections),
-      createdAt: a.created_at,
-    }));
+    const { rows, total } = reviewsRepo.listPaginatedAttempts(profileId, limit, offset);
+    res.json({
+      attempts: rows.map((a) => ({
+        id: a.id,
+        moduleId: a.module_id,
+        score: a.score,
+        total: a.total,
+        passed: Boolean(a.passed),
+        missedSections: safeJsonArray(a.missed_sections),
+        createdAt: a.created_at,
+      })),
+      total,
+      limit,
+      offset,
+    });
+  });
 
-    res.json({ completedSections, modules, recentAttempts });
+  router.post('/:profileId/reviews/complete', (req, res) => {
+    const { profileId } = req.params;
+    if (checkProfilePinAccess(findPin, sessions, profileId, req, res) !== 'ok') return;
+
+    const moduleId = typeof req.body?.moduleId === 'string' ? req.body.moduleId.trim() : '';
+    const sectionId = typeof req.body?.sectionId === 'string' ? req.body.sectionId.trim() : '';
+    if (!isValidSectionId(moduleId, sectionId)) {
+      res.status(400).json({ error: 'Unknown moduleId or sectionId.' });
+      return;
+    }
+    reviewsRepo?.advanceConceptReview(profileId, moduleId, sectionId);
+    res.json({ dueReviews: reviewsRepo ? reviewsRepo.listDueReviews(profileId) : [] });
   });
 
   router.post('/:profileId/section', (req, res) => {
@@ -102,14 +157,31 @@ export function createProgressRouter(
           updatedState = progressRepo.getModuleState(profileId, moduleId);
         }
       }
+      reviewsRepo?.advanceConceptReview(profileId, moduleId, sectionId);
 
       return {
         completedSections: progressRepo.getCompletedSectionsForModule(profileId, moduleId),
         moduleState: updatedState ? serializeModuleState(updatedState) : null,
+        dueReviews: reviewsRepo ? reviewsRepo.listDueReviews(profileId) : [],
       };
     });
 
     res.json({ moduleId, ...result });
+  });
+
+  router.post('/:profileId/import', (req, res) => {
+    const { profileId } = req.params;
+    if (checkProfilePinAccess(findPin, sessions, profileId, req, res) !== 'ok') return;
+
+    const validated = validateProgressImport(req.body);
+    if (!validated.ok) {
+      res.status(400).json({ error: validated.error });
+      return;
+    }
+    runInTransaction(db, () => {
+      progressRepo.replaceProgress(profileId, validated.data, new Date().toISOString());
+    });
+    res.json({ imported: true, progress: buildSnapshot(progressRepo, profileId, reviewsRepo) });
   });
 
   router.post('/:profileId/quiz', (req, res) => {
@@ -160,6 +232,12 @@ export function createProgressRouter(
           missedSections: graded.missedSections,
           createdAt: now,
         });
+
+        if (!graded.passed && reviewsRepo) {
+          for (const secId of graded.missedSections) {
+            reviewsRepo.scheduleConceptReview(profileId, moduleId, secId);
+          }
+        }
 
         return {
           passed: graded.passed,

@@ -2,7 +2,13 @@ import { ExternalLink, ShieldCheck } from 'lucide-react';
 import { CURRICULUM_VERIFIED_DATE } from '@learn-about-ai/shared';
 import type { ReferenceLink } from '@learn-about-ai/shared';
 
-export function ModuleReferencesAside({ references }: { references: ReferenceLink[] }) {
+export function ModuleReferencesAside({
+  references,
+  lastReviewed,
+}: {
+  references: ReferenceLink[];
+  lastReviewed?: string;
+}) {
   if (references.length === 0) return null;
 
   return (
@@ -11,7 +17,9 @@ export function ModuleReferencesAside({ references }: { references: ReferenceLin
         <span>
           <ShieldCheck size={15} className="inline-icon" /> <strong>Verified Sources &amp; Further Reading</strong>
         </span>
-        <span className="muted-tag">Curriculum checked: {CURRICULUM_VERIFIED_DATE}</span>
+        <span className="muted-tag">
+          Curriculum reviewed: {lastReviewed ?? CURRICULUM_VERIFIED_DATE}
+        </span>
       </div>
       <ul className="references-list">
         {references.map((ref) => (

@@ -251,4 +251,58 @@ describe('/api/profiles integration', () => {
     const missingDel = await fetch(`${ctx.baseUrl}/api/profiles/missing`, { method: 'DELETE' });
     expect(missingDel.status).toBe(404);
   });
+
+  it('serves /api/profiles/summary hiding strugglingSections for unauthenticated PIN profiles', async () => {
+    ctx = await startTestServer();
+    const p1 = (
+      await (
+        await fetch(`${ctx.baseUrl}/api/profiles`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name: 'OpenKid' }),
+        })
+      ).json()
+    ).profile as { id: string };
+
+    const p2 = (
+      await (
+        await fetch(`${ctx.baseUrl}/api/profiles`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name: 'PinParent', pin: '1234' }),
+        })
+      ).json()
+    ).profile as { id: string };
+
+    // Record a failed quiz attempt on both
+    const wrongAnswers = { 'm1-q1': 0, 'm1-q2': 0, 'm1-q3': 0, 'm1-q4': 0, 'm1-q5': 0 };
+    await fetch(`${ctx.baseUrl}/api/progress/${p1.id}/quiz`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ moduleId: 'm1', answers: wrongAnswers }),
+    });
+    const login = await fetch(`${ctx.baseUrl}/api/profiles/${p2.id}/verify-pin`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ pin: '1234' }),
+    });
+    const cookie = login.headers.get('set-cookie')!.split(';')[0];
+    await fetch(`${ctx.baseUrl}/api/progress/${p2.id}/quiz`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Cookie: cookie },
+      body: JSON.stringify({ moduleId: 'm1', answers: wrongAnswers }),
+    });
+
+    const summaryRes = await fetch(`${ctx.baseUrl}/api/profiles/summary`);
+    expect(summaryRes.status).toBe(200);
+    const { summaries } = (await summaryRes.json()) as {
+      summaries: Array<{ name: string; totalAttempts: number; strugglingSections: unknown[] }>;
+    };
+    const openRow = summaries.find((s) => s.name === 'OpenKid')!;
+    const pinRow = summaries.find((s) => s.name === 'PinParent')!;
+    expect(openRow.totalAttempts).toBe(1);
+    expect(openRow.strugglingSections.length).toBeGreaterThan(0);
+    expect(pinRow.totalAttempts).toBe(1);
+    expect(pinRow.strugglingSections).toEqual([]);
+  });
 });

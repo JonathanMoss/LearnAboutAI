@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import {
+  type DueConceptReview,
   MODULE_REFERENCES,
   type ModuleDefinition,
   type ModuleProgressState,
@@ -41,7 +42,8 @@ interface ModuleViewProps {
   onProgressUpdated: (
     moduleId: string,
     completedSections: string[],
-    moduleState: ModuleProgressState | null
+    moduleState: ModuleProgressState | null,
+    dueReviews?: DueConceptReview[]
   ) => void;
   onQuizUpdated: (moduleId: string, nextState: ModuleProgressState) => void;
 }
@@ -109,7 +111,7 @@ export function ModuleView({
     setSectionError(null);
     try {
       const res = await api.completeSection(profile.id, module.id, sectionId);
-      onProgressUpdated(module.id, res.completedSections, res.moduleState);
+      onProgressUpdated(module.id, res.completedSections, res.moduleState, res.dueReviews);
       if (advance && pane.type === 'section') {
         const remainingPending = res.moduleState?.pendingReviewSections ?? [];
         if (pendingReviews.includes(sectionId)) {
@@ -272,7 +274,7 @@ export function ModuleView({
         />
       )}
 
-      <ModuleReferencesAside references={refs} />
+      <ModuleReferencesAside references={refs} lastReviewed={module.lastReviewed} />
     </main>
   );
 }

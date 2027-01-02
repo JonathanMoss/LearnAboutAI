@@ -10,6 +10,7 @@ export const ANTIGRAVITY_MODULES: ModuleDefinition[] = [
     track: 'antigravity',
     prerequisites: ['m8', 'm10'],
     estimatedMinutes: 15,
+    lastReviewed: '2026-12-15',
     badgeName: 'Antigravity Pilot',
     badgeIcon: 'Rocket',
     accent: '#0284c7',

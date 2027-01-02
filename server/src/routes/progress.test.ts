@@ -106,6 +106,7 @@ describe('/api/progress integration', () => {
       moduleId: 'm1',
       completedSections: ['m1-s1'],
       moduleState: null,
+      dueReviews: [],
     });
 
     // Reject client-forged score payload without answers map
@@ -243,5 +244,91 @@ describe('/api/progress integration', () => {
         })
       ).status
     ).toBe(200);
+  });
+
+  it('supports paginated attempts, spaced-repetition due reviews, and validated JSON import', async () => {
+    ctx = await startTestServer();
+    const pRes = await fetch(`${ctx.baseUrl}/api/profiles`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: 'Reviewer' }),
+    });
+    const { profile } = (await pRes.json()) as { profile: { id: string } };
+
+    // Failing quiz schedules concept_reviews rows
+    await fetch(`${ctx.baseUrl}/api/progress/${profile.id}/quiz`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ moduleId: 'm1', answers: buildModuleAnswers('m1', 'primary', [0]) }),
+    });
+
+    // Force due date into the past so review appears as due
+    ctx.db
+      .prepare('UPDATE concept_reviews SET next_review_at = ? WHERE profile_id = ?')
+      .run('2020-01-01T00:00:00.000Z', profile.id);
+
+    const snap = (await (await fetch(`${ctx.baseUrl}/api/progress/${profile.id}`)).json()) as {
+      dueReviews: Array<{ moduleId: string; sectionId: string; intervalDays: number }>;
+    };
+    expect(snap.dueReviews).toHaveLength(1);
+    expect(snap.dueReviews[0].sectionId).toBe('m1-s1');
+
+    // Invalid review complete rejected
+    expect(
+      (
+        await fetch(`${ctx.baseUrl}/api/progress/${profile.id}/reviews/complete`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ moduleId: 'm1', sectionId: 'bad' }),
+        })
+      ).status
+    ).toBe(400);
+
+    // Completing the review advances its interval and clears it from due list
+    const advRes = await fetch(`${ctx.baseUrl}/api/progress/${profile.id}/reviews/complete`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ moduleId: 'm1', sectionId: 'm1-s1' }),
+    });
+    expect(advRes.status).toBe(200);
+    expect(((await advRes.json()) as { dueReviews: unknown[] }).dueReviews).toEqual([]);
+
+    // Paginated attempts
+    const attemptsRes = await fetch(`${ctx.baseUrl}/api/progress/${profile.id}/attempts?limit=1&offset=0`);
+    expect(attemptsRes.status).toBe(200);
+    const attemptsBody = (await attemptsRes.json()) as { total: number; attempts: unknown[] };
+    expect(attemptsBody.total).toBe(1);
+    expect(attemptsBody.attempts).toHaveLength(1);
+
+    // Invalid import rejected with 400
+    expect(
+      (
+        await fetch(`${ctx.baseUrl}/api/progress/${profile.id}/import`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ completedSections: { fake: [] }, modules: {} }),
+        })
+      ).status
+    ).toBe(400);
+
+    // Valid import restores sections & mastery state
+    const importRes = await fetch(`${ctx.baseUrl}/api/progress/${profile.id}/import`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        progress: {
+          completedSections: { m1: ['m1-s1', 'm1-s2'] },
+          modules: { m1: { mastered: true, bestScore: 5, totalQuestions: 5, attempts: 1 } },
+        },
+      }),
+    });
+    expect(importRes.status).toBe(200);
+    const imported = (await importRes.json()) as {
+      imported: boolean;
+      progress: { completedSections: Record<string, string[]>; modules: Record<string, { mastered: boolean }> };
+    };
+    expect(imported.imported).toBe(true);
+    expect(imported.progress.completedSections.m1).toEqual(['m1-s1', 'm1-s2']);
+    expect(imported.progress.modules.m1.mastered).toBe(true);
   });
 });

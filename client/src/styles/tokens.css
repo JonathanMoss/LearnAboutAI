@@ -5,9 +5,9 @@
   --brand-hover: #4338ca;
   --brand-text: light-dark(#4338ca, #a5b4fc);
   --accent: #10b981;
-  --accent-text: light-dark(#047857, #6ee7b7);
+  --accent-text: light-dark(#065f46, #6ee7b7);
   --warn: #f59e0b;
-  --warn-text: light-dark(#b45309, #fcd34d);
+  --warn-text: light-dark(#92400e, #fcd34d);
   --danger: #ef4444;
   --danger-text: light-dark(#b91c1c, #fca5a5);
   --track-text: light-dark(#6d28d9, #d8b4fe);

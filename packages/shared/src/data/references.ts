@@ -1,6 +1,7 @@
 import type { ReferenceLink } from '../types/curriculum.js';
 
 export const CURRICULUM_VERIFIED_DATE = 'December 2026';
+export const CURRICULUM_VERIFIED_ISO = '2026-12-15';
 
 export const MODULE_REFERENCES: Record<string, ReferenceLink[]> = {
   m1: [

@@ -74,6 +74,7 @@ export interface ModuleDefinition {
   sections: LessonSection[];
   quiz: QuizQuestion[];
   references?: ReferenceLink[];
+  lastReviewed?: string;
 }
 
 export interface Profile {
@@ -110,10 +111,49 @@ export interface QuizAttemptSummary {
   createdAt: string;
 }
 
+export interface DueConceptReview {
+  moduleId: string;
+  sectionId: string;
+  moduleTitle: string;
+  sectionTitle: string;
+  nextReviewAt: string;
+  intervalDays: number;
+  stage: number;
+}
+
+export interface StrugglingSectionSummary {
+  moduleId: string;
+  sectionId: string;
+  sectionTitle: string;
+  missCount: number;
+}
+
+export interface FamilyProfileSummary {
+  profileId: string;
+  name: string;
+  avatar: string;
+  color: string;
+  readingLevel: ReadingLevel;
+  hasPin: boolean;
+  masteredCount: number;
+  totalVisibleModules: number;
+  totalAttempts: number;
+  lastActivityAt: string | null;
+  strugglingSections: StrugglingSectionSummary[];
+}
+
+export interface PaginatedAttemptsResponse {
+  attempts: QuizAttemptSummary[];
+  total: number;
+  limit: number;
+  offset: number;
+}
+
 export interface ProgressSnapshot {
   completedSections: Record<string, string[]>;
   modules: Record<string, ModuleProgressState>;
   recentAttempts: QuizAttemptSummary[];
+  dueReviews?: DueConceptReview[];
 }
 
 export type QuizVariantMode = 'primary' | 'retry';
@@ -152,4 +192,10 @@ export interface SectionCompleteResponse {
   moduleId: string;
   completedSections: string[];
   moduleState: ModuleProgressState | null;
+  dueReviews?: DueConceptReview[];
+}
+
+export interface ProgressImportPayload {
+  completedSections: Record<string, string[]>;
+  modules: Record<string, Partial<ModuleProgressState>>;
 }

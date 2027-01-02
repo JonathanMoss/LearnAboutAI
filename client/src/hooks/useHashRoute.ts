@@ -11,6 +11,7 @@ export type AppRoute =
   | { view: 'profiles' }
   | { view: 'tree' }
   | { view: 'resources' }
+  | { view: 'family' }
   | { view: 'module'; moduleId: string; pane: ModuleRoutePane };
 
 export function parseHashRoute(hash: string): AppRoute {
@@ -31,6 +32,9 @@ export function parseHashRoute(hash: string): AppRoute {
   }
   if (parts[0] === 'resources' && parts.length === 1) {
     return { view: 'resources' };
+  }
+  if (parts[0] === 'family' && parts.length === 1) {
+    return { view: 'family' };
   }
   if (parts[0] === 'module' && parts.length >= 2 && isValidModuleId(parts[1])) {
     const moduleId = parts[1];
@@ -59,6 +63,8 @@ export function formatHashRoute(route: AppRoute): string {
       return '#/tree';
     case 'resources':
       return '#/resources';
+    case 'family':
+      return '#/family';
     case 'module': {
       const base = `#/module/${encodeURIComponent(route.moduleId)}`;
       if (route.pane.type === 'lab') return `${base}/lab`;
