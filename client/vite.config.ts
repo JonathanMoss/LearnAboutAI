@@ -28,7 +28,8 @@ export default defineConfig({
             return 'vendor';
           }
           if (
-            id.includes('/src/data/modules/') ||
+            id.includes('/packages/shared/dist/data/modules/') ||
+            id.includes('/packages/shared/src/data/modules/') ||
             id.includes('/src/data/resourcesCoreGuides') ||
             id.includes('/src/data/resourcesDevGuides')
           ) {

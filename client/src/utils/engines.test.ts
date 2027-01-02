@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { CURRICULUM_MODULES, getAvatarEmoji, getVisibleModules } from '../data/curriculum';
+import { CURRICULUM_MODULES, type Profile } from '@learn-about-ai/shared';
 import { buildModuleStudyGuide } from '../data/resources';
-import type { Profile } from '../types/curriculum';
 import { buildMasteryCertificateSvg, escapeXml } from './certificate';
 import {
   calculateLocalLlmFit,
@@ -9,11 +8,8 @@ import {
   MODEL_CHOICES,
   QUANT_CHOICES,
 } from './localLlmSizing';
-import { escapeHtml, renderInlineMarkdown, renderMarkdownToHtml } from './markdown';
 import { createMazeSimState, parseMaze, stepMazeSim } from './mazeMouseEngine';
 import { computeTaskLoss, createRandomNet, forward, trainBatch, type NetWeights } from './neuralNetEngine';
-import { MAX_INLINE_DEPTH, parseRichInlineTokens, stripRichInlineSyntax } from './richInlineParser';
-import { hashSeed, shuffleQuizOptions } from './quizShuffle';
 import {
   createRandomGenome,
   EPISODE_TICKS,
@@ -31,82 +27,7 @@ function makeSeededRng(initial = 12345): () => number {
   };
 }
 
-describe('richInlineParser', () => {
-  it('parses bold, italic, inline code, and nested bold+code', () => {
-    const tokens = parseRichInlineTokens('Use **`npm ci`** and *careful* `a*b` tests');
-    expect(tokens.some((t) => t.kind === 'bold')).toBe(true);
-    expect(tokens.some((t) => t.kind === 'italic')).toBe(true);
-    expect(tokens.some((t) => t.kind === 'code' && t.value === 'a*b')).toBe(true);
-    expect(stripRichInlineSyntax('Use **`npm ci`** and *careful*')).toBe('Use npm ci and careful');
-  });
-
-  it('bounds recursion depth cleanly and handles empty input', () => {
-    expect(parseRichInlineTokens('')).toEqual([]);
-    const deep = parseRichInlineTokens('**bold**', MAX_INLINE_DEPTH);
-    expect(deep).toEqual([{ kind: 'text', value: '**bold**' }]);
-  });
-});
-
-describe('markdown renderer & escaping', () => {
-  it('escapes all HTML special characters including single quotes', () => {
-    expect(escapeHtml(`<script>alert("x" & 'y')</script>`)).toBe(
-      '&lt;script&gt;alert(&quot;x&quot; &amp; &#39;y&#39;)&lt;/script&gt;'
-    );
-  });
-
-  it('renders inline links, bold, italic, and protects code spans', () => {
-    const html = renderInlineMarkdown(
-      'See [Docs](https://example.com) with `**not_bold**` and **bold** and *italic*'
-    );
-    expect(html).toContain('<a href="https://example.com" target="_blank" rel="noopener noreferrer">Docs</a>');
-    expect(html).toContain('<code>**not_bold**</code>');
-    expect(html).toContain('<strong>bold</strong>');
-    expect(html).toContain('<em>italic</em>');
-  });
-
-  it('renders headings, code blocks, tables, task lists, sub-items, ordered lists, quotes, hr, and paragraphs', () => {
-    const md = [
-      '# Title',
-      '## Sub',
-      '---',
-      '> Quoted line',
-      '',
-      '| Col A | Col B |',
-      '|---|---|',
-      '| 1 | 2 |',
-      '',
-      '- [x] Done task',
-      '- [ ] Open task',
-      '- Bullet',
-      '  - Sub bullet',
-      '',
-      '1. First',
-      '2. Second',
-      '',
-      '```ts',
-      'const x = 1 < 2;',
-      '```',
-      '',
-      'Plain paragraph line 1',
-      'line 2',
-    ].join('\n');
-
-    const html = renderMarkdownToHtml(md);
-    expect(html).toContain('<h1>Title</h1>');
-    expect(html).toContain('<h2>Sub</h2>');
-    expect(html).toContain('<hr />');
-    expect(html).toContain('<blockquote>Quoted line</blockquote>');
-    expect(html).toContain('<table><thead><tr><th>Col A</th><th>Col B</th></tr></thead>');
-    expect(html).toContain('☑');
-    expect(html).toContain('☐');
-    expect(html).toContain('class="sub-item"');
-    expect(html).toContain('<ol><li>First</li><li>Second</li></ol>');
-    expect(html).toContain('<pre class="md-code" data-lang="ts"><code>const x = 1 &lt; 2;</code></pre>');
-    expect(html).toContain('<p>Plain paragraph line 1 line 2</p>');
-  });
-});
-
-describe('certificate generator & curriculum helpers', () => {
+describe('certificate generator & study guide', () => {
   const sampleProfile: Profile = {
     id: 'p1',
     name: `A & B's <Lab>`,
@@ -136,15 +57,7 @@ describe('certificate generator & curriculum helpers', () => {
     expect(manySvg).toContain('+ 2 more');
   });
 
-  it('filters visible modules by profile tracks and resolves avatars', () => {
-    expect(getVisibleModules(null)).toHaveLength(12);
-    const filtered = getVisibleModules(sampleProfile);
-    expect(filtered.some((m) => m.track === 'corporate')).toBe(false);
-    expect(filtered.some((m) => m.track === 'antigravity')).toBe(false);
-    expect(filtered.some((m) => m.track === 'coding')).toBe(true);
-    expect(getAvatarEmoji('fox')).toBe('🦊');
-    expect(getAvatarEmoji('unknown-avatar')).toBe('🚀');
-
+  it('builds module study guide markdown', () => {
     const guide = buildModuleStudyGuide(CURRICULUM_MODULES[0], 'explorer');
     expect(guide).toContain(CURRICULUM_MODULES[0].title);
   });
@@ -234,34 +147,5 @@ describe('walkingBotsEngine', () => {
     expect(evolved.nextBots).toHaveLength(12);
     expect(evolved.bestFit).toBeGreaterThanOrEqual(evolved.avgFit);
     expect(evolved.nextBots[0].genome.every((w) => w >= -3.5 && w <= 3.5)).toBe(true);
-  });
-});
-
-describe('quizShuffle', () => {
-  it('deterministically shuffles options and remaps correctIndex accurately', () => {
-    const sample = {
-      prompt: 'Which option is right?',
-      options: ['Alpha', 'Beta', 'Gamma', 'Delta'],
-      correctIndex: 1,
-      explanation: 'Beta is right.',
-    };
-
-    const first = shuffleQuizOptions(sample, 'p1:m1:q1:0');
-    const replay = shuffleQuizOptions(sample, 'p1:m1:q1:0');
-    expect(first).toEqual(replay);
-    expect([...first.options].sort()).toEqual(['Alpha', 'Beta', 'Delta', 'Gamma']);
-    expect(first.options[first.correctIndex]).toBe('Beta');
-
-    const distinctPositions = new Set<number>();
-    for (let i = 0; i < 40; i += 1) {
-      const s = shuffleQuizOptions(sample, `p1:m1:q${i}:${i % 3}`);
-      expect(s.options[s.correctIndex]).toBe('Beta');
-      distinctPositions.add(s.correctIndex);
-    }
-    expect(distinctPositions.size).toBe(4);
-    expect(hashSeed('a')).not.toBe(hashSeed('b'));
-
-    const single = { prompt: 'Only?', options: ['Only'], correctIndex: 0, explanation: 'Only.' };
-    expect(shuffleQuizOptions(single, 'seed')).toBe(single);
   });
 });

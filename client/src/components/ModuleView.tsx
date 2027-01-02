@@ -1,38 +1,41 @@
 import { useState } from 'react';
 import {
+  MODULE_REFERENCES,
+  type ModuleDefinition,
+  type ModuleProgressState,
+  type Profile,
+  type ReadingLevel,
+} from '@learn-about-ai/shared';
+import {
   AlertTriangle,
   ArrowLeft,
   ArrowRight,
   CheckCircle2,
   Download,
   FlaskConical,
-  GraduationCap,
   Printer,
 } from 'lucide-react';
 import { api } from '../api/client';
-import { MODULE_REFERENCES } from '../data/references';
 import {
   buildModuleStudyGuide,
   openPrintableHandout,
   triggerFileDownload,
 } from '../data/resources';
-import type {
-  ModuleDefinition,
-  ModuleProgressState,
-  Profile,
-  ReadingLevel,
-} from '../types/curriculum';
+import type { ModuleRoutePane } from '../hooks/useHashRoute';
 import { LabHost } from './labs/LabHost';
 import { LessonSectionCard } from './LessonSectionCard';
 import { ModuleReferencesAside } from './ModuleReferencesAside';
+import { ModuleStepper } from './ModuleStepper';
 import { QuizPanel } from './QuizPanel';
 import { RichInline } from './RichText';
 
 interface ModuleViewProps {
   profile: Profile;
   module: ModuleDefinition;
+  routePane?: ModuleRoutePane;
   completedSectionIds: string[];
   moduleState: ModuleProgressState | undefined;
+  onSelectPane?: (pane: ModuleRoutePane) => void;
   onBack: () => void;
   onChangeReadingLevel: (level: ReadingLevel) => void;
   onProgressUpdated: (
@@ -45,10 +48,17 @@ interface ModuleViewProps {
 
 type ActivePane = { type: 'section'; index: number } | { type: 'lab' } | { type: 'quiz' };
 
-function getInitialPane(
+function resolveActivePane(
   sections: ModuleDefinition['sections'],
-  pendingReviews: string[]
+  pendingReviews: string[],
+  routePane?: ModuleRoutePane
 ): ActivePane {
+  if (routePane?.type === 'lab') return { type: 'lab' };
+  if (routePane?.type === 'quiz') return { type: 'quiz' };
+  if (routePane?.type === 'section') {
+    const idx = sections.findIndex((s) => s.id === routePane.sectionId);
+    if (idx >= 0) return { type: 'section', index: idx };
+  }
   if (pendingReviews.length > 0) {
     const idx = sections.findIndex((s) => s.id === pendingReviews[0]);
     return { type: 'section', index: idx >= 0 ? idx : 0 };
@@ -59,8 +69,10 @@ function getInitialPane(
 export function ModuleView({
   profile,
   module,
+  routePane,
   completedSectionIds,
   moduleState,
+  onSelectPane,
   onBack,
   onChangeReadingLevel,
   onProgressUpdated,
@@ -68,15 +80,29 @@ export function ModuleView({
 }: ModuleViewProps) {
   const pendingReviews = moduleState?.pendingReviewSections ?? [];
   const [trackedModuleId, setTrackedModuleId] = useState(module.id);
-  const [pane, setPane] = useState<ActivePane>(() => getInitialPane(module.sections, pendingReviews));
+  const [localPane, setLocalPane] = useState<ActivePane>(() =>
+    resolveActivePane(module.sections, pendingReviews, routePane)
+  );
   const [savingSection, setSavingSection] = useState(false);
   const [sectionError, setSectionError] = useState<string | null>(null);
 
   if (trackedModuleId !== module.id) {
     setTrackedModuleId(module.id);
     setSectionError(null);
-    setPane(getInitialPane(module.sections, pendingReviews));
+    setLocalPane(resolveActivePane(module.sections, pendingReviews, routePane));
   }
+
+  const pane = onSelectPane
+    ? resolveActivePane(module.sections, pendingReviews, routePane)
+    : localPane;
+
+  const setPane = (next: ModuleRoutePane) => {
+    if (onSelectPane) {
+      onSelectPane(next);
+    } else {
+      setLocalPane(resolveActivePane(module.sections, pendingReviews, next));
+    }
+  };
 
   const handleMarkSection = async (sectionId: string, advance: boolean) => {
     setSavingSection(true);
@@ -84,23 +110,19 @@ export function ModuleView({
     try {
       const res = await api.completeSection(profile.id, module.id, sectionId);
       onProgressUpdated(module.id, res.completedSections, res.moduleState);
-
       if (advance && pane.type === 'section') {
         const remainingPending = res.moduleState?.pendingReviewSections ?? [];
         if (pendingReviews.includes(sectionId)) {
-          if (remainingPending.length > 0) {
-            const nextIdx = module.sections.findIndex((s) => s.id === remainingPending[0]);
-            if (nextIdx >= 0) {
-              setPane({ type: 'section', index: nextIdx });
-              return;
-            }
-          }
-          setPane({ type: 'quiz' });
+          setPane(
+            remainingPending.length > 0
+              ? { type: 'section', sectionId: remainingPending[0] }
+              : { type: 'quiz' }
+          );
           return;
         }
         setPane(
           pane.index < module.sections.length - 1
-            ? { type: 'section', index: pane.index + 1 }
+            ? { type: 'section', sectionId: module.sections[pane.index + 1].id }
             : { type: 'lab' }
         );
       }
@@ -112,9 +134,8 @@ export function ModuleView({
   };
 
   const jumpToSectionById = (sectionId: string) => {
-    const idx = module.sections.findIndex((s) => s.id === sectionId);
-    if (idx >= 0) {
-      setPane({ type: 'section', index: idx });
+    if (module.sections.some((s) => s.id === sectionId)) {
+      setPane({ type: 'section', sectionId });
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };
@@ -190,46 +211,14 @@ export function ModuleView({
         <p><RichInline text={module.subtitle} /></p>
       </header>
 
-      <nav className="module-stepper" aria-label="Module sections, lab, and quiz">
-        {module.sections.map((sec, idx) => {
-          const done = completedSectionIds.includes(sec.id);
-          const flagged = pendingReviews.includes(sec.id);
-          const active = pane.type === 'section' && pane.index === idx;
-          return (
-            <button
-              key={sec.id}
-              type="button"
-              className={`step-tab ${active ? 'active' : ''} ${flagged ? 'flagged' : done ? 'done' : ''}`}
-              onClick={() => setPane({ type: 'section', index: idx })}
-            >
-              <span className="step-num">{flagged ? '!' : done ? '✓' : idx + 1}</span>
-              <span className="step-label">{sec.title}</span>
-            </button>
-          );
-        })}
-
-        <button
-          type="button"
-          className={`step-tab lab-tab ${pane.type === 'lab' ? 'active' : ''}`}
-          onClick={() => setPane({ type: 'lab' })}
-        >
-          <FlaskConical size={15} />
-          <span className="step-label">Interactive Lab</span>
-        </button>
-
-        <button
-          type="button"
-          className={`step-tab quiz-tab ${pane.type === 'quiz' ? 'active' : ''} ${
-            pendingReviews.length > 0 ? 'flagged' : moduleState?.mastered ? 'done' : ''
-          }`}
-          onClick={() => setPane({ type: 'quiz' })}
-        >
-          <GraduationCap size={15} />
-          <span className="step-label">
-            Mastery Quiz {pendingReviews.length > 0 ? '(Review First)' : ''}
-          </span>
-        </button>
-      </nav>
+      <ModuleStepper
+        sections={module.sections}
+        completedSectionIds={completedSectionIds}
+        pendingReviews={pendingReviews}
+        mastered={Boolean(moduleState?.mastered)}
+        activePane={pane}
+        onSelectPane={setPane}
+      />
 
       {pane.type === 'section' && currentSection && (
         <LessonSectionCard
@@ -241,7 +230,10 @@ export function ModuleView({
           isCompleted={completedSectionIds.includes(currentSection.id)}
           saving={savingSection}
           error={sectionError}
-          onPrevious={() => setPane({ type: 'section', index: Math.max(0, pane.index - 1) })}
+          onPrevious={() => {
+            const prevIdx = Math.max(0, pane.index - 1);
+            setPane({ type: 'section', sectionId: module.sections[prevIdx].id });
+          }}
           onCompleteAndAdvance={() => handleMarkSection(currentSection.id, true)}
         />
       )}

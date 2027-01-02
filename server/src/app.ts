@@ -4,6 +4,8 @@ import type { DatabaseSync } from 'node:sqlite';
 import express, { type Express, type NextFunction, type Request, type Response } from 'express';
 import { createPinSessionManager, type PinSessionManager } from './auth/pinSession.js';
 import { getLlmStatus } from './llm/provider.js';
+import { createProfilesRepo } from './repositories/profilesRepo.js';
+import { createProgressRepo } from './repositories/progressRepo.js';
 import { createProfilesRouter, type PinRateLimiter } from './routes/profiles.js';
 import { createProgressRouter } from './routes/progress.js';
 
@@ -56,8 +58,11 @@ export function createApp(db: DatabaseSync, options: CreateAppOptions = {}): Exp
     });
   });
 
-  app.use('/api/profiles', createProfilesRouter(db, options.pinRateLimiter, sessions));
-  app.use('/api/progress', createProgressRouter(db, sessions));
+  const profilesRepo = createProfilesRepo(db);
+  const progressRepo = createProgressRepo(db);
+
+  app.use('/api/profiles', createProfilesRouter(profilesRepo, options.pinRateLimiter, sessions));
+  app.use('/api/progress', createProgressRouter(db, profilesRepo, progressRepo, sessions));
 
   if (options.clientDistPath && fs.existsSync(options.clientDistPath)) {
     const distPath = options.clientDistPath;

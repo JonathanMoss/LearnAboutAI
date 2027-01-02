@@ -1,8 +1,9 @@
 import type { AddressInfo } from 'node:net';
+import { getActiveQuizQuestions, MODULE_MAP } from '@learn-about-ai/shared';
 import { afterEach, describe, expect, it } from 'vitest';
 import { createApp } from '../app.js';
 import { createDatabase } from '../db.js';
-import { safeJsonArray, validateQuizPayload } from './progress.js';
+import { safeJsonArray } from './progress.js';
 
 async function startTestServer() {
   const db = createDatabase(':memory:');
@@ -21,50 +22,26 @@ async function startTestServer() {
   };
 }
 
-describe('progress pure validation helpers', () => {
+function buildModuleAnswers(
+  moduleId: string,
+  variant: 'primary' | 'retry',
+  wrongIndices: number[] = []
+): Record<string, number> {
+  const mod = MODULE_MAP[moduleId];
+  const questions = getActiveQuizQuestions(mod, variant);
+  const answers: Record<string, number> = {};
+  questions.forEach((q, idx) => {
+    answers[q.id] = wrongIndices.includes(idx) ? (q.correctIndex + 1) % 4 : q.correctIndex;
+  });
+  return answers;
+}
+
+describe('progress pure helper', () => {
   it('safely parses JSON string arrays', () => {
     expect(safeJsonArray(null)).toEqual([]);
     expect(safeJsonArray('invalid')).toEqual([]);
     expect(safeJsonArray('{"a":1}')).toEqual([]);
     expect(safeJsonArray('["s1", 42, "s2"]')).toEqual(['s1', 's2']);
-  });
-
-  it('rejects malformed or unbounded quiz submissions and empty missedSections on fail', () => {
-    expect(validateQuizPayload(null).ok).toBe(false);
-    expect(validateQuizPayload({ moduleId: '', score: 5, total: 5 }).ok).toBe(false);
-    expect(validateQuizPayload({ moduleId: 'm1', score: -1, total: 5 }).ok).toBe(false);
-    expect(validateQuizPayload({ moduleId: 'm1', score: 6, total: 5 }).ok).toBe(false);
-    expect(validateQuizPayload({ moduleId: 'm1', score: 5, total: 0 }).ok).toBe(false);
-    expect(validateQuizPayload({ moduleId: 'x'.repeat(65), score: 5, total: 5 }).ok).toBe(false);
-    expect(
-      validateQuizPayload({
-        moduleId: 'm1',
-        score: 3,
-        total: 5,
-        missedSections: [],
-        missedQuestionIds: [],
-      }).ok
-    ).toBe(false);
-    expect(
-      validateQuizPayload({
-        moduleId: 'm1',
-        score: 3,
-        total: 5,
-        missedSections: Array.from({ length: 51 }, (_, i) => `s${i}`),
-      }).ok
-    ).toBe(false);
-
-    const ok = validateQuizPayload({
-      moduleId: 'm1',
-      score: 4,
-      total: 5,
-      missedSections: ['m1-s1', 'm1-s1'],
-      missedQuestionIds: ['m1-q1'],
-    });
-    expect(ok.ok).toBe(true);
-    if (ok.ok) {
-      expect(ok.data.missedSections).toEqual(['m1-s1']);
-    }
   });
 });
 
@@ -78,10 +55,9 @@ describe('/api/progress integration', () => {
     }
   });
 
-  it('enforces section tracking, 409 remediation lock, review unlock, mastery, and cascade delete', async () => {
+  it('validates curriculum IDs, grades quizzes server-side, enforces 409 lock, and awards mastery', async () => {
     ctx = await startTestServer();
 
-    // 404 on unknown profile
     expect((await fetch(`${ctx.baseUrl}/api/progress/nope`)).status).toBe(404);
     expect(
       (
@@ -97,12 +73,11 @@ describe('/api/progress integration', () => {
         await fetch(`${ctx.baseUrl}/api/progress/nope/quiz`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ moduleId: 'm1', score: 5, total: 5 }),
+          body: JSON.stringify({ moduleId: 'm1', answers: buildModuleAnswers('m1', 'primary') }),
         })
       ).status
     ).toBe(404);
 
-    // Create profile
     const pRes = await fetch(`${ctx.baseUrl}/api/profiles`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -110,15 +85,15 @@ describe('/api/progress integration', () => {
     });
     const { profile } = (await pRes.json()) as { profile: { id: string } };
 
-    // Bad section payload
+    // Reject unknown module/section IDs
     const badSec = await fetch(`${ctx.baseUrl}/api/progress/${profile.id}/section`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ moduleId: 'm1', sectionId: '' }),
+      body: JSON.stringify({ moduleId: 'm1', sectionId: 'not-real' }),
     });
     expect(badSec.status).toBe(400);
 
-    // Complete a section
+    // Complete a valid section
     const sec1 = await fetch(`${ctx.baseUrl}/api/progress/${profile.id}/section`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -131,51 +106,47 @@ describe('/api/progress integration', () => {
       moduleState: null,
     });
 
-    // Reject failing quiz without missedSections
-    const bypassAttempt = await fetch(`${ctx.baseUrl}/api/progress/${profile.id}/quiz`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        moduleId: 'm1',
-        score: 3,
-        total: 5,
-        missedSections: [],
-        missedQuestionIds: [],
-      }),
-    });
-    expect(bypassAttempt.status).toBe(400);
-
-    // Submit failing quiz -> sets pendingReviewSections
-    const failQuiz = await fetch(`${ctx.baseUrl}/api/progress/${profile.id}/quiz`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        moduleId: 'm1',
-        score: 3,
-        total: 5,
-        missedSections: ['m1-s1', 'm1-s2'],
-        missedQuestionIds: ['m1-q1', 'm1-q2'],
-      }),
-    });
-    expect(failQuiz.status).toBe(200);
-    const failBody = (await failQuiz.json()) as {
-      passed: boolean;
-      moduleState: { pendingReviewSections: string[]; mastered: boolean; bestScore: number };
-    };
-    expect(failBody.passed).toBe(false);
-    expect(failBody.moduleState.mastered).toBe(false);
-    expect(failBody.moduleState.bestScore).toBe(3);
-    expect(failBody.moduleState.pendingReviewSections).toEqual(['m1-s1', 'm1-s2']);
-
-    // Retry before reviewing -> 409 Conflict
-    const lockedRetry = await fetch(`${ctx.baseUrl}/api/progress/${profile.id}/quiz`, {
+    // Reject client-forged score payload without answers map
+    const forged = await fetch(`${ctx.baseUrl}/api/progress/${profile.id}/quiz`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ moduleId: 'm1', score: 5, total: 5 }),
     });
+    expect(forged.status).toBe(400);
+
+    // Submit failing primary answers -> server grades and sets pendingReviewSections
+    const failQuiz = await fetch(`${ctx.baseUrl}/api/progress/${profile.id}/quiz`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ moduleId: 'm1', answers: buildModuleAnswers('m1', 'primary', [0, 1]) }),
+    });
+    expect(failQuiz.status).toBe(200);
+    const failBody = (await failQuiz.json()) as {
+      passed: boolean;
+      score: number;
+      total: number;
+      variant: string;
+      details: Array<{ correct: boolean }>;
+      moduleState: { pendingReviewSections: string[]; mastered: boolean; bestScore: number };
+    };
+    expect(failBody.passed).toBe(false);
+    expect(failBody.score).toBe(3);
+    expect(failBody.total).toBe(5);
+    expect(failBody.variant).toBe('primary');
+    expect(failBody.details.filter((d) => !d.correct)).toHaveLength(2);
+    expect(failBody.moduleState.mastered).toBe(false);
+    expect(failBody.moduleState.bestScore).toBe(3);
+    expect(failBody.moduleState.pendingReviewSections).toEqual(['m1-s1', 'm1-s2']);
+
+    // Retry before reviewing -> 409 Conflict inside transaction
+    const lockedRetry = await fetch(`${ctx.baseUrl}/api/progress/${profile.id}/quiz`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ moduleId: 'm1', answers: buildModuleAnswers('m1', 'retry') }),
+    });
     expect(lockedRetry.status).toBe(409);
 
-    // Confirm review of first flagged section -> 1 remains
+    // Review flagged sections sequentially
     const review1 = await fetch(`${ctx.baseUrl}/api/progress/${profile.id}/section`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -184,7 +155,6 @@ describe('/api/progress integration', () => {
     const review1Body = (await review1.json()) as { moduleState: { pendingReviewSections: string[] } };
     expect(review1Body.moduleState.pendingReviewSections).toEqual(['m1-s2']);
 
-    // Confirm review of second flagged section -> lock cleared
     const review2 = await fetch(`${ctx.baseUrl}/api/progress/${profile.id}/section`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -193,29 +163,24 @@ describe('/api/progress integration', () => {
     const review2Body = (await review2.json()) as { moduleState: { pendingReviewSections: string[] } };
     expect(review2Body.moduleState.pendingReviewSections).toEqual([]);
 
-    // Pass quiz -> mastered!
+    // Pass retry variant -> server grades and awards mastery
     const passQuiz = await fetch(`${ctx.baseUrl}/api/progress/${profile.id}/quiz`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        moduleId: 'm1',
-        score: 5,
-        total: 5,
-        missedSections: [],
-        missedQuestionIds: [],
-      }),
+      body: JSON.stringify({ moduleId: 'm1', answers: buildModuleAnswers('m1', 'retry') }),
     });
     expect(passQuiz.status).toBe(200);
     const passBody = (await passQuiz.json()) as {
       passed: boolean;
+      variant: string;
       moduleState: { mastered: boolean; bestScore: number; attempts: number };
     };
     expect(passBody.passed).toBe(true);
+    expect(passBody.variant).toBe('retry');
     expect(passBody.moduleState.mastered).toBe(true);
     expect(passBody.moduleState.bestScore).toBe(5);
     expect(passBody.moduleState.attempts).toBe(2);
 
-    // Snapshot reflects sections, modules, and attempts
     const snapRes = await fetch(`${ctx.baseUrl}/api/progress/${profile.id}`);
     expect(snapRes.status).toBe(200);
     const snap = (await snapRes.json()) as {
@@ -252,7 +217,7 @@ describe('/api/progress integration', () => {
         await fetch(`${ctx.baseUrl}/api/progress/${profile.id}/quiz`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ moduleId: 'm1', score: 5, total: 5 }),
+          body: JSON.stringify({ moduleId: 'm1', answers: buildModuleAnswers('m1', 'primary') }),
         })
       ).status
     ).toBe(401);

@@ -1,4 +1,4 @@
-import type { ModuleDefinition } from '../../types/curriculum';
+import type { ModuleDefinition } from '../../types/curriculum.js';
 
 export const LLM_AND_LOCAL_MODULES: ModuleDefinition[] = [
   {

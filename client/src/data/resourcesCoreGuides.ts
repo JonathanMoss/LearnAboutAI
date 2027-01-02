@@ -1,4 +1,4 @@
-import { CURRICULUM_VERIFIED_DATE } from './references.ts';
+import { CURRICULUM_VERIFIED_DATE } from '@learn-about-ai/shared';
 import type { DownloadableResource } from './resources.ts';
 
 export const CORE_DOWNLOADABLE_RESOURCES: DownloadableResource[] = [

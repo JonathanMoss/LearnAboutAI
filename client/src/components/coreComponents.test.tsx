@@ -3,9 +3,14 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { api } from '../api/client';
 import { App } from '../App';
-import { CURRICULUM_MODULES } from '../data/curriculum';
-import type { ModuleProgressState, Profile, ProgressSnapshot } from '../types/curriculum';
-import { stripRichInlineSyntax } from '../utils/richInlineParser';
+import {
+  CURRICULUM_MODULES,
+  getActiveQuizQuestions,
+  type ModuleProgressState,
+  type Profile,
+  type ProgressSnapshot,
+  stripRichInlineSyntax,
+} from '@learn-about-ai/shared';
 import { ModalDialog } from './ModalDialog';
 import { ModuleView } from './ModuleView';
 import { ProfilePicker } from './ProfilePicker';
@@ -43,6 +48,8 @@ const EMPTY_PROGRESS: ProgressSnapshot = {
 afterEach(() => {
   vi.restoreAllMocks();
   localStorage.clear();
+  sessionStorage.clear();
+  window.location.hash = '';
 });
 
 describe('RichText & ModalDialog', () => {
@@ -276,7 +283,23 @@ describe('ModuleView, QuizPanel, SkillTree & ResourcesHub', () => {
 
     vi.spyOn(api, 'submitQuiz')
       .mockRejectedValueOnce(new Error('Submit failed'))
-      .mockResolvedValueOnce({ passed: false, moduleState: failedState });
+      .mockResolvedValueOnce({
+        passed: false,
+        score: 0,
+        total: mod.quiz.length,
+        variant: 'primary',
+        details: mod.quiz.map((q) => ({
+          questionId: q.id,
+          sectionId: q.sectionId,
+          sectionTitle: mod.sections.find((s) => s.id === q.sectionId)?.title ?? 'Section',
+          prompt: q.prompt,
+          selectedIndex: (q.correctIndex + 1) % 4,
+          correctIndex: q.correctIndex,
+          correct: false,
+          explanation: q.explanation,
+        })),
+        moduleState: failedState,
+      });
 
     const { rerender } = render(
       <QuizPanel
@@ -328,7 +351,24 @@ describe('ModuleView, QuizPanel, SkillTree & ResourcesHub', () => {
     // Unlocked retry quiz -> pass all -> Practice Again & Back to Skill Tree
     const unlockedState: ModuleProgressState = { ...failedState, pendingReviewSections: [] };
     const passedState: ModuleProgressState = { ...unlockedState, mastered: true, bestScore: mod.quiz.length, attempts: 2 };
-    vi.spyOn(api, 'submitQuiz').mockResolvedValue({ passed: true, moduleState: passedState });
+    const retryQuestions = getActiveQuizQuestions(mod, 'retry');
+    vi.spyOn(api, 'submitQuiz').mockResolvedValue({
+      passed: true,
+      score: mod.quiz.length,
+      total: mod.quiz.length,
+      variant: 'retry',
+      details: retryQuestions.map((q) => ({
+        questionId: q.id,
+        sectionId: q.sectionId,
+        sectionTitle: mod.sections.find((s) => s.id === q.sectionId)?.title ?? 'Section',
+        prompt: q.prompt,
+        selectedIndex: q.correctIndex,
+        correctIndex: q.correctIndex,
+        correct: true,
+        explanation: q.explanation,
+      })),
+      moduleState: passedState,
+    });
 
     rerender(
       <QuizPanel
@@ -457,10 +497,15 @@ describe('App end-to-end component integration', () => {
 
     await user.click(screen.getByRole('button', { name: /Continue: 1\./i }));
     expect(screen.getByText(CURRICULUM_MODULES[0].title)).toBeInTheDocument();
+    expect(window.location.hash).toBe('#/module/m1');
+    await user.click(screen.getByRole('button', { name: /Interactive Lab/i }));
+    expect(window.location.hash).toBe('#/module/m1/lab');
     await user.click(screen.getByRole('button', { name: /LearnAboutAI/i }));
     expect(screen.getByText(/Welcome back, Alex!/i)).toBeInTheDocument();
+    expect(window.location.hash).toBe('#/tree');
 
     await user.click(screen.getByRole('button', { name: /Alex/i }));
     expect(screen.getByText(/Who's learning AI today\?/i)).toBeInTheDocument();
+    expect(window.location.hash).toBe('#/');
   });
 });

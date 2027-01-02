@@ -1,4 +1,11 @@
-import type { ModuleProgressState, Profile, ProgressSnapshot, ReadingLevel } from '../types/curriculum';
+import type {
+  Profile,
+  ProgressSnapshot,
+  QuizSubmissionRequest,
+  QuizSubmissionResponse,
+  ReadingLevel,
+  SectionCompleteResponse,
+} from '@learn-about-ai/shared';
 
 const REQUEST_TIMEOUT_MS = 10_000;
 
@@ -95,11 +102,7 @@ export const api = {
     profileId: string,
     moduleId: string,
     sectionId: string
-  ): Promise<{
-    moduleId: string;
-    completedSections: string[];
-    moduleState: ModuleProgressState | null;
-  }> {
+  ): Promise<SectionCompleteResponse> {
     return requestJson(`/api/progress/${encodeURIComponent(profileId)}/section`, {
       method: 'POST',
       body: JSON.stringify({ moduleId, sectionId }),
@@ -108,17 +111,8 @@ export const api = {
 
   async submitQuiz(
     profileId: string,
-    payload: {
-      moduleId: string;
-      score: number;
-      total: number;
-      missedSections: string[];
-      missedQuestionIds: string[];
-    }
-  ): Promise<{
-    passed: boolean;
-    moduleState: ModuleProgressState;
-  }> {
+    payload: QuizSubmissionRequest
+  ): Promise<QuizSubmissionResponse> {
     return requestJson(`/api/progress/${encodeURIComponent(profileId)}/quiz`, {
       method: 'POST',
       body: JSON.stringify(payload),

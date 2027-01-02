@@ -1,4 +1,8 @@
-import type { QuizQuestionVariant } from '../types/curriculum.ts';
+import type { QuizQuestionVariant } from '../types/curriculum.js';
+
+export type ShuffledQuizQuestion<T extends QuizQuestionVariant> = T & {
+  optionOrder: number[];
+};
 
 /**
  * Computes an unsigned 32-bit FNV-1a hash for deterministic per-attempt shuffling.
@@ -23,11 +27,20 @@ function createMulberry32(initialSeed: number): () => number {
 }
 
 /**
- * Deterministically Fisher-Yates shuffles a quiz question's options and remaps correctIndex.
+ * Deterministically Fisher-Yates shuffles a quiz question's options, remaps correctIndex,
+ * and returns optionOrder mapping displayed index -> original option index.
  */
-export function shuffleQuizOptions<T extends QuizQuestionVariant>(question: T, seedKey: string): T {
+export function shuffleQuizOptions<T extends QuizQuestionVariant>(
+  question: T,
+  seedKey: string
+): ShuffledQuizQuestion<T> {
   const count = question.options.length;
-  if (count <= 1) return question;
+  if (count <= 1) {
+    return {
+      ...question,
+      optionOrder: Array.from({ length: count }, (_, idx) => idx),
+    };
+  }
 
   const rng = createMulberry32(hashSeed(seedKey));
   const order = Array.from({ length: count }, (_, idx) => idx);
@@ -45,5 +58,6 @@ export function shuffleQuizOptions<T extends QuizQuestionVariant>(question: T, s
     ...question,
     options: nextOptions,
     correctIndex: nextCorrectIndex,
+    optionOrder: order,
   };
 }

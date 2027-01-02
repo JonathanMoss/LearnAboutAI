@@ -1,4 +1,4 @@
-import type { ModuleDefinition } from '../../types/curriculum';
+import type { ModuleDefinition } from '../../types/curriculum.js';
 
 export const APPLIED_TRACK_MODULES: ModuleDefinition[] = [
   {

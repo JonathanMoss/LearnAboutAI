@@ -1,12 +1,12 @@
 import { ArrowLeft, Award, Download, FileText, Printer, ShieldCheck } from 'lucide-react';
-import { getVisibleModules } from '../data/curriculum';
+import { getVisibleModules } from '@learn-about-ai/shared';
 import {
   buildMasteryCertificateSvg,
   DOWNLOADABLE_RESOURCES,
   openPrintableHandout,
   triggerFileDownload,
 } from '../data/resources';
-import type { Profile, ProgressSnapshot } from '../types/curriculum';
+import type { Profile, ProgressSnapshot } from '@learn-about-ai/shared';
 import { RichInline } from './RichText';
 
 interface ResourcesHubProps {

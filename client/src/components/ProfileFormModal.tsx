@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { Trash2 } from 'lucide-react';
 import { api } from '../api/client';
-import { AVATAR_OPTIONS, PROFILE_COLORS } from '../data/curriculum';
-import type { Profile, ReadingLevel } from '../types/curriculum';
+import { AVATAR_OPTIONS, PROFILE_COLORS } from '@learn-about-ai/shared';
+import type { Profile, ReadingLevel } from '@learn-about-ai/shared';
 import { ModalDialog } from './ModalDialog';
 
 export const LEVEL_META: Record<ReadingLevel, { label: string; hint: string }> = {

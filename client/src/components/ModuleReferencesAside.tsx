@@ -1,6 +1,6 @@
 import { ExternalLink, ShieldCheck } from 'lucide-react';
-import { CURRICULUM_VERIFIED_DATE } from '../data/references';
-import type { ReferenceLink } from '../types/curriculum';
+import { CURRICULUM_VERIFIED_DATE } from '@learn-about-ai/shared';
+import type { ReferenceLink } from '@learn-about-ai/shared';
 
 export function ModuleReferencesAside({ references }: { references: ReferenceLink[] }) {
   if (references.length === 0) return null;
