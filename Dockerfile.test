@@ -1,5 +1,5 @@
 # Containerized QA & E2E targets (never run tests or linters on host bare metal)
-FROM node:24.24.0-slim AS checks
+FROM node:26.15.1-slim AS checks
 WORKDIR /app
 
 COPY package.json package-lock.json biome.json ./

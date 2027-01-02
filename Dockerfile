@@ -1,5 +1,5 @@
 # Stage 1: Build shared curriculum, types & unified Markdown AST package
-FROM node:24.24.0-slim AS shared-builder
+FROM node:26.15.1-slim AS shared-builder
 WORKDIR /app
 COPY package.json package-lock.json ./
 COPY packages/shared/package.json ./packages/shared/
@@ -10,7 +10,7 @@ COPY packages/shared/ ./packages/shared/
 RUN npm --workspace=@learn-about-ai/shared run build
 
 # Stage 2: Build React + Vite frontend
-FROM node:24.24.0-slim AS client-builder
+FROM node:26.15.1-slim AS client-builder
 WORKDIR /app
 COPY package.json package-lock.json ./
 COPY packages/shared/package.json ./packages/shared/
@@ -22,7 +22,7 @@ COPY client/ ./client/
 RUN npm --workspace=client run verify && npm --workspace=client run build
 
 # Stage 3: Build Express TypeScript backend
-FROM node:24.24.0-slim AS server-builder
+FROM node:26.15.1-slim AS server-builder
 WORKDIR /app
 COPY package.json package-lock.json ./
 COPY packages/shared/package.json ./packages/shared/
@@ -34,7 +34,7 @@ COPY server/ ./server/
 RUN npm --workspace=server run build
 
 # Stage 4: Minimal production runtime
-FROM node:24.24.0-slim AS runtime
+FROM node:26.15.1-slim AS runtime
 WORKDIR /app
 ENV NODE_ENV=production
 ENV PORT=3000
