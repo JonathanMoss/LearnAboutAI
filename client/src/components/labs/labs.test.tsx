@@ -1,8 +1,8 @@
-import { StrictMode } from 'react';
+import type { LabType } from '@learn-about-ai/shared';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { StrictMode } from 'react';
 import { describe, expect, it } from 'vitest';
-import type { LabType } from '@learn-about-ai/shared';
 import { LabHost } from './LabHost';
 import { LlmStudioLab } from './LlmStudioLab';
 
@@ -73,7 +73,17 @@ describe('Interactive Labs Suite', () => {
 
     const canvas = container.querySelector('canvas')!;
     canvas.getBoundingClientRect = () =>
-      ({ left: 0, top: 0, width: 480, height: 320, right: 480, bottom: 320, x: 0, y: 0, toJSON: () => ({}) }) as DOMRect;
+      ({
+        left: 0,
+        top: 0,
+        width: 480,
+        height: 320,
+        right: 480,
+        bottom: 320,
+        x: 0,
+        y: 0,
+        toJSON: () => ({}),
+      }) as DOMRect;
     fireEvent.pointerDown(canvas, { clientX: 120, clientY: 120 });
     await user.click(screen.getByRole('button', { name: /Amber/i }));
     fireEvent.pointerDown(canvas, { clientX: 300, clientY: 200 });
@@ -97,7 +107,17 @@ describe('Interactive Labs Suite', () => {
 
     const canvas = container.querySelector('canvas')!;
     canvas.getBoundingClientRect = () =>
-      ({ left: 0, top: 0, width: 550, height: 405, right: 550, bottom: 405, x: 0, y: 0, toJSON: () => ({}) }) as DOMRect;
+      ({
+        left: 0,
+        top: 0,
+        width: 550,
+        height: 405,
+        right: 550,
+        bottom: 405,
+        x: 0,
+        y: 0,
+        toJSON: () => ({}),
+      }) as DOMRect;
     for (const label of [/🧱 Wall/i, /⚡ Trap/i, /🧀 Cheese/i, /🚩 Start/i, /🧹 Erase/i]) {
       await user.click(screen.getByRole('button', { name: label }));
       fireEvent.pointerDown(canvas, { clientX: 120, clientY: 120 });
@@ -143,7 +163,9 @@ describe('Interactive Labs Suite', () => {
     // Self-Attention Spotlight tab
     await user.click(screen.getByRole('button', { name: /Self-Attention Spotlight/i }));
     expect(screen.getByText('QUERY')).toBeInTheDocument();
-    const attnButtons = screen.getAllByRole('button').filter((b) => b.className.includes('chip-btn'));
+    const attnButtons = screen
+      .getAllByRole('button')
+      .filter((b) => b.className.includes('chip-btn'));
     for (const b of attnButtons.slice(3)) {
       await user.click(b);
     }
@@ -281,7 +303,9 @@ describe('Interactive Labs Suite', () => {
     await user.click(screen.getByRole('button', { name: /SELECT id, name/i }));
     await user.click(screen.getByRole('button', { name: /expect\(true\)\.toBe\(true\)/i }));
 
-    const specTab = screen.getAllByRole('button').find((b) => /Vibe|Spec/i.test(b.textContent ?? ''));
+    const specTab = screen
+      .getAllByRole('button')
+      .find((b) => /Vibe|Spec/i.test(b.textContent ?? ''));
     if (specTab) await user.click(specTab);
     for (const b of screen.getAllByRole('button')) {
       if (/Vague|Spec-First/i.test(b.textContent ?? '')) fireEvent.click(b);
@@ -310,7 +334,8 @@ describe('Interactive Labs Suite', () => {
 
     await user.click(screen.getByRole('button', { name: /Family Game Blueprint/i }));
     for (const btn of screen.getAllByRole('button')) {
-      if (/Platformer|Space|Puzzle|Godot|HTML5|Copy/i.test(btn.textContent ?? '')) fireEvent.click(btn);
+      if (/Platformer|Space|Puzzle|Godot|HTML5|Copy/i.test(btn.textContent ?? ''))
+        fireEvent.click(btn);
     }
 
     await user.click(screen.getByRole('button', { name: /AI for Humanity/i }));
@@ -323,13 +348,19 @@ describe('Interactive Labs Suite', () => {
 
     // Models tab controls
     for (const btn of screen.getAllByRole('button')) {
-      if (/Hydrogen|Carbon|Neon|Orchestrator|Low|Medium|High|Extra|Bug|Feature|Quick/i.test(btn.textContent ?? '')) {
+      if (
+        /Hydrogen|Carbon|Neon|Orchestrator|Low|Medium|High|Extra|Bug|Feature|Quick/i.test(
+          btn.textContent ?? ''
+        )
+      ) {
         fireEvent.click(btn);
       }
     }
 
     // Permissions tab
-    const permTab = screen.getAllByRole('button').find((b) => /Permission/i.test(b.textContent ?? ''));
+    const permTab = screen
+      .getAllByRole('button')
+      .find((b) => /Permission/i.test(b.textContent ?? ''));
     if (permTab) await user.click(permTab);
     for (const btn of screen.getAllByRole('button')) {
       if (/Request Review|Auto|Turbo/i.test(btn.textContent ?? '')) fireEvent.click(btn);
@@ -342,7 +373,8 @@ describe('Interactive Labs Suite', () => {
     const slashTab = screen.getAllByRole('button').find((b) => /Slash/i.test(b.textContent ?? ''));
     if (slashTab) await user.click(slashTab);
     for (const btn of screen.getAllByRole('button')) {
-      if (/All|Plan|Verify|Context|\/plan|\/browser/i.test(btn.textContent ?? '')) fireEvent.click(btn);
+      if (/All|Plan|Verify|Context|\/plan|\/browser/i.test(btn.textContent ?? ''))
+        fireEvent.click(btn);
     }
   });
 });

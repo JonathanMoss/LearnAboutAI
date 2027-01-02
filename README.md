@@ -5,7 +5,7 @@
 **A self-hosted, single-container Docker learning platform that takes learners from ages 11 to 52 from core AI intuition to hands-on mastery of Neural Networks, Reinforcement Learning, Neuroevolution, LLMs, Local AI Hardware, Agents, MCP, Real-World Projects, Corporate Safeguards, AI-Assisted Coding, and Google Antigravity.**
 
 [![Docker](https://img.shields.io/badge/Docker-Single%20Container-2496ED?logo=docker&logoColor=white)](#quick-start-docker--home-lab)
-[![Node.js](https://img.shields.io/badge/Node.js-22%20LTS-339933?logo=node.js&logoColor=white)](#architecture)
+[![Node.js](https://img.shields.io/badge/Node.js-24%20LTS-339933?logo=node.js&logoColor=white)](#architecture)
 [![React](https://img.shields.io/badge/React-19%20%2B%20TypeScript-61DAFB?logo=react&logoColor=black)](#architecture)
 [![SQLite](https://img.shields.io/badge/Storage-Built--in%20SQLite-003B57?logo=sqlite&logoColor=white)](#data-persistence--backups)
 [![Self-Contained](https://img.shields.io/badge/100%25-Self--Contained%20%28Zero%20GPU%29-10b981)](#why-learnaboutai)
@@ -133,10 +133,10 @@ docker compose up -d --build
 ### 2. Open in Your Browser
 Visit **http://localhost:3000** (or `http://<your-server-ip>:3000` from any tablet or laptop on your home LAN).
 
-### Custom Port
-If port `3000` is already in use on your home lab:
+### Custom Port & Bind Address
+If port `3000` is already in use on your home lab, or if you want to bind to localhost behind a reverse proxy (e.g., Nginx):
 ```bash
-APP_PORT=8080 docker compose up -d --build
+APP_BIND_ADDR=127.0.0.1 APP_PORT=8080 docker compose up -d --build
 ```
 
 ### Updating to Latest Changes
@@ -152,23 +152,29 @@ Your family profiles and progress persist safely inside the named Docker volume 
 
 ```text
 LearnAboutAI/
-├── Dockerfile                  # 3-stage build (verify + Vite build -> Server tsc -> Slim Node 22 runtime)
-├── docker-compose.yml          # One-command home lab deployment + persistent learnai_data volume
+├── Dockerfile                  # 4-stage build (shared -> verify + Vite build -> Server tsc -> Slim Node 24 runtime)
+├── docker-compose.yml          # Hardened home lab deployment (read_only rootfs, /tmp tmpfs, learnai_data volume)
+├── packages/
+│   └── shared/                 # Shared curriculum data, types, DTO validators & unified Markdown AST
 ├── server/
 │   └── src/
 │       ├── index.ts            # Express server serving /api/* + compiled SPA + /api/health
-│       ├── db.ts               # Built-in Node 22 node:sqlite (WAL mode, zero native C++ addons)
+│       ├── db.ts               # Built-in Node 24 node:sqlite (WAL mode, zero native C++ addons)
+│       ├── migrations.ts       # Ordered PRAGMA user_version migrations
+│       ├── auth/               # Salted scrypt PIN crypto & HMAC session cookies
+│       ├── repositories/       # Prepared SQLite repositories (profiles, progress, reviews)
+│       ├── services/           # Progress JSON importer & quiz grading helpers
 │       ├── routes/
-│       │   ├── profiles.ts     # Profile CRUD + salted scrypt PIN verification
-│       │   └── progress.ts     # Section progress, quiz grading, 409 remediation lock & badges
+│       │   ├── profiles.ts     # Profile CRUD, PIN verification & family summary
+│       │   └── progress.ts     # Section progress, server grading, 409 lock, reviews, attempts & import
 │       └── llm/provider.ts     # Optional future Ollama / OpenAI adapter hook (disabled by default)
 └── client/
     ├── scripts/
     │   └── verify-curriculum.ts # Automated curriculum integrity & simulation convergence tests
     └── src/
-        ├── data/               # 12 adaptive modules, verified primary references & downloadable toolkit
-        ├── components/         # ProfilePicker, SkillTree, ModuleView, QuizPanel, ResourcesHub
-        └── components/labs/    # 12 interactive Canvas/UI labs
+        ├── data/               # Downloadable toolkit resources
+        ├── components/         # ProfilePicker, SkillTree, FamilyDashboard, ModuleView, QuizPanel, ResourcesHub
+        └── components/labs/    # 12 lazy-loaded interactive Canvas/UI labs
 ```
 
 ---
@@ -206,14 +212,18 @@ Every Docker build automatically runs `npm run verify` ([`client/scripts/verify-
 All quality checks run strictly inside Docker via [`docker-compose.test.yml`](docker-compose.test.yml) and [`.github/workflows/ci.yml`](.github/workflows/ci.yml), backed by Gherkin BDD specs in [`features/`](features/):
 
 ```bash
-# Lint (Biome, zero warnings), strict TypeScript, curriculum verify, Vitest coverage (>=90%) & npm audit
+# Build, Biome check (lint + format), strict TypeScript (incl. e2e/), verify, BDD, Vitest coverage (>=90%) & npm audit (root + e2e/)
 docker compose -f docker-compose.test.yml run --rm --build check
 
 # Lint Dockerfiles with Hadolint
 docker run --rm -i hadolint/hadolint:v2.12.0-alpine < Dockerfile
 docker run --rm -i hadolint/hadolint:v2.12.0-alpine < Dockerfile.test
 
-# Build production image & run Playwright E2E suite against live container
+# Scan production image for fixable HIGH/CRITICAL vulnerabilities with Trivy
+docker build -t learn-about-ai:ci .
+docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.77.0 image --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 learn-about-ai:ci
+
+# Build production image & run Playwright E2E suite against hardened read-only container
 docker compose -f docker-compose.test.yml up --build --abort-on-container-exit --exit-code-from e2e e2e
 docker compose -f docker-compose.test.yml down -v
 ```
@@ -235,17 +245,19 @@ environment:
 
 ## Local Development
 
-Requires Node.js 22+:
+Requires Node.js 24+:
 
 ```bash
+# Install workspace dependencies and build shared package
+npm ci
+npm run build:shared
+
 # Terminal 1 — Backend API (port 3000)
-npm --prefix server install
-npm --prefix server run dev
+npm --workspace=server run dev
 
 # Terminal 2 — Frontend Vite Dev Server (port 5173, proxied to /api)
-npm --prefix client install
-npm --prefix client run verify
-npm --prefix client run dev
+npm run verify
+npm --workspace=client run dev
 ```
 
 ---
@@ -254,7 +266,7 @@ npm --prefix client run dev
 
 - **Zero Telemetry & Zero External Calls:** All lessons, simulations, quizzes, and downloads run locally on your LAN.
 - **Trusted LAN Only:** LearnAboutAI is designed for trusted home networks and does **not** implement multi-user internet authentication. Do not expose this container directly to the public internet without placing it behind an authenticating reverse proxy (HTTPS + access control).
-- **Non-Root Container Runtime:** The production image runs as the unprivileged `node` user with a built-in Docker `HEALTHCHECK`.
+- **Hardened Non-Root Container Runtime:** The production image runs as the unprivileged `node` user with `read_only: true` root filesystem, a bounded `noexec,nosuid` `/tmp` `tmpfs`, `cap_drop: ALL`, `no-new-privileges:true`, and a built-in Docker `HEALTHCHECK`. Set `APP_BIND_ADDR=127.0.0.1` when fronting with a reverse proxy.
 - **Safe PIN Handling & Session Cookies:** Optional 4-digit profile PINs are hashed server-side with per-profile random salts via async `crypto.scrypt` and verified with `crypto.timingSafeEqual`; `pin_hash` is never returned in API responses. Successful PIN verification issues an `HttpOnly`, `SameSite=Lax`, HMAC-SHA256 signed session cookie (2-hour TTL) required for editing, deleting, or reading/updating progress on that PIN-protected profile. Set `SESSION_SECRET` in the environment if you want sessions to survive container restarts.
 - **Parameterized SQL Everywhere:** All SQLite queries use parameterized placeholders (`?`).
 

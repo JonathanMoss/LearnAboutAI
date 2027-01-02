@@ -1,6 +1,6 @@
+import type { Profile } from '@learn-about-ai/shared';
 import { useState } from 'react';
 import { api } from '../api/client';
-import type { Profile } from '@learn-about-ai/shared';
 import { ModalDialog } from './ModalDialog';
 
 interface PinUnlockModalProps {

@@ -3,8 +3,8 @@ export type LogicTask = 'XOR' | 'AND' | 'OR';
 export interface NetWeights {
   // 2 inputs -> 3 hidden -> 1 output
   wIH: number[][]; // [3][2]
-  bH: number[];    // [3]
-  wHO: number[];   // [3]
+  bH: number[]; // [3]
+  wHO: number[]; // [3]
   bO: number;
 }
 

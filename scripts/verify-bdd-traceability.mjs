@@ -53,4 +53,6 @@ if (missing.length > 0) {
   process.exit(1);
 }
 
-console.log(`✓ BDD traceability OK: all ${scenarios.length} scenario(s) linked to automated tests.`);
+console.log(
+  `✓ BDD traceability OK: all ${scenarios.length} scenario(s) linked to automated tests.`
+);

@@ -1,6 +1,6 @@
-import { ExternalLink, ShieldCheck } from 'lucide-react';
 import { CURRICULUM_VERIFIED_DATE } from '@learn-about-ai/shared';
 import type { ReferenceLink } from '@learn-about-ai/shared';
+import { ExternalLink, ShieldCheck } from 'lucide-react';
 
 export function ModuleReferencesAside({
   references,
@@ -15,7 +15,8 @@ export function ModuleReferencesAside({
     <aside className="references-card" aria-label="Verified primary sources">
       <div className="references-head">
         <span>
-          <ShieldCheck size={15} className="inline-icon" /> <strong>Verified Sources &amp; Further Reading</strong>
+          <ShieldCheck size={15} className="inline-icon" />{' '}
+          <strong>Verified Sources &amp; Further Reading</strong>
         </span>
         <span className="muted-tag">
           Curriculum reviewed: {lastReviewed ?? CURRICULUM_VERIFIED_DATE}

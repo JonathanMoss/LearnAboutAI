@@ -1,10 +1,10 @@
-import { useRef, useState } from 'react';
+import { type Profile, type ProgressSnapshot, getVisibleModules } from '@learn-about-ai/shared';
 import { ArrowLeft, Award, Download, FileText, Printer, ShieldCheck, Upload } from 'lucide-react';
-import { getVisibleModules, type Profile, type ProgressSnapshot } from '@learn-about-ai/shared';
+import { useRef, useState } from 'react';
 import { api } from '../api/client';
 import {
-  buildMasteryCertificateSvg,
   DOWNLOADABLE_RESOURCES,
+  buildMasteryCertificateSvg,
   openPrintableHandout,
   triggerFileDownload,
 } from '../data/resources';
@@ -40,22 +40,17 @@ function summarizeImport(raw: unknown): { sectionCount: number; masteredCount: n
   ) {
     return null;
   }
-  const sectionCount = Object.values(root.completedSections as Record<string, unknown>).reduce<number>(
-    (acc, val) => acc + (Array.isArray(val) ? val.length : 0),
-    0
-  );
+  const sectionCount = Object.values(
+    root.completedSections as Record<string, unknown>
+  ).reduce<number>((acc, val) => acc + (Array.isArray(val) ? val.length : 0), 0);
   const masteredCount = Object.values(root.modules as Record<string, unknown>).filter(
-    (val) => typeof val === 'object' && val !== null && Boolean((val as { mastered?: unknown }).mastered)
+    (val) =>
+      typeof val === 'object' && val !== null && Boolean((val as { mastered?: unknown }).mastered)
   ).length;
   return { sectionCount, masteredCount };
 }
 
-export function ResourcesHub({
-  profile,
-  progress,
-  onBack,
-  onProgressImported,
-}: ResourcesHubProps) {
+export function ResourcesHub({ profile, progress, onBack, onProgressImported }: ResourcesHubProps) {
   const visibleModules = getVisibleModules(profile);
   const masteredModules = visibleModules.filter((m) => progress.modules[m.id]?.mastered);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -96,7 +91,10 @@ export function ResourcesHub({
       const parsed: unknown = JSON.parse(await file.text());
       const summary = summarizeImport(parsed);
       if (!summary) {
-        setImportStatus({ kind: 'error', text: 'File does not look like a LearnAboutAI progress export.' });
+        setImportStatus({
+          kind: 'error',
+          text: 'File does not look like a LearnAboutAI progress export.',
+        });
         return;
       }
       setImportPreview({ raw: parsed, filename: file.name, ...summary });
@@ -141,7 +139,8 @@ export function ResourcesHub({
         </span>
         <h1>Downloadable Family AI Toolkit</h1>
         <p>
-          Save cheat sheets, print reference posters, grab a starter <code>AGENTS.md</code> file for coding projects, or download your personalized Mastery Certificate!
+          Save cheat sheets, print reference posters, grab a starter <code>AGENTS.md</code> file for
+          coding projects, or download your personalized Mastery Certificate!
         </p>
       </header>
 
@@ -152,7 +151,12 @@ export function ResourcesHub({
             <div>
               <h2>{profile.name}&apos;s Mastery Certificate</h2>
               <p className="muted">
-                Currently mastered <strong>{masteredModules.length} of {visibleModules.length}</strong> modules ({profile.readingLevel.toUpperCase()} depth). Download your high-resolution vector certificate anytime—great for printing or celebrating milestones!
+                Currently mastered{' '}
+                <strong>
+                  {masteredModules.length} of {visibleModules.length}
+                </strong>{' '}
+                modules ({profile.readingLevel.toUpperCase()} depth). Download your high-resolution
+                vector certificate anytime—great for printing or celebrating milestones!
               </p>
             </div>
           </div>
@@ -160,7 +164,11 @@ export function ResourcesHub({
             <button type="button" className="btn btn-primary" onClick={handleDownloadCertificate}>
               <Download size={15} /> Download Certificate (.svg)
             </button>
-            <button type="button" className="btn btn-ghost btn-sm" onClick={handleDownloadProgressBackup}>
+            <button
+              type="button"
+              className="btn btn-ghost btn-sm"
+              onClick={handleDownloadProgressBackup}
+            >
               <ShieldCheck size={14} /> Export Progress (.json)
             </button>
             <button
@@ -180,7 +188,10 @@ export function ResourcesHub({
             />
           </div>
           {importStatus && (
-            <p className={importStatus.kind === 'error' ? 'error-banner' : 'status-pill mastered'} role="status">
+            <p
+              className={importStatus.kind === 'error' ? 'error-banner' : 'status-pill mastered'}
+              role="status"
+            >
               {importStatus.text}
             </p>
           )}
@@ -195,8 +206,8 @@ export function ResourcesHub({
         {importPreview && (
           <div className="modal-form">
             <p>
-              Replace <strong>{profile?.name}</strong>&apos;s saved sections and module mastery state with{' '}
-              <code>{importPreview.filename}</code>?
+              Replace <strong>{profile?.name}</strong>&apos;s saved sections and module mastery
+              state with <code>{importPreview.filename}</code>?
             </p>
             <p className="muted">
               Preview: <strong>{importPreview.sectionCount}</strong> completed section(s) and{' '}
@@ -204,7 +215,11 @@ export function ResourcesHub({
             </p>
             <div className="dialog-actions">
               <div className="spacer" />
-              <button type="button" className="btn btn-ghost" onClick={() => setImportPreview(null)}>
+              <button
+                type="button"
+                className="btn btn-ghost"
+                onClick={() => setImportPreview(null)}
+              >
                 Cancel
               </button>
               <button
@@ -228,7 +243,9 @@ export function ResourcesHub({
               <FileText size={18} className="muted" />
             </div>
             <h3>{res.title}</h3>
-            <p className="muted"><RichInline text={res.subtitle} /></p>
+            <p className="muted">
+              <RichInline text={res.subtitle} />
+            </p>
             <div className="resource-actions">
               <button
                 type="button"

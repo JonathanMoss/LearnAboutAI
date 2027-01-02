@@ -20,16 +20,13 @@ import { hashSeed, shuffleQuizOptions } from './quizShuffle.js';
 
 describe('unified markdown AST & HTML renderer', () => {
   it('parses inline bold, italic, code, nested bold+code, and safe links', () => {
-    const input =
-      'See [Docs](https://example.com) with **`npm ci`**, *careful*, and `a*b` tests';
+    const input = 'See [Docs](https://example.com) with **`npm ci`**, *careful*, and `a*b` tests';
     const tokens = parseRichInlineTokens(input);
     expect(tokens.some((t) => t.kind === 'link' && t.href === 'https://example.com')).toBe(true);
     expect(tokens.some((t) => t.kind === 'bold')).toBe(true);
     expect(tokens.some((t) => t.kind === 'italic')).toBe(true);
     expect(tokens.some((t) => t.kind === 'code' && t.value === 'a*b')).toBe(true);
-    expect(stripRichInlineSyntax(input)).toBe(
-      'See Docs with npm ci, careful, and a*b tests'
-    );
+    expect(stripRichInlineSyntax(input)).toBe('See Docs with npm ci, careful, and a*b tests');
     expect(parseRichInlineTokens('')).toEqual([]);
     expect(parseRichInlineTokens('**bold**', MAX_INLINE_DEPTH)).toEqual([
       { kind: 'text', value: '**bold**' },
@@ -101,7 +98,9 @@ describe('unified markdown AST & HTML renderer', () => {
     expect(html).toContain('☐');
     expect(html).toContain('class="sub-item"');
     expect(html).toContain('<ol><li>First</li><li>Second</li></ol>');
-    expect(html).toContain('<pre class="md-code" data-lang="ts"><code>const x = 1 &lt; 2;</code></pre>');
+    expect(html).toContain(
+      '<pre class="md-code" data-lang="ts"><code>const x = 1 &lt; 2;</code></pre>'
+    );
     expect(html).toContain('<p>Plain paragraph line 1 line 2</p>');
   });
 });

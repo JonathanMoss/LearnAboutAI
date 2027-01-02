@@ -31,7 +31,10 @@ export function SpacedReviewBanner({
           <div key={`${item.moduleId}:${item.sectionId}`} className="spaced-review-item">
             <div>
               <strong>{item.sectionTitle}</strong>
-              <span className="muted"> — {item.moduleTitle} (interval: {item.intervalDays}d)</span>
+              <span className="muted">
+                {' '}
+                — {item.moduleTitle} (interval: {item.intervalDays}d)
+              </span>
             </div>
             <div className="btn-group">
               <button

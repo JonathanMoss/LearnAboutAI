@@ -1,6 +1,6 @@
+import type { Profile, ProgressSnapshot } from '@learn-about-ai/shared';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { Profile, ProgressSnapshot } from '@learn-about-ai/shared';
 import { api } from '../api/client';
 import { useAcademyState } from './useAcademyState';
 

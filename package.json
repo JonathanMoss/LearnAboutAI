@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "license": "GPL-3.0-only",
   "private": true,
+  "engines": {
+    "node": ">=24.0.0"
+  },
   "workspaces": [
     "packages/shared",
     "client",
@@ -14,15 +17,18 @@
     "build:client": "npm --workspace=client run build",
     "build:server": "npm --workspace=server run build",
     "build": "npm run build:shared && npm run build:client && npm run build:server",
-    "typecheck": "npm --workspace=@learn-about-ai/shared run typecheck && npm --workspace=server run typecheck && npm --workspace=client run typecheck",
-    "lint": "npm --workspace=@learn-about-ai/shared run lint && npm --workspace=server run lint && npm --workspace=client run lint",
+    "typecheck:e2e": "tsc -p e2e/tsconfig.json --noEmit",
+    "typecheck": "npm --workspace=@learn-about-ai/shared run typecheck && npm --workspace=server run typecheck && npm --workspace=client run typecheck && npm run typecheck:e2e",
+    "lint:e2e": "biome check --diagnostic-level=warn --error-on-warnings scripts e2e/playwright.config.ts e2e/tests",
+    "lint": "npm --workspace=@learn-about-ai/shared run lint && npm --workspace=server run lint && npm --workspace=client run lint && npm run lint:e2e",
     "verify": "npm --workspace=client run verify",
     "verify:bdd": "node scripts/verify-bdd-traceability.mjs",
     "test:shared": "npm --workspace=@learn-about-ai/shared run test:coverage",
     "test:server": "npm --workspace=server run test:coverage",
     "test:client": "npm --workspace=client run test:coverage",
     "test": "npm run test:shared && npm run test:server && npm run test:client",
-    "audit": "npm audit --audit-level=moderate",
+    "audit:e2e": "npm --prefix e2e audit --audit-level=moderate",
+    "audit": "npm audit --audit-level=moderate && npm run audit:e2e",
     "backup": "npm --workspace=server run backup",
     "start": "node server/dist/index.js"
   }

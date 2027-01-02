@@ -71,7 +71,9 @@ describe('database layer & row parsers', () => {
 
     const migrated = createDatabase(dbPath);
     try {
-      const row = parseProfileRow(migrated.prepare('SELECT * FROM profiles WHERE id = ?').get('p1'));
+      const row = parseProfileRow(
+        migrated.prepare('SELECT * FROM profiles WHERE id = ?').get('p1')
+      );
       expect(row.include_antigravity).toBe(1);
     } finally {
       migrated.close();
@@ -114,7 +116,9 @@ describe('database layer & row parsers', () => {
 
       const snapshot = new DatabaseSync(backupPath);
       try {
-        const row = parseProfileRow(snapshot.prepare('SELECT * FROM profiles WHERE id = ?').get('p-wal'));
+        const row = parseProfileRow(
+          snapshot.prepare('SELECT * FROM profiles WHERE id = ?').get('p-wal')
+        );
         expect(row.name).toBe('WalUser');
       } finally {
         snapshot.close();

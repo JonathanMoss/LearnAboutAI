@@ -1,4 +1,4 @@
-import { forward, LOGIC_TASKS, type LogicTask, type NetWeights } from '../../utils/neuralNetEngine';
+import { LOGIC_TASKS, type LogicTask, type NetWeights, forward } from '../../utils/neuralNetEngine';
 
 export function drawNeuralNetSurface(
   ctx: CanvasRenderingContext2D,

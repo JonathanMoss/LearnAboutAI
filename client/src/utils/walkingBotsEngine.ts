@@ -175,7 +175,10 @@ export function stepBotPhysics(bot: WalkerBot, gravity: number): void {
 
   const maxDistMeters = Math.max(0, (bot.maxX - START_X) / 28);
   const uprightScore = (bot.uprightTicks / EPISODE_TICKS) * 3.5;
-  bot.fitness = Math.max(0, maxDistMeters * 2.2 + distMeters * 0.8 + uprightScore - (bot.fallen ? 1.2 : 0));
+  bot.fitness = Math.max(
+    0,
+    maxDistMeters * 2.2 + distMeters * 0.8 + uprightScore - (bot.fallen ? 1.2 : 0)
+  );
 }
 
 export function evolveNextGeneration(

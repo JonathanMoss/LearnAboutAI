@@ -8,7 +8,12 @@ export interface WalkingBotsSimSnapshot {
   cameraX: number;
 }
 
-function drawTrackAndMarkers(ctx: CanvasRenderingContext2D, w: number, h: number, s: WalkingBotsSimSnapshot): void {
+function drawTrackAndMarkers(
+  ctx: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  s: WalkingBotsSimSnapshot
+): void {
   const sky = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
   sky.addColorStop(0, '#0f172a');
   sky.addColorStop(1, '#1e293b');
@@ -56,7 +61,12 @@ function drawTrackAndMarkers(ctx: CanvasRenderingContext2D, w: number, h: number
   }
 }
 
-function drawBot(ctx: CanvasRenderingContext2D, bot: WalkerBot, ox: number, isLeader: boolean): void {
+function drawBot(
+  ctx: CanvasRenderingContext2D,
+  bot: WalkerBot,
+  ox: number,
+  isLeader: boolean
+): void {
   const n = bot.nodes;
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';

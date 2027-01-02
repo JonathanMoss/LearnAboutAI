@@ -1,19 +1,51 @@
-import { useEffect, useMemo, useState } from 'react';
 import { Cpu, Gauge, Play, RotateCcw, Server, Sparkles } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
 import { usePageVisible } from '../../hooks/useAnimationControl';
 import {
-  calculateLocalLlmFit,
   CONTEXT_CHOICES,
   HARDWARE_PRESETS,
   MODEL_CHOICES,
   QUANT_CHOICES,
+  calculateLocalLlmFit,
 } from '../../utils/localLlmSizing';
 
 const SAMPLE_TOKENS = [
-  'Running ', 'models ', 'locally ', 'on ', 'your ', 'home ', 'lab ', 'keeps ', 'every ', 'family ',
-  'note, ', 'budget, ', 'and ', 'experiment ', '100% ', 'private ', 'with ', 'zero ', 'per-token ',
-  'cloud ', 'fees—', 'and ', 'generation ', 'speed ', 'depends ', 'directly ', 'on ', 'how ', 'fast ',
-  'your ', 'memory ', 'streams ', 'weights ', 'into ', 'the ', 'processor!',
+  'Running ',
+  'models ',
+  'locally ',
+  'on ',
+  'your ',
+  'home ',
+  'lab ',
+  'keeps ',
+  'every ',
+  'family ',
+  'note, ',
+  'budget, ',
+  'and ',
+  'experiment ',
+  '100% ',
+  'private ',
+  'with ',
+  'zero ',
+  'per-token ',
+  'cloud ',
+  'fees—',
+  'and ',
+  'generation ',
+  'speed ',
+  'depends ',
+  'directly ',
+  'on ',
+  'how ',
+  'fast ',
+  'your ',
+  'memory ',
+  'streams ',
+  'weights ',
+  'into ',
+  'the ',
+  'processor!',
 ];
 
 export function LocalLlmHardwareLab() {
@@ -120,9 +152,15 @@ export function LocalLlmHardwareLab() {
           </div>
 
           <div className="lab-legend compact">
-            <span><i className="dot indigo" /> Weights: {calc.weightsGb.toFixed(1)} GB</span>
-            <span><i className="dot cyan" /> KV Cache ({contextK}K): {calc.kvCacheGb.toFixed(1)} GB</span>
-            <span><i className="dot slate" /> Overhead: {calc.overheadGb.toFixed(1)} GB</span>
+            <span>
+              <i className="dot indigo" /> Weights: {calc.weightsGb.toFixed(1)} GB
+            </span>
+            <span>
+              <i className="dot cyan" /> KV Cache ({contextK}K): {calc.kvCacheGb.toFixed(1)} GB
+            </span>
+            <span>
+              <i className="dot slate" /> Overhead: {calc.overheadGb.toFixed(1)} GB
+            </span>
           </div>
         </div>
 
@@ -142,7 +180,8 @@ export function LocalLlmHardwareLab() {
                   setStreaming(true);
                 }}
               >
-                <Play size={14} /> Preview {calc.tokPerSec > 0 ? `${calc.tokPerSec.toFixed(1)} tok/s` : 'N/A'}
+                <Play size={14} /> Preview{' '}
+                {calc.tokPerSec > 0 ? `${calc.tokPerSec.toFixed(1)} tok/s` : 'N/A'}
               </button>
               <button
                 type="button"
@@ -159,11 +198,13 @@ export function LocalLlmHardwareLab() {
           <div className="stream-output">
             {calc.status === 'oom' ? (
               <span className="text-warn">
-                ⚠️ Cannot load model — exceeds available memory. Drop quantization to Q4_K_M or pick a smaller model!
+                ⚠️ Cannot load model — exceeds available memory. Drop quantization to Q4_K_M or pick
+                a smaller model!
               </span>
             ) : shownTokens === 0 && !streaming ? (
               <span className="muted">
-                Click &quot;Preview&quot; to feel how fast {calc.tokPerSec.toFixed(1)} tokens/sec actually reads in real time (human reading speed is ~6–8 tok/s).
+                Click &quot;Preview&quot; to feel how fast {calc.tokPerSec.toFixed(1)} tokens/sec
+                actually reads in real time (human reading speed is ~6–8 tok/s).
               </span>
             ) : (
               <>
@@ -238,7 +279,9 @@ export function LocalLlmHardwareLab() {
         <div className="metrics-grid-3">
           <div className="metric-box">
             <span>Est. Speed</span>
-            <strong className={calc.tokPerSec >= 20 ? 'text-good' : calc.tokPerSec > 0 ? 'text-warn' : ''}>
+            <strong
+              className={calc.tokPerSec >= 20 ? 'text-good' : calc.tokPerSec > 0 ? 'text-warn' : ''}
+            >
               {calc.tokPerSec > 0 ? `${calc.tokPerSec.toFixed(1)} tok/s` : 'OOM'}
             </strong>
           </div>
@@ -255,7 +298,9 @@ export function LocalLlmHardwareLab() {
         <div className="lab-insight">
           <Sparkles size={16} />
           <p>
-            <Cpu size={14} className="inline-icon" /> Try switching <strong>14B</strong> from <strong>FP16</strong> to <strong>Q4_K_M</strong> on an RTX 4070 (12 GB), then bump Context from 16K to 128K to watch KV-Cache push it into slow CPU offload!
+            <Cpu size={14} className="inline-icon" /> Try switching <strong>14B</strong> from{' '}
+            <strong>FP16</strong> to <strong>Q4_K_M</strong> on an RTX 4070 (12 GB), then bump
+            Context from 16K to 128K to watch KV-Cache push it into slow CPU offload!
           </p>
         </div>
       </div>

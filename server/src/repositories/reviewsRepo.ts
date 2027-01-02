@@ -1,11 +1,11 @@
 import type { DatabaseSync } from 'node:sqlite';
 import {
   type DueConceptReview,
-  isValidModuleId,
   MODULE_MAP,
   type StrugglingSectionSummary,
+  isValidModuleId,
 } from '@learn-about-ai/shared';
-import { parseQuizAttemptRow, type QuizAttemptRow } from '../db.js';
+import { type QuizAttemptRow, parseQuizAttemptRow } from '../db.js';
 
 export const REVIEW_INTERVALS_DAYS = [3, 7, 14, 30] as const;
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -19,9 +19,19 @@ interface ConceptReviewRow {
 }
 
 export interface ReviewsRepository {
-  scheduleConceptReview(profileId: string, moduleId: string, sectionId: string, nowMs?: number): void;
+  scheduleConceptReview(
+    profileId: string,
+    moduleId: string,
+    sectionId: string,
+    nowMs?: number
+  ): void;
   listDueReviews(profileId: string, nowIso?: string): DueConceptReview[];
-  advanceConceptReview(profileId: string, moduleId: string, sectionId: string, nowMs?: number): boolean;
+  advanceConceptReview(
+    profileId: string,
+    moduleId: string,
+    sectionId: string,
+    nowMs?: number
+  ): boolean;
   listPaginatedAttempts(
     profileId: string,
     limit: number,

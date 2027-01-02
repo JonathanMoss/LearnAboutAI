@@ -1,17 +1,17 @@
-import { useMemo, useState } from 'react';
 import { Cpu, Rocket, ShieldAlert, ShieldCheck, Terminal } from 'lucide-react';
+import { useMemo, useState } from 'react';
 import { RichInline } from '../RichText';
 import { AntigravitySlashTab } from './AntigravitySlashTab';
 import {
-  ANTIGRAVITY_MODELS as MODELS,
-  ANTIGRAVITY_TASKS as TASKS,
-  evaluateAntigravityAction,
-  SLASH_COMMANDS,
-  TEST_ACTIONS,
   type EffortId,
+  ANTIGRAVITY_MODELS as MODELS,
   type ModelId,
   type PresetId,
+  SLASH_COMMANDS,
   type SlashCmd,
+  ANTIGRAVITY_TASKS as TASKS,
+  TEST_ACTIONS,
+  evaluateAntigravityAction,
 } from './antigravityLabData';
 
 type LabTab = 'models' | 'permissions' | 'slash';
@@ -36,7 +36,8 @@ export function AntigravityLab() {
 
   const activeTask = TASKS.find((t) => t.id === taskId) ?? TASKS[1];
   const activeModel = MODELS[modelId];
-  const effectiveEffort: EffortId = !activeModel.supportsExtra && effort === 'extra' ? 'high' : effort;
+  const effectiveEffort: EffortId =
+    !activeModel.supportsExtra && effort === 'extra' ? 'high' : effort;
 
   const modelFeedback = useMemo(() => {
     if (activeTask.complexity === 'simple' && (modelId === 'neon' || effectiveEffort === 'extra')) {
@@ -45,7 +46,7 @@ export function AntigravityLab() {
         text: 'Overkill for a quick CSS tweak! Switching to Gemini 4 Hydrogen (Low/Medium) finishes much faster while conserving your Neon/Pro quota.',
       };
     }
-    if (activeTask.complexity === 'hard' && (modelId === 'hydrogen' && effectiveEffort === 'low')) {
+    if (activeTask.complexity === 'hard' && modelId === 'hydrogen' && effectiveEffort === 'low') {
       return {
         tone: 'warn' as const,
         text: 'Under-powered for a gnarly race condition! Bump up to Gemini 4 Neon at High or Extra (`xhigh`) for deeper multi-step reasoning.',
@@ -71,13 +72,25 @@ export function AntigravityLab() {
     <div className="lab-stack">
       <div className="lab-toolbar">
         <div className="btn-group">
-          <button type="button" className={`chip-btn ${tab === 'models' ? 'active' : ''}`} onClick={() => setTab('models')}>
+          <button
+            type="button"
+            className={`chip-btn ${tab === 'models' ? 'active' : ''}`}
+            onClick={() => setTab('models')}
+          >
             <Cpu size={14} /> 1. Model &amp; Thinking Level
           </button>
-          <button type="button" className={`chip-btn ${tab === 'permissions' ? 'active' : ''}`} onClick={() => setTab('permissions')}>
+          <button
+            type="button"
+            className={`chip-btn ${tab === 'permissions' ? 'active' : ''}`}
+            onClick={() => setTab('permissions')}
+          >
             <ShieldCheck size={14} /> 2. Permissions &amp; Sandbox Lab
           </button>
-          <button type="button" className={`chip-btn ${tab === 'slash' ? 'active' : ''}`} onClick={() => setTab('slash')}>
+          <button
+            type="button"
+            className={`chip-btn ${tab === 'slash' ? 'active' : ''}`}
+            onClick={() => setTab('slash')}
+          >
             <Terminal size={14} /> 3. Slash Commands (<code className="inline-code">/</code>)
           </button>
         </div>
@@ -134,14 +147,17 @@ export function AntigravityLab() {
                       className={`chip-btn ${effectiveEffort === lvl ? 'active' : ''}`}
                       onClick={() => setEffort(lvl)}
                     >
-                      {lvl === 'extra' ? 'Extra (xhigh)' : lvl.charAt(0).toUpperCase() + lvl.slice(1)}
+                      {lvl === 'extra'
+                        ? 'Extra (xhigh)'
+                        : lvl.charAt(0).toUpperCase() + lvl.slice(1)}
                     </button>
                   );
                 })}
               </div>
               {!activeModel.supportsExtra && (
                 <span className="hint-text">
-                  Note: <code className="inline-code">Extra (xhigh)</code> is available on Gemini Neon, Helium, and Hydrogen.
+                  Note: <code className="inline-code">Extra (xhigh)</code> is available on Gemini
+                  Neon, Helium, and Hydrogen.
                 </span>
               )}
             </div>
@@ -152,26 +168,41 @@ export function AntigravityLab() {
               <div className="metric-box">
                 <span>Response Speed</span>
                 <strong>
-                  {Math.max(25, activeModel.speed - (effectiveEffort === 'extra' ? 28 : effectiveEffort === 'high' ? 14 : 0))}%
+                  {Math.max(
+                    25,
+                    activeModel.speed -
+                      (effectiveEffort === 'extra' ? 28 : effectiveEffort === 'high' ? 14 : 0)
+                  )}
+                  %
                 </strong>
               </div>
               <div className="metric-box">
                 <span>Reasoning Depth</span>
                 <strong className="text-good">
-                  {Math.min(100, activeModel.depth + (effectiveEffort === 'extra' ? 6 : effectiveEffort === 'low' ? -15 : 0))}%
+                  {Math.min(
+                    100,
+                    activeModel.depth +
+                      (effectiveEffort === 'extra' ? 6 : effectiveEffort === 'low' ? -15 : 0)
+                  )}
+                  %
                 </strong>
               </div>
             </div>
 
             <div className={`callout ${modelFeedback.tone === 'warn' ? 'warning' : 'tip'}`}>
-              <strong><Rocket size={14} className="inline-icon" /> Fit Check:</strong> <RichInline text={modelFeedback.text} />
+              <strong>
+                <Rocket size={14} className="inline-icon" /> Fit Check:
+              </strong>{' '}
+              <RichInline text={modelFeedback.text} />
             </div>
 
             <div className="control-block">
               <span className="control-label">Recommended Baseline Recipe for This Task</span>
-              <p style={{ margin: 0, fontSize: '0.88rem' }}><RichInline text={activeTask.ideal} /></p>
+              <p style={{ margin: 0, fontSize: '0.88rem' }}>
+                <RichInline text={activeTask.ideal} />
+              </p>
               <pre className="code-snippet">
-{`# Antigravity CLI equivalent:
+                {`# Antigravity CLI equivalent:
 agy --model ${modelId === 'orchestrator' ? 'orchestrator' : `gemini-4-${modelId}`} --effort ${effectiveEffort === 'extra' ? 'xhigh' : effectiveEffort}`}
               </pre>
             </div>
@@ -199,7 +230,9 @@ agy --model ${modelId === 'orchestrator' ? 'orchestrator' : `gemini-4-${modelId}
                   onClick={() => setPreset('auto')}
                 >
                   <strong>Auto (Balanced)</strong>
-                  <span>Sandbox ON; auto-approves safe reversible actions, asks on risky/hidden paths.</span>
+                  <span>
+                    Sandbox ON; auto-approves safe reversible actions, asks on risky/hidden paths.
+                  </span>
                 </button>
                 <button
                   type="button"
@@ -207,24 +240,50 @@ agy --model ${modelId === 'orchestrator' ? 'orchestrator' : `gemini-4-${modelId}
                   onClick={() => setPreset('turbo')}
                 >
                   <strong>Turbo (always-proceed)</strong>
-                  <span>Sandbox OFF — unrestricted terminal, filesystem &amp; web. Disposable setups only!</span>
+                  <span>
+                    Sandbox OFF — unrestricted terminal, filesystem &amp; web. Disposable setups
+                    only!
+                  </span>
                 </button>
               </div>
             </div>
 
             <div className="control-block">
-              <span className="control-label">2. Layer Custom Rules (Strict Precedence: Deny &gt; Ask &gt; Allow)</span>
+              <span className="control-label">
+                2. Layer Custom Rules (Strict Precedence: Deny &gt; Ask &gt; Allow)
+              </span>
               <label className="checkbox-row">
-                <input type="checkbox" checked={ruleDenyDestructive} onChange={(e) => setRuleDenyDestructive(e.target.checked)} />
-                <span><strong>DENY:</strong> Destructive home-dir wipe (<code className="inline-code">rm -rf ~/</code>)</span>
+                <input
+                  type="checkbox"
+                  checked={ruleDenyDestructive}
+                  onChange={(e) => setRuleDenyDestructive(e.target.checked)}
+                />
+                <span>
+                  <strong>DENY:</strong> Destructive home-dir wipe (
+                  <code className="inline-code">rm -rf ~/</code>)
+                </span>
               </label>
               <label className="checkbox-row">
-                <input type="checkbox" checked={ruleAskCurl} onChange={(e) => setRuleAskCurl(e.target.checked)} />
-                <span><strong>ASK:</strong> Outbound <code className="inline-code">curl</code> network calls</span>
+                <input
+                  type="checkbox"
+                  checked={ruleAskCurl}
+                  onChange={(e) => setRuleAskCurl(e.target.checked)}
+                />
+                <span>
+                  <strong>ASK:</strong> Outbound <code className="inline-code">curl</code> network
+                  calls
+                </span>
               </label>
               <label className="checkbox-row">
-                <input type="checkbox" checked={ruleAllowNpmTest} onChange={(e) => setRuleAllowNpmTest(e.target.checked)} />
-                <span><strong>ALLOW:</strong> Local <code className="inline-code">npm test</code> in workspace</span>
+                <input
+                  type="checkbox"
+                  checked={ruleAllowNpmTest}
+                  onChange={(e) => setRuleAllowNpmTest(e.target.checked)}
+                />
+                <span>
+                  <strong>ALLOW:</strong> Local <code className="inline-code">npm test</code> in
+                  workspace
+                </span>
               </label>
             </div>
           </div>
@@ -238,22 +297,27 @@ agy --model ${modelId === 'orchestrator' ? 'orchestrator' : `gemini-4-${modelId}
                   res.decision === 'DENY'
                     ? 'diff-tag warn'
                     : res.decision === 'ASK'
-                    ? 'cap-pill write'
-                    : 'cap-pill read';
+                      ? 'cap-pill write'
+                      : 'cap-pill read';
                 return (
                   <div key={act.id} className="mcp-server-card">
                     <div className="mcp-server-top">
-                      <strong><RichInline text={act.label} /></strong>
+                      <strong>
+                        <RichInline text={act.label} />
+                      </strong>
                       <span className={cls}>{res.decision}</span>
                     </div>
-                    <p className="hint-text"><RichInline text={res.reason} /></p>
+                    <p className="hint-text">
+                      <RichInline text={res.reason} />
+                    </p>
                   </div>
                 );
               })}
             </div>
             {preset === 'turbo' && !ruleDenyDestructive && (
               <div className="callout warning compact">
-                <ShieldAlert size={15} className="inline-icon" /> <strong>Danger Zone:</strong> With Turbo enabled and no Deny guardrails, even destructive commands run unchecked!
+                <ShieldAlert size={15} className="inline-icon" /> <strong>Danger Zone:</strong> With
+                Turbo enabled and no Deny guardrails, even destructive commands run unchecked!
               </div>
             )}
           </div>

@@ -1,13 +1,13 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
 import { RefreshCw, Sparkles } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { setupHiDpiCanvas } from '../../utils/canvasSetup';
 import {
-  drawClassifierCanvas,
-  fitLinearModel,
-  makeClassifierPreset,
   type DatasetPreset,
   type ModelMode,
   type Point2D,
+  drawClassifierCanvas,
+  fitLinearModel,
+  makeClassifierPreset,
 } from './classifierEngine';
 
 const CANVAS_WIDTH = 480;
@@ -61,7 +61,15 @@ export function ClassifierLab() {
     if (!canvas) return;
     const ctx = setupHiDpiCanvas(canvas, CANVAS_WIDTH, CANVAS_HEIGHT);
     if (!ctx) return;
-    drawClassifierCanvas(ctx, CANVAS_WIDTH, CANVAS_HEIGHT, trainPoints, testPoints, predict, showTestSet);
+    drawClassifierCanvas(
+      ctx,
+      CANVAS_WIDTH,
+      CANVAS_HEIGHT,
+      trainPoints,
+      testPoints,
+      predict,
+      showTestSet
+    );
   }, [trainPoints, testPoints, predict, showTestSet]);
 
   const addTrainingPoint = (x: number, y: number, announce = false) => {
@@ -148,13 +156,20 @@ export function ClassifierLab() {
           aria-label="Interactive pattern classifier canvas. Use arrow keys and Enter or Space to place points."
         />
         <span className="hint-text" aria-live="polite">
-          {announcement || 'Tip: click or focus the canvas and press Arrow keys + Enter to add a point.'}
+          {announcement ||
+            'Tip: click or focus the canvas and press Arrow keys + Enter to add a point.'}
         </span>
 
         <div className="lab-legend">
-          <span><i className="dot indigo" /> Blue Class (Train)</span>
-          <span><i className="dot amber" /> Amber Class (Train)</span>
-          <span><i className="dot diamond" /> Unseen Test Set (Red rim = Mistake)</span>
+          <span>
+            <i className="dot indigo" /> Blue Class (Train)
+          </span>
+          <span>
+            <i className="dot amber" /> Amber Class (Train)
+          </span>
+          <span>
+            <i className="dot diamond" /> Unseen Test Set (Red rim = Mistake)
+          </span>
         </div>
       </div>
 
@@ -236,8 +251,8 @@ export function ClassifierLab() {
             {modelMode === 'knn1' && metrics.trainAcc === 100 && metrics.testAcc < 92
               ? 'Classic Overfitting! K=1 scored 100% on Training dots by memorizing stray outliers, hurting Test accuracy.'
               : modelMode === 'linear' && preset === 'ring'
-              ? 'Classic Underfitting! A single straight line cannot separate the inner circle from the outer ring—try K=5!'
-              : 'Great generalization! Notice how a balanced model keeps Training and Unseen Test accuracy close together.'}
+                ? 'Classic Underfitting! A single straight line cannot separate the inner circle from the outer ring—try K=5!'
+                : 'Great generalization! Notice how a balanced model keeps Training and Unseen Test accuracy close together.'}
           </p>
         </div>
       </div>

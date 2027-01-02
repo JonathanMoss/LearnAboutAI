@@ -1,12 +1,12 @@
+import { Box, Check, Copy, Download, Gamepad2, Globe, Home, Sparkles } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Copy, Download, Gamepad2, Globe, Home, Box, Check, Sparkles } from 'lucide-react';
 import { Cad3dPreviewSvg } from './Cad3dPreviewSvg';
 import {
+  HUMANITY_CARDS,
   buildFamilyGameSpec,
   buildHomeAssistantYaml,
   buildOpenScadCode,
   downloadTextFile,
-  HUMANITY_CARDS,
 } from './realWorldProjectTemplates';
 
 type ProjectTab = 'humanity' | 'home' | 'cad3d' | 'game';
@@ -68,16 +68,32 @@ export function RealWorldProjectsLab() {
     <div className="lab-stack">
       <div className="lab-toolbar">
         <div className="btn-group">
-          <button type="button" className={`chip-btn ${tab === 'cad3d' ? 'active' : ''}`} onClick={() => setTab('cad3d')}>
+          <button
+            type="button"
+            className={`chip-btn ${tab === 'cad3d' ? 'active' : ''}`}
+            onClick={() => setTab('cad3d')}
+          >
             <Box size={14} /> 3D Printing (OpenSCAD)
           </button>
-          <button type="button" className={`chip-btn ${tab === 'home' ? 'active' : ''}`} onClick={() => setTab('home')}>
+          <button
+            type="button"
+            className={`chip-btn ${tab === 'home' ? 'active' : ''}`}
+            onClick={() => setTab('home')}
+          >
             <Home size={14} /> Home Assistant YAML
           </button>
-          <button type="button" className={`chip-btn ${tab === 'game' ? 'active' : ''}`} onClick={() => setTab('game')}>
+          <button
+            type="button"
+            className={`chip-btn ${tab === 'game' ? 'active' : ''}`}
+            onClick={() => setTab('game')}
+          >
             <Gamepad2 size={14} /> Family Game Blueprint
           </button>
-          <button type="button" className={`chip-btn ${tab === 'humanity' ? 'active' : ''}`} onClick={() => setTab('humanity')}>
+          <button
+            type="button"
+            className={`chip-btn ${tab === 'humanity' ? 'active' : ''}`}
+            onClick={() => setTab('humanity')}
+          >
             <Globe size={14} /> AI for Humanity
           </button>
         </div>
@@ -138,7 +154,9 @@ export function RealWorldProjectsLab() {
                 onChange={(e) => setClipWidth(Number(e.target.value))}
               />
 
-              <label htmlFor="cad-label" className="control-label">Embossed Text (max 8 chars)</label>
+              <label htmlFor="cad-label" className="control-label">
+                Embossed Text (max 8 chars)
+              </label>
               <input
                 id="cad-label"
                 type="text"
@@ -170,7 +188,9 @@ export function RealWorldProjectsLab() {
             <div className="lab-insight">
               <Sparkles size={16} />
               <p>
-                Notice why <strong>code-based 3D CAD</strong> beats raw image-to-3D for practical prints: you measure your real desk with a ruler, slide one number, and export an exact millimeter-accurate STL in free OpenSCAD!
+                Notice why <strong>code-based 3D CAD</strong> beats raw image-to-3D for practical
+                prints: you measure your real desk with a ruler, slide one number, and export an
+                exact millimeter-accurate STL in free OpenSCAD!
               </p>
             </div>
           </div>
@@ -180,17 +200,29 @@ export function RealWorldProjectsLab() {
       {tab === 'home' && (
         <div className="lab-grid">
           <div className="lab-stage">
-            <span className="control-label">Generated Home Assistant Automation YAML (Deterministic + Private)</span>
+            <span className="control-label">
+              Generated Home Assistant Automation YAML (Deterministic + Private)
+            </span>
             <pre className="code-snippet">{haYaml}</pre>
             <div className="btn-group">
               <button
                 type="button"
                 className="btn btn-primary btn-sm"
-                onClick={() => downloadTextFile(`ha-${haTrigger}-automation.yaml`, haYaml, 'text/yaml;charset=utf-8')}
+                onClick={() =>
+                  downloadTextFile(
+                    `ha-${haTrigger}-automation.yaml`,
+                    haYaml,
+                    'text/yaml;charset=utf-8'
+                  )
+                }
               >
                 <Download size={14} /> Download .yaml
               </button>
-              <button type="button" className="btn btn-ghost btn-sm" onClick={() => copyText('ha', haYaml)}>
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm"
+                onClick={() => copyText('ha', haYaml)}
+              >
                 {copiedKey === 'ha' ? <Check size={14} /> : <Copy size={14} />}
                 {copiedKey === 'ha' ? 'Copied!' : 'Copy YAML'}
               </button>
@@ -239,7 +271,9 @@ export function RealWorldProjectsLab() {
             <div className="lab-insight">
               <Sparkles size={16} />
               <p>
-                Before pasting into Home Assistant, swap the example <code>entity_id</code> names with your real sensor IDs and verify with <strong>Developer Tools → Check Configuration</strong>!
+                Before pasting into Home Assistant, swap the example <code>entity_id</code> names
+                with your real sensor IDs and verify with{' '}
+                <strong>Developer Tools → Check Configuration</strong>!
               </p>
             </div>
           </div>
@@ -255,11 +289,21 @@ export function RealWorldProjectsLab() {
               <button
                 type="button"
                 className="btn btn-primary btn-sm"
-                onClick={() => downloadTextFile(`family-game-spec-${gameGenre}.md`, gameSpec, 'text/markdown;charset=utf-8')}
+                onClick={() =>
+                  downloadTextFile(
+                    `family-game-spec-${gameGenre}.md`,
+                    gameSpec,
+                    'text/markdown;charset=utf-8'
+                  )
+                }
               >
                 <Download size={14} /> Download Game Spec (.md)
               </button>
-              <button type="button" className="btn btn-ghost btn-sm" onClick={() => copyText('game', gameSpec)}>
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm"
+                onClick={() => copyText('game', gameSpec)}
+              >
                 {copiedKey === 'game' ? <Check size={14} /> : <Copy size={14} />}
                 {copiedKey === 'game' ? 'Copied!' : 'Copy Spec'}
               </button>
@@ -270,13 +314,25 @@ export function RealWorldProjectsLab() {
             <div className="control-block">
               <span className="control-label">Pick Your Family Game Genre</span>
               <div className="chip-wrap">
-                <button type="button" className={`chip-btn ${gameGenre === 'space' ? 'active' : ''}`} onClick={() => setGameGenre('space')}>
+                <button
+                  type="button"
+                  className={`chip-btn ${gameGenre === 'space' ? 'active' : ''}`}
+                  onClick={() => setGameGenre('space')}
+                >
                   🚀 Space Rescue
                 </button>
-                <button type="button" className={`chip-btn ${gameGenre === 'platformer' ? 'active' : ''}`} onClick={() => setGameGenre('platformer')}>
+                <button
+                  type="button"
+                  className={`chip-btn ${gameGenre === 'platformer' ? 'active' : ''}`}
+                  onClick={() => setGameGenre('platformer')}
+                >
                   🦊 Platformer
                 </button>
-                <button type="button" className={`chip-btn ${gameGenre === 'puzzle' ? 'active' : ''}`} onClick={() => setGameGenre('puzzle')}>
+                <button
+                  type="button"
+                  className={`chip-btn ${gameGenre === 'puzzle' ? 'active' : ''}`}
+                  onClick={() => setGameGenre('puzzle')}
+                >
                   💎 Laser Puzzle
                 </button>
               </div>
@@ -285,10 +341,18 @@ export function RealWorldProjectsLab() {
             <div className="control-block">
               <span className="control-label">Target Engine</span>
               <div className="btn-group">
-                <button type="button" className={`chip-btn ${gameEngine === 'godot' ? 'active' : ''}`} onClick={() => setGameEngine('godot')}>
+                <button
+                  type="button"
+                  className={`chip-btn ${gameEngine === 'godot' ? 'active' : ''}`}
+                  onClick={() => setGameEngine('godot')}
+                >
                   Godot 4 (Free Open Source)
                 </button>
-                <button type="button" className={`chip-btn ${gameEngine === 'html5' ? 'active' : ''}`} onClick={() => setGameEngine('html5')}>
+                <button
+                  type="button"
+                  className={`chip-btn ${gameEngine === 'html5' ? 'active' : ''}`}
+                  onClick={() => setGameEngine('html5')}
+                >
                   HTML5 Canvas (Browser)
                 </button>
               </div>
@@ -297,7 +361,9 @@ export function RealWorldProjectsLab() {
             <div className="lab-insight">
               <Sparkles size={16} />
               <p>
-                Building in 4 tiny playtestable slices lets an 11-year-old test and tweak jump speed, colors, and levels immediately instead of wrestling a broken 1,000-line AI dump!
+                Building in 4 tiny playtestable slices lets an 11-year-old test and tweak jump
+                speed, colors, and levels immediately instead of wrestling a broken 1,000-line AI
+                dump!
               </p>
             </div>
           </div>

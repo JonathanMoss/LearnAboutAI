@@ -52,7 +52,9 @@ function renderBlockToHtml(block: MarkdownBlock): string {
     case 'table': {
       const thead = `<thead><tr>${block.headers.map((h) => `<th>${renderInlineMarkdown(h)}</th>`).join('')}</tr></thead>`;
       const tbody = `<tbody>${block.rows
-        .map((r) => `<tr>${r.map((cell) => `<td>${renderInlineMarkdown(cell)}</td>`).join('')}</tr>`)
+        .map(
+          (r) => `<tr>${r.map((cell) => `<td>${renderInlineMarkdown(cell)}</td>`).join('')}</tr>`
+        )
         .join('')}</tbody>`;
       return `<table>${thead}${tbody}</table>`;
     }

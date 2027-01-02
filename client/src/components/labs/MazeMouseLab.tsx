@@ -1,14 +1,14 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
 import { FastForward, Pause, Play, RefreshCw } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { usePageVisible, useReducedMotion } from '../../hooks/useAnimationControl';
 import { setupHiDpiCanvas } from '../../utils/canvasSetup';
 import {
   COLS,
+  type MazePresetKey,
+  ROWS,
   createMazeSimState,
   createQTable,
-  ROWS,
   stepMazeSim,
-  type MazePresetKey,
 } from '../../utils/mazeMouseEngine';
 import { MazeControlsPanel } from './MazeControlsPanel';
 import { drawMazeCanvas } from './mazeMouseRenderer';
@@ -207,12 +207,20 @@ export function MazeMouseLab() {
                 className={`chip-btn ${preset === key ? 'active' : ''}`}
                 onClick={() => loadPreset(key)}
               >
-                {key === 'starter' ? 'Starter Maze' : key === 'complex' ? 'Complex Lab' : 'Trap Gauntlet'}
+                {key === 'starter'
+                  ? 'Starter Maze'
+                  : key === 'complex'
+                    ? 'Complex Lab'
+                    : 'Trap Gauntlet'}
               </button>
             ))}
           </div>
           <div className="btn-group">
-            <button type="button" className="btn btn-primary btn-sm" onClick={() => setRunning((r) => !r)}>
+            <button
+              type="button"
+              className="btn btn-primary btn-sm"
+              onClick={() => setRunning((r) => !r)}
+            >
               {running ? <Pause size={14} /> : <Play size={14} />}
               {running ? 'Pause' : 'Train'}
             </button>

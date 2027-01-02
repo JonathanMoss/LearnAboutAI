@@ -108,7 +108,10 @@ function consumeTable(lines: string[], start: number): { block: MarkdownBlock; n
   return { block: { kind: 'table', headers, rows }, next: i };
 }
 
-function consumeUnorderedList(lines: string[], start: number): { block: MarkdownBlock; next: number } {
+function consumeUnorderedList(
+  lines: string[],
+  start: number
+): { block: MarkdownBlock; next: number } {
   const items: UnorderedListItem[] = [];
   let i = start;
   while (i < lines.length && /^\s*[-*•]\s+/.test(lines[i])) {
@@ -125,7 +128,10 @@ function consumeUnorderedList(lines: string[], start: number): { block: Markdown
   return { block: { kind: 'ul', items }, next: i };
 }
 
-function consumeOrderedList(lines: string[], start: number): { block: MarkdownBlock; next: number } {
+function consumeOrderedList(
+  lines: string[],
+  start: number
+): { block: MarkdownBlock; next: number } {
   const items: string[] = [];
   let i = start;
   while (i < lines.length && /^\s*\d+\.\s+/.test(lines[i])) {

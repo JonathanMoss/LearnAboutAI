@@ -1,18 +1,24 @@
-import { describe, expect, it } from 'vitest';
 import { CURRICULUM_MODULES, type Profile } from '@learn-about-ai/shared';
+import { describe, expect, it } from 'vitest';
 import { buildModuleStudyGuide } from '../data/resources';
 import { buildMasteryCertificateSvg, escapeXml } from './certificate';
 import {
-  calculateLocalLlmFit,
   HARDWARE_PRESETS,
   MODEL_CHOICES,
   QUANT_CHOICES,
+  calculateLocalLlmFit,
 } from './localLlmSizing';
 import { createMazeSimState, parseMaze, stepMazeSim } from './mazeMouseEngine';
-import { computeTaskLoss, createRandomNet, forward, trainBatch, type NetWeights } from './neuralNetEngine';
 import {
-  createRandomGenome,
+  type NetWeights,
+  computeTaskLoss,
+  createRandomNet,
+  forward,
+  trainBatch,
+} from './neuralNetEngine';
+import {
   EPISODE_TICKS,
+  createRandomGenome,
   evalBrain,
   evolveNextGeneration,
   spawnBot,
@@ -44,7 +50,12 @@ describe('certificate generator & study guide', () => {
   it('XML-escapes profile names and formats 0, partial, and >6 badges', () => {
     expect(escapeXml(`&<>"'`)).toBe('&amp;&lt;&gt;&quot;&apos;');
 
-    const emptySvg = buildMasteryCertificateSvg(sampleProfile, [], 10, new Date('2026-06-15T12:00:00Z'));
+    const emptySvg = buildMasteryCertificateSvg(
+      sampleProfile,
+      [],
+      10,
+      new Date('2026-06-15T12:00:00Z')
+    );
     expect(emptySvg).toContain('A &amp; B&apos;s &lt;Lab&gt;');
     expect(emptySvg).toContain('AI Explorer In Progress');
 

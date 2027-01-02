@@ -32,9 +32,9 @@ describe('progressImporter validator', () => {
   it('rejects malformed envelopes, unknown IDs, and out-of-range scores', () => {
     expect(validateProgressImport(null).ok).toBe(false);
     expect(validateProgressImport({ completedSections: [] }).ok).toBe(false);
-    expect(
-      validateProgressImport({ completedSections: { bogus: ['x'] }, modules: {} }).ok
-    ).toBe(false);
+    expect(validateProgressImport({ completedSections: { bogus: ['x'] }, modules: {} }).ok).toBe(
+      false
+    );
     expect(
       validateProgressImport({ completedSections: { m1: ['not-real'] }, modules: {} }).ok
     ).toBe(false);

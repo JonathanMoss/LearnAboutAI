@@ -18,7 +18,7 @@ export function App() {
   const isOnline = useOnlineStatus();
 
   const { activeProfile, progress } = academy;
-  const activeModule = route.view === 'module' ? MODULE_MAP[route.moduleId] ?? null : null;
+  const activeModule = route.view === 'module' ? (MODULE_MAP[route.moduleId] ?? null) : null;
 
   const handleCompleteReview = async (moduleId: string, sectionId: string) => {
     if (!activeProfile) return;
@@ -134,7 +134,8 @@ export function App() {
 
       {!isOnline && (
         <div className="offline-banner" role="status">
-          You are offline — cached lessons are readable, and progress saves will resume once reconnected to your home lab.
+          You are offline — cached lessons are readable, and progress saves will resume once
+          reconnected to your home lab.
         </div>
       )}
 

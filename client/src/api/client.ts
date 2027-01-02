@@ -117,11 +117,7 @@ export const api = {
     return data.summaries;
   },
 
-  async getAttempts(
-    profileId: string,
-    limit = 10,
-    offset = 0
-  ): Promise<PaginatedAttemptsResponse> {
+  async getAttempts(profileId: string, limit = 10, offset = 0): Promise<PaginatedAttemptsResponse> {
     return requestJson<PaginatedAttemptsResponse>(
       `/api/progress/${encodeURIComponent(profileId)}/attempts?limit=${limit}&offset=${offset}`
     );

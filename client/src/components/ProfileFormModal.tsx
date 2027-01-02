@@ -1,8 +1,8 @@
-import { useState } from 'react';
-import { Trash2 } from 'lucide-react';
-import { api } from '../api/client';
 import { AVATAR_OPTIONS, PROFILE_COLORS } from '@learn-about-ai/shared';
 import type { Profile, ReadingLevel } from '@learn-about-ai/shared';
+import { Trash2 } from 'lucide-react';
+import { useState } from 'react';
+import { api } from '../api/client';
 import { ModalDialog } from './ModalDialog';
 
 export const LEVEL_META: Record<ReadingLevel, { label: string; hint: string }> = {
@@ -28,13 +28,19 @@ export function ProfileFormModal({
 }: ProfileFormModalProps) {
   const [name, setName] = useState(editing?.name ?? '');
   const [avatar, setAvatar] = useState(editing?.avatar ?? (preset === 'kid' ? 'fox' : 'rocket'));
-  const [color, setColor] = useState(editing?.color ?? (preset === 'kid' ? '#10b981' : PROFILE_COLORS[0]));
+  const [color, setColor] = useState(
+    editing?.color ?? (preset === 'kid' ? '#10b981' : PROFILE_COLORS[0])
+  );
   const [readingLevel, setReadingLevel] = useState<ReadingLevel>(
     editing?.readingLevel ?? (preset === 'kid' ? 'explorer' : 'standard')
   );
-  const [includeCorporate, setIncludeCorporate] = useState(editing?.includeCorporate ?? preset !== 'kid');
+  const [includeCorporate, setIncludeCorporate] = useState(
+    editing?.includeCorporate ?? preset !== 'kid'
+  );
   const [includeCoding, setIncludeCoding] = useState(editing?.includeCoding ?? true);
-  const [includeAntigravity, setIncludeAntigravity] = useState(editing?.includeAntigravity ?? preset !== 'kid');
+  const [includeAntigravity, setIncludeAntigravity] = useState(
+    editing?.includeAntigravity ?? preset !== 'kid'
+  );
   const [pin, setPin] = useState('');
   const [clearPin, setClearPin] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -145,7 +151,9 @@ export function ProfileFormModal({
         </div>
 
         <div className="form-field">
-          <span className="control-label">Default Reading Depth (can change anytime in lessons)</span>
+          <span className="control-label">
+            Default Reading Depth (can change anytime in lessons)
+          </span>
           <div className="radio-stack">
             {(['explorer', 'standard', 'pro'] as ReadingLevel[]).map((lvl) => (
               <button
@@ -164,15 +172,27 @@ export function ProfileFormModal({
         <div className="form-field">
           <span className="control-label">Optional Applied Tracks</span>
           <label className="checkbox-row">
-            <input type="checkbox" checked={includeCorporate} onChange={(e) => setIncludeCorporate(e.target.checked)} />
+            <input
+              type="checkbox"
+              checked={includeCorporate}
+              onChange={(e) => setIncludeCorporate(e.target.checked)}
+            />
             <span>Include Corporate AI &amp; Safeguards track (Module 9)</span>
           </label>
           <label className="checkbox-row">
-            <input type="checkbox" checked={includeCoding} onChange={(e) => setIncludeCoding(e.target.checked)} />
+            <input
+              type="checkbox"
+              checked={includeCoding}
+              onChange={(e) => setIncludeCoding(e.target.checked)}
+            />
             <span>Include AI-Assisted Coding Best Practices track (Module 10)</span>
           </label>
           <label className="checkbox-row">
-            <input type="checkbox" checked={includeAntigravity} onChange={(e) => setIncludeAntigravity(e.target.checked)} />
+            <input
+              type="checkbox"
+              checked={includeAntigravity}
+              onChange={(e) => setIncludeAntigravity(e.target.checked)}
+            />
             <span>Include Using Google Antigravity track (Module 12 — Optional)</span>
           </label>
         </div>
@@ -194,7 +214,11 @@ export function ProfileFormModal({
           />
           {editing?.hasPin && (
             <label className="checkbox-row compact">
-              <input type="checkbox" checked={clearPin} onChange={(e) => setClearPin(e.target.checked)} />
+              <input
+                type="checkbox"
+                checked={clearPin}
+                onChange={(e) => setClearPin(e.target.checked)}
+              />
               <span>Remove PIN protection</span>
             </label>
           )}
@@ -204,12 +228,23 @@ export function ProfileFormModal({
 
         {editing && confirmDelete && (
           <div className="callout warning compact" role="alert">
-            <strong>Delete {editing.name}&apos;s profile?</strong> All section progress and mastery badges for this profile will be permanently removed.
+            <strong>Delete {editing.name}&apos;s profile?</strong> All section progress and mastery
+            badges for this profile will be permanently removed.
             <div className="btn-group" style={{ marginTop: '0.5rem' }}>
-              <button type="button" className="btn btn-danger btn-sm" disabled={saving} onClick={handleDeleteProfile}>
+              <button
+                type="button"
+                className="btn btn-danger btn-sm"
+                disabled={saving}
+                onClick={handleDeleteProfile}
+              >
                 Confirm Delete
               </button>
-              <button type="button" className="btn btn-ghost btn-sm" disabled={saving} onClick={() => setConfirmDelete(false)}>
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm"
+                disabled={saving}
+                onClick={() => setConfirmDelete(false)}
+              >
                 Keep Profile
               </button>
             </div>
@@ -218,7 +253,12 @@ export function ProfileFormModal({
 
         <div className="dialog-actions">
           {editing && !confirmDelete && (
-            <button type="button" className="btn btn-danger btn-sm" disabled={saving} onClick={() => setConfirmDelete(true)}>
+            <button
+              type="button"
+              className="btn btn-danger btn-sm"
+              disabled={saving}
+              onClick={() => setConfirmDelete(true)}
+            >
               <Trash2 size={14} /> Delete
             </button>
           )}

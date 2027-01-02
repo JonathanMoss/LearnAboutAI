@@ -1,3 +1,4 @@
+import type { LessonSection, ReadingLevel } from '@learn-about-ai/shared';
 import {
   AlertTriangle,
   ArrowLeft,
@@ -8,7 +9,6 @@ import {
   Lightbulb,
   Sparkles,
 } from 'lucide-react';
-import type { LessonSection, ReadingLevel } from '@learn-about-ai/shared';
 import { RichBlocks, RichInline } from './RichText';
 
 interface LessonSectionCardProps {
@@ -44,7 +44,9 @@ export function LessonSectionCard({
           <div>
             <strong>Required Review for Missed Quiz Question</strong>
             <p>
-              Read through this concept and the highlighted Key Takeaway below, then click <strong>&quot;Confirm Section Reviewed&quot;</strong> to unlock your Mastery Quiz retry.
+              Read through this concept and the highlighted Key Takeaway below, then click{' '}
+              <strong>&quot;Confirm Section Reviewed&quot;</strong> to unlock your Mastery Quiz
+              retry.
             </p>
           </div>
         </div>
@@ -55,8 +57,12 @@ export function LessonSectionCard({
           <BookOpen size={14} /> Walkthrough {index + 1} of {totalSections} •{' '}
           {readingLevel.toUpperCase()} MODE
         </span>
-        <h2><RichInline text={section.title} /></h2>
-        <p className="lesson-tagline"><RichInline text={section.tagline} /></p>
+        <h2>
+          <RichInline text={section.title} />
+        </h2>
+        <p className="lesson-tagline">
+          <RichInline text={section.tagline} />
+        </p>
       </div>
 
       <div className="lesson-prose">
@@ -66,7 +72,9 @@ export function LessonSectionCard({
       {section.bullets && (
         <ul className="lesson-bullets">
           {section.bullets.map((b) => (
-            <li key={b}><RichInline text={b} /></li>
+            <li key={b}>
+              <RichInline text={b} />
+            </li>
           ))}
         </ul>
       )}
@@ -75,14 +83,18 @@ export function LessonSectionCard({
         <div className="takeaway-title">
           <Sparkles size={16} /> Key Takeaway
         </div>
-        <p><RichInline text={section.keyTakeaway[readingLevel]} /></p>
+        <p>
+          <RichInline text={section.keyTakeaway[readingLevel]} />
+        </p>
       </div>
 
       <div className="example-box">
         <div className="example-title">
           <Lightbulb size={15} /> Real-World Connection
         </div>
-        <p><RichInline text={section.realWorldExample} /></p>
+        <p>
+          <RichInline text={section.realWorldExample} />
+        </p>
       </div>
 
       {section.callout && (
@@ -115,7 +127,8 @@ export function LessonSectionCard({
               </>
             ) : (
               <>
-                {isCompleted ? 'Launch Interactive Lab' : 'Complete & Launch Lab'} <FlaskConical size={15} />
+                {isCompleted ? 'Launch Interactive Lab' : 'Complete & Launch Lab'}{' '}
+                <FlaskConical size={15} />
               </>
             )}
           </button>

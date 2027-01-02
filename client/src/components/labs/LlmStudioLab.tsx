@@ -1,15 +1,17 @@
-import { useMemo, useState } from 'react';
 import { Sparkles, Wand2 } from 'lucide-react';
+import { useMemo, useState } from 'react';
 import {
   ATTENTION_DEMOS,
-  computeSoftmax,
   NEXT_TOKEN_PROMPTS,
+  computeSoftmax,
   tokenizeDemo,
 } from './llmStudioEngine';
 
 export function LlmStudioLab({ rng = Math.random }: { rng?: () => number } = {}) {
   const [tab, setTab] = useState<'tokens' | 'attention' | 'temperature'>('tokens');
-  const [inputText, setInputText] = useState('Unbelievable! Artificial Intelligence transforms everyday creativity in 2026.');
+  const [inputText, setInputText] = useState(
+    'Unbelievable! Artificial Intelligence transforms everyday creativity in 2026.'
+  );
   const [attnId, setAttnId] = useState('big');
   const [promptIdx, setPromptIdx] = useState(0);
   const [temperature, setTemperature] = useState(0.7);
@@ -105,7 +107,8 @@ export function LlmStudioLab({ rng = Math.random }: { rng?: () => number } = {})
             ))}
           </div>
           <p className="hint-text">
-            Notice how short common words stay whole, while long words like &quot;Unbelievable&quot; split into multiple subword pieces!
+            Notice how short common words stay whole, while long words like &quot;Unbelievable&quot;
+            split into multiple subword pieces!
           </p>
         </div>
       )}
@@ -143,7 +146,9 @@ export function LlmStudioLab({ rng = Math.random }: { rng?: () => number } = {})
                   }
                 >
                   <span className="attn-label">{word}</span>
-                  <span className="attn-pct">{isFocus ? 'QUERY' : `${Math.round(weight * 100)}%`}</span>
+                  <span className="attn-pct">
+                    {isFocus ? 'QUERY' : `${Math.round(weight * 100)}%`}
+                  </span>
                 </div>
               );
             })}
@@ -182,8 +187,13 @@ export function LlmStudioLab({ rng = Math.random }: { rng?: () => number } = {})
           <div className="slider-header">
             <label htmlFor="llm-temp">Temperature Dial</label>
             <strong>
-              {temperature.toFixed(2)}{' '}
-              ({temperature < 0.3 ? 'Precise / Coding' : temperature <= 1.0 ? 'Balanced / Natural' : 'Wild / Chaotic'})
+              {temperature.toFixed(2)} (
+              {temperature < 0.3
+                ? 'Precise / Coding'
+                : temperature <= 1.0
+                  ? 'Balanced / Natural'
+                  : 'Wild / Chaotic'}
+              )
             </strong>
           </div>
           <input
@@ -201,7 +211,10 @@ export function LlmStudioLab({ rng = Math.random }: { rng?: () => number } = {})
               <div key={item.word} className="prob-row">
                 <span className="prob-word">{item.word}</span>
                 <div className="prob-track">
-                  <div className="prob-fill" style={{ width: `${Math.max(2, item.prob * 100)}%` }} />
+                  <div
+                    className="prob-fill"
+                    style={{ width: `${Math.max(2, item.prob * 100)}%` }}
+                  />
                 </div>
                 <span className="prob-pct">{(item.prob * 100).toFixed(1)}%</span>
               </div>

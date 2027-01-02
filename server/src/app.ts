@@ -2,12 +2,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import type { DatabaseSync } from 'node:sqlite';
 import express, { type Express, type NextFunction, type Request, type Response } from 'express';
-import { createPinSessionManager, type PinSessionManager } from './auth/pinSession.js';
+import { type PinSessionManager, createPinSessionManager } from './auth/pinSession.js';
 import { getLlmStatus } from './llm/provider.js';
 import { createProfilesRepo } from './repositories/profilesRepo.js';
 import { createProgressRepo } from './repositories/progressRepo.js';
 import { createReviewsRepo } from './repositories/reviewsRepo.js';
-import { createProfilesRouter, type PinRateLimiter } from './routes/profiles.js';
+import { type PinRateLimiter, createProfilesRouter } from './routes/profiles.js';
 import { createProgressRouter } from './routes/progress.js';
 
 export interface CreateAppOptions {

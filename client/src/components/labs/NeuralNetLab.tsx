@@ -1,15 +1,15 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
 import { Pause, Play, RefreshCw, StepForward } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { usePageVisible } from '../../hooks/useAnimationControl';
 import { setupHiDpiCanvas } from '../../utils/canvasSetup';
 import {
+  LOGIC_TASKS,
+  type LogicTask,
+  type NetWeights,
   computeTaskLoss,
   createRandomNet,
   forward,
-  LOGIC_TASKS,
   trainBatch,
-  type LogicTask,
-  type NetWeights,
 } from '../../utils/neuralNetEngine';
 import { drawNeuralNetSurface } from './neuralNetRenderer';
 
@@ -95,7 +95,11 @@ export function NeuralNetLab() {
             ))}
           </div>
           <div className="btn-group">
-            <button type="button" className="btn btn-primary btn-sm" onClick={() => setRunning((r) => !r)}>
+            <button
+              type="button"
+              className="btn btn-primary btn-sm"
+              onClick={() => setRunning((r) => !r)}
+            >
               {running ? <Pause size={14} /> : <Play size={14} />}
               {running ? 'Pause' : 'Auto-Train'}
             </button>
@@ -112,7 +116,11 @@ export function NeuralNetLab() {
           {/* Network Diagram SVG */}
           <div className="nn-diagram-card">
             <span className="mini-caption">Live Activations (Input → Hidden → Output)</span>
-            <svg viewBox="0 0 320 210" className="nn-svg" aria-label="Live neural network activations">
+            <svg
+              viewBox="0 0 320 210"
+              className="nn-svg"
+              aria-label="Live neural network activations"
+            >
               {/* Edges Input -> Hidden */}
               {[0, 1].map((i) =>
                 [0, 1, 2].map((j) => {
@@ -166,7 +174,14 @@ export function NeuralNetLab() {
                     stroke="#ffffff"
                     strokeWidth={2}
                   />
-                  <text x={52} y={n.y - 4} textAnchor="middle" fill="#fff" fontSize="10" fontWeight="700">
+                  <text
+                    x={52}
+                    y={n.y - 4}
+                    textAnchor="middle"
+                    fill="#fff"
+                    fontSize="10"
+                    fontWeight="700"
+                  >
                     {n.label}
                   </text>
                   <text x={52} y={n.y + 10} textAnchor="middle" fill="#fff" fontSize="11">
@@ -186,7 +201,14 @@ export function NeuralNetLab() {
                     stroke="#c4b5fd"
                     strokeWidth={2}
                   />
-                  <text x={160} y={46 + j * 63} textAnchor="middle" fill="#fff" fontSize="10" fontWeight="700">
+                  <text
+                    x={160}
+                    y={46 + j * 63}
+                    textAnchor="middle"
+                    fill="#fff"
+                    fontSize="10"
+                    fontWeight="700"
+                  >
                     {val.toFixed(2)}
                   </text>
                 </g>
@@ -205,14 +227,25 @@ export function NeuralNetLab() {
                 <text x={268} y={101} textAnchor="middle" fill="#fff" fontSize="9" fontWeight="700">
                   OUT
                 </text>
-                <text x={268} y={115} textAnchor="middle" fill="#fff" fontSize="12" fontWeight="700">
+                <text
+                  x={268}
+                  y={115}
+                  textAnchor="middle"
+                  fill="#fff"
+                  fontSize="12"
+                  fontWeight="700"
+                >
                   {probeResult.out.toFixed(2)}
                 </text>
               </g>
             </svg>
             <div className="lab-legend compact">
-              <span><i className="dot emerald" /> Positive Weight</span>
-              <span><i className="dot coral" /> Negative Weight</span>
+              <span>
+                <i className="dot emerald" /> Positive Weight
+              </span>
+              <span>
+                <i className="dot coral" /> Negative Weight
+              </span>
             </div>
           </div>
 
@@ -265,7 +298,9 @@ export function NeuralNetLab() {
           </div>
           <div className="metric-box">
             <span>Mean Squared Loss</span>
-            <strong className={currentLoss < 0.03 ? 'text-good' : ''}>{currentLoss.toFixed(4)}</strong>
+            <strong className={currentLoss < 0.03 ? 'text-good' : ''}>
+              {currentLoss.toFixed(4)}
+            </strong>
           </div>
         </div>
 
@@ -282,7 +317,7 @@ export function NeuralNetLab() {
               points={lossHistory
                 .map((val, idx) => {
                   const x = (idx / Math.max(1, lossHistory.length - 1)) * 252 + 4;
-                  const y = 62 - Math.min(0.4, val) / 0.4 * 54;
+                  const y = 62 - (Math.min(0.4, val) / 0.4) * 54;
                   return `${x.toFixed(1)},${y.toFixed(1)}`;
                 })
                 .join(' ')}

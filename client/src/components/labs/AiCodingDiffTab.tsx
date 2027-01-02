@@ -14,7 +14,8 @@ export function AiCodingDiffTab({ flaggedIds, onToggleLine }: AiCodingDiffTabPro
   return (
     <div className="coding-panel">
       <p className="hint-text">
-        An AI coding agent says &quot;Done and tests pass!&quot; Click the <strong>3 dangerous lines</strong> in this diff before approving the merge:
+        An AI coding agent says &quot;Done and tests pass!&quot; Click the{' '}
+        <strong>3 dangerous lines</strong> in this diff before approving the merge:
       </p>
 
       <div className="diff-viewer">
@@ -31,7 +32,9 @@ export function AiCodingDiffTab({ flaggedIds, onToggleLine }: AiCodingDiffTabPro
             >
               <code>{line.code}</code>
               {selected && line.isBug && <span className="diff-tag good">✓ {line.bugLabel}</span>}
-              {selected && !line.isBug && <span className="diff-tag warn">Looks fine — click to unflag</span>}
+              {selected && !line.isBug && (
+                <span className="diff-tag warn">Looks fine — click to unflag</span>
+              )}
             </button>
           );
         })}
@@ -41,7 +44,10 @@ export function AiCodingDiffTab({ flaggedIds, onToggleLine }: AiCodingDiffTabPro
         <div className="bug-notes">
           {bugsFound.map((b) => (
             <div key={b.id} className="callout tip compact">
-              <strong><Bug size={14} className="inline-icon" /> {b.bugLabel}:</strong> {b.fixHint}
+              <strong>
+                <Bug size={14} className="inline-icon" /> {b.bugLabel}:
+              </strong>{' '}
+              {b.fixHint}
             </div>
           ))}
         </div>
@@ -52,7 +58,8 @@ export function AiCodingDiffTab({ flaggedIds, onToggleLine }: AiCodingDiffTabPro
           <>
             <CheckCircle2 size={16} className="text-good" />
             <p>
-              <strong>Sharp Code Reviewer!</strong> You caught all 3 classic AI traps: slopsquatting dependency, SQL injection, and a gutted test assertion!
+              <strong>Sharp Code Reviewer!</strong> You caught all 3 classic AI traps: slopsquatting
+              dependency, SQL injection, and a gutted test assertion!
             </p>
           </>
         ) : (

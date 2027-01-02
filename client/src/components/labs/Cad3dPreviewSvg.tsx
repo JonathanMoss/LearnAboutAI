@@ -13,8 +13,14 @@ export function Cad3dPreviewSvg({
 }: Cad3dPreviewSvgProps) {
   return (
     <div className="cad-preview-box">
-      <span className="mini-caption">Live Parametric Cross-Section Preview (Exact Millimeters)</span>
-      <svg viewBox="0 0 360 205" className="cad-svg" aria-label="Parametric 3D desk cable clip preview">
+      <span className="mini-caption">
+        Live Parametric Cross-Section Preview (Exact Millimeters)
+      </span>
+      <svg
+        viewBox="0 0 360 205"
+        className="cad-svg"
+        aria-label="Parametric 3D desk cable clip preview"
+      >
         <rect
           x={22}
           y={100 - deskThickness * 1.4}
@@ -64,7 +70,14 @@ export function Cad3dPreviewSvg({
           fill="#0f172a"
         />
 
-        <text x={156} y={100 - deskThickness * 1.4 - 18} textAnchor="middle" fill="#38bdf8" fontSize="11" fontWeight="800">
+        <text
+          x={156}
+          y={100 - deskThickness * 1.4 - 18}
+          textAnchor="middle"
+          fill="#38bdf8"
+          fontSize="11"
+          fontWeight="800"
+        >
           &quot;{labelText || 'AI'}&quot; • Width: {clipWidth} mm
         </text>
         <text x={228 + cableDia * 1.1} y={176} textAnchor="middle" fill="#cbd5e1" fontSize="11">

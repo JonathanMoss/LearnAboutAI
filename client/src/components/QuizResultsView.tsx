@@ -1,3 +1,4 @@
+import type { GradedQuestionDetail } from '@learn-about-ai/shared';
 import {
   AlertTriangle,
   ArrowRight,
@@ -7,7 +8,6 @@ import {
   RotateCcw,
   XCircle,
 } from 'lucide-react';
-import type { GradedQuestionDetail } from '@learn-about-ai/shared';
 import { RichInline } from './RichText';
 
 export interface GradedResult {
@@ -63,12 +63,16 @@ export function QuizResultsView({
                 <strong>
                   Q{idx + 1}. <RichInline text={d.prompt} />
                 </strong>
-                <p><RichInline text={d.explanation} /></p>
+                <p>
+                  <RichInline text={d.explanation} />
+                </p>
               </div>
             </div>
             {!d.correct && (
               <div className="graded-remediation-row">
-                <span>Concept covered in: <strong>{d.sectionTitle}</strong></span>
+                <span>
+                  Concept covered in: <strong>{d.sectionTitle}</strong>
+                </span>
                 <button
                   type="button"
                   className="btn btn-accent btn-sm"

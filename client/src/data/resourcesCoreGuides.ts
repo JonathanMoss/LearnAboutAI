@@ -5,7 +5,8 @@ export const CORE_DOWNLOADABLE_RESOURCES: DownloadableResource[] = [
   {
     id: 'family-glossary',
     title: 'Family AI Quick-Reference Poster & Glossary',
-    subtitle: 'Plain-English definitions of AI, ML, Neural Nets, RL, LLMs, Quantization, Agents & MCP—ideal to print or keep on tablets.',
+    subtitle:
+      'Plain-English definitions of AI, ML, Neural Nets, RL, LLMs, Quantization, Agents & MCP—ideal to print or keep on tablets.',
     category: 'Family Guide',
     filename: 'LearnAboutAI-Family-Quick-Reference.md',
     mime: 'text/markdown;charset=utf-8',
@@ -42,7 +43,8 @@ export const CORE_DOWNLOADABLE_RESOURCES: DownloadableResource[] = [
   {
     id: 'local-llm-chart',
     title: 'Local LLM Hardware & Quantization Sizing Cheat Sheet',
-    subtitle: 'VRAM/Unified Memory sizing table (3B to 70B), quantization trade-offs, bandwidth speed formula, and starter Ollama commands.',
+    subtitle:
+      'VRAM/Unified Memory sizing table (3B to 70B), quantization trade-offs, bandwidth speed formula, and starter Ollama commands.',
     category: 'Home Lab',
     filename: 'LearnAboutAI-Local-LLM-Hardware-Guide.md',
     mime: 'text/markdown;charset=utf-8',
@@ -88,7 +90,8 @@ ollama ps
   {
     id: 'safety-charter',
     title: 'Family & Workplace AI Safety Charter',
-    subtitle: 'Traffic-light data rules (Green / Amber / Red), PII redaction checklist, and defense against indirect prompt injection.',
+    subtitle:
+      'Traffic-light data rules (Green / Amber / Red), PII redaction checklist, and defense against indirect prompt injection.',
     category: 'Safety',
     filename: 'LearnAboutAI-AI-Safety-Charter.md',
     mime: 'text/markdown;charset=utf-8',
@@ -120,7 +123,8 @@ Never let an AI agent combine all three without human confirmation:
   {
     id: 'agents-md-template',
     title: 'Starter AGENTS.md File for AI Coding Projects',
-    subtitle: 'Drop this ready-to-edit rules file into any software repository so coding agents follow your conventions and safety checks.',
+    subtitle:
+      'Drop this ready-to-edit rules file into any software repository so coding agents follow your conventions and safety checks.',
     category: 'Coding',
     filename: 'AGENTS.md',
     mime: 'text/markdown;charset=utf-8',

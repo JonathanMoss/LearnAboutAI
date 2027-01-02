@@ -41,7 +41,11 @@ ${refsMd}
 `;
 }
 
-export function triggerFileDownload(filename: string, content: string, mime = 'text/markdown;charset=utf-8'): void {
+export function triggerFileDownload(
+  filename: string,
+  content: string,
+  mime = 'text/markdown;charset=utf-8'
+): void {
   const blob = new Blob([content], { type: mime });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');

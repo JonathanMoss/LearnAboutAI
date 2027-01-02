@@ -54,7 +54,11 @@ describe('API client wrapper', () => {
     await expect(api.deleteProfile('p1')).resolves.toBeUndefined();
 
     mockFetch(200, { completedSections: {}, modules: {}, recentAttempts: [] });
-    expect(await api.getProgress('p1')).toEqual({ completedSections: {}, modules: {}, recentAttempts: [] });
+    expect(await api.getProgress('p1')).toEqual({
+      completedSections: {},
+      modules: {},
+      recentAttempts: [],
+    });
 
     mockFetch(200, { moduleId: 'm1', completedSections: ['m1-s1'], moduleState: null });
     expect(await api.completeSection('p1', 'm1', 'm1-s1')).toEqual({

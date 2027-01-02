@@ -1,5 +1,5 @@
-import { ArrowRight, BookOpen, Lock } from 'lucide-react';
 import type { LessonSection } from '@learn-about-ai/shared';
+import { ArrowRight, BookOpen, Lock } from 'lucide-react';
 
 interface QuizRemediationLockProps {
   pendingReviewSections: string[];
@@ -19,7 +19,9 @@ export function QuizRemediationLock({
         <div>
           <h2>Review Required Before Retrying Quiz</h2>
           <p>
-            To help every concept stick, review the highlighted section(s) linked to the question(s) you missed last time and click <strong>&quot;Confirm Section Reviewed&quot;</strong>—then this quiz will unlock immediately with fresh questions!
+            To help every concept stick, review the highlighted section(s) linked to the question(s)
+            you missed last time and click <strong>&quot;Confirm Section Reviewed&quot;</strong>
+            —then this quiz will unlock immediately with fresh questions!
           </p>
         </div>
       </div>

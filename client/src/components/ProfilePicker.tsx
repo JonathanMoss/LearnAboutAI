@@ -1,7 +1,7 @@
-import { useState } from 'react';
-import { Edit2, Lock, Plus, Sparkles } from 'lucide-react';
 import { getAvatarEmoji } from '@learn-about-ai/shared';
 import type { Profile } from '@learn-about-ai/shared';
+import { Edit2, Lock, Plus, Sparkles } from 'lucide-react';
+import { useState } from 'react';
 import { PinUnlockModal } from './PinUnlockModal';
 import { LEVEL_META, ProfileFormModal } from './ProfileFormModal';
 
@@ -22,7 +22,9 @@ export function ProfilePicker({
     preset: 'kid' | 'adult';
     nonce: number;
   }>({ open: false, editing: null, preset: 'adult', nonce: 0 });
-  const [pinAction, setPinAction] = useState<{ profile: Profile; mode: 'select' | 'edit' } | null>(null);
+  const [pinAction, setPinAction] = useState<{ profile: Profile; mode: 'select' | 'edit' } | null>(
+    null
+  );
 
   const openCreateModal = (preset: 'kid' | 'adult' = 'adult') => {
     setFormState((prev) => ({ open: true, editing: null, preset, nonce: prev.nonce + 1 }));
@@ -53,7 +55,8 @@ export function ProfilePicker({
         </span>
         <h1>Who&apos;s learning AI today?</h1>
         <p className="picker-subtitle">
-          12 hands-on modules with interactive simulations, adaptive reading depth (ages 11–52), downloadable guides, and mastery quizzes saved privately on your home lab.
+          12 hands-on modules with interactive simulations, adaptive reading depth (ages 11–52),
+          downloadable guides, and mastery quizzes saved privately on your home lab.
         </p>
       </div>
 
@@ -61,10 +64,15 @@ export function ProfilePicker({
         <section className="empty-profiles-card">
           <h2>Create Your First Family Profile</h2>
           <p>
-            Everyone in the house gets their own reading depth, skill tree progress, mastery badges, and optional Corporate / AI Coding tracks.
+            Everyone in the house gets their own reading depth, skill tree progress, mastery badges,
+            and optional Corporate / AI Coding tracks.
           </p>
           <div className="btn-group center">
-            <button type="button" className="btn btn-primary" onClick={() => openCreateModal('adult')}>
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={() => openCreateModal('adult')}
+            >
               <Plus size={16} /> Add Adult / Teen Profile
             </button>
             <button type="button" className="btn btn-accent" onClick={() => openCreateModal('kid')}>
@@ -80,7 +88,11 @@ export function ProfilePicker({
               className="profile-card"
               style={{ '--profile-accent': p.color } as React.CSSProperties}
             >
-              <button type="button" className="profile-card-main" onClick={() => handleCardClick(p)}>
+              <button
+                type="button"
+                className="profile-card-main"
+                onClick={() => handleCardClick(p)}
+              >
                 <div className="avatar-circle" style={{ backgroundColor: p.color }}>
                   <span role="img" aria-hidden="true">
                     {getAvatarEmoji(p.avatar)}
@@ -111,7 +123,11 @@ export function ProfilePicker({
             </div>
           ))}
 
-          <button type="button" className="profile-card add-card" onClick={() => openCreateModal('adult')}>
+          <button
+            type="button"
+            className="profile-card add-card"
+            onClick={() => openCreateModal('adult')}
+          >
             <div className="add-circle">
               <Plus size={28} />
             </div>

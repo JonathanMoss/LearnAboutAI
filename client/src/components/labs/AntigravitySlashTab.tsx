@@ -42,22 +42,34 @@ export function AntigravitySlashTab({
               style={{ width: 'calc(50% - 0.3rem)', minWidth: '170px' }}
               onClick={() => onSelectCommand(c)}
             >
-              <strong><code>{c.cmd}</code></strong>
-              <span>{c.cat} • {c.surfaces}</span>
+              <strong>
+                <code>{c.cmd}</code>
+              </strong>
+              <span>
+                {c.cat} • {c.surfaces}
+              </span>
             </button>
           ))}
         </div>
 
         <div className="control-block">
-          <span className="eyebrow-pill">{selectedCmd.cat} • {selectedCmd.surfaces}</span>
-          <h3 style={{ margin: '0.35rem 0 0.25rem' }}><code>{selectedCmd.cmd}</code></h3>
-          <p style={{ margin: '0 0 0.65rem', fontSize: '0.9rem' }}><RichInline text={selectedCmd.desc} /></p>
+          <span className="eyebrow-pill">
+            {selectedCmd.cat} • {selectedCmd.surfaces}
+          </span>
+          <h3 style={{ margin: '0.35rem 0 0.25rem' }}>
+            <code>{selectedCmd.cmd}</code>
+          </h3>
+          <p style={{ margin: '0 0 0.65rem', fontSize: '0.9rem' }}>
+            <RichInline text={selectedCmd.desc} />
+          </p>
           <span className="control-label">Try Prompting:</span>
           <pre className="code-snippet">{selectedCmd.example}</pre>
           <div className="lab-insight">
             <Sparkles size={15} />
             <p>
-              Tip: Any custom or plugin skill (<code className="inline-code">SKILL.md</code>) also shows up automatically as <code className="inline-code">/&lt;skill-name&gt;</code> in your <code className="inline-code">/</code> menu!
+              Tip: Any custom or plugin skill (<code className="inline-code">SKILL.md</code>) also
+              shows up automatically as <code className="inline-code">/&lt;skill-name&gt;</code> in
+              your <code className="inline-code">/</code> menu!
             </p>
           </div>
         </div>

@@ -1,15 +1,15 @@
-import { useMemo, useState } from 'react';
 import {
-  getActiveQuizQuestions,
-  getQuizVariantForAttempt,
   type ModuleDefinition,
   type ModuleProgressState,
+  getActiveQuizQuestions,
+  getQuizVariantForAttempt,
   shuffleQuizOptions,
 } from '@learn-about-ai/shared';
 import { Award } from 'lucide-react';
+import { useMemo, useState } from 'react';
 import { api } from '../api/client';
 import { QuizRemediationLock } from './QuizRemediationLock';
-import { QuizResultsView, type GradedResult } from './QuizResultsView';
+import { type GradedResult, QuizResultsView } from './QuizResultsView';
 import { RichInline } from './RichText';
 
 interface QuizPanelProps {
@@ -112,11 +112,17 @@ export function QuizPanel({
       <div className="quiz-intro">
         <div>
           <span className="eyebrow-pill">
-            {variantMode === 'retry' ? 'Fresh Variant Questions' : 'Mastery Check'} • {activeQuestions.length} Questions
+            {variantMode === 'retry' ? 'Fresh Variant Questions' : 'Mastery Check'} •{' '}
+            {activeQuestions.length} Questions
           </span>
           <h2>{module.title} — Mastery Quiz</h2>
           <p className="muted">
-            Score <strong>{activeQuestions.length}/{activeQuestions.length}</strong> to earn the <strong>{module.badgeName}</strong> badge. Any missed question will guide you straight to the exact tutorial section to review before retrying!
+            Score{' '}
+            <strong>
+              {activeQuestions.length}/{activeQuestions.length}
+            </strong>{' '}
+            to earn the <strong>{module.badgeName}</strong> badge. Any missed question will guide
+            you straight to the exact tutorial section to review before retrying!
           </p>
         </div>
         {moduleState?.mastered && (
@@ -133,21 +139,28 @@ export function QuizPanel({
             <fieldset key={q.id} className="question-block">
               <legend className="question-prompt">
                 <span className="q-num">Q{qIdx + 1}</span>
-                <span><RichInline text={q.prompt} /></span>
+                <span>
+                  <RichInline text={q.prompt} />
+                </span>
               </legend>
               <div className="option-list">
                 {q.options.map((opt, displayIdx) => {
                   const originalIdx = q.optionOrder[displayIdx];
                   const isSelected = pickedOriginalIdx === originalIdx;
                   return (
-                    <label key={`${q.id}-${originalIdx}`} className={`option-choice ${isSelected ? 'selected' : ''}`}>
+                    <label
+                      key={`${q.id}-${originalIdx}`}
+                      className={`option-choice ${isSelected ? 'selected' : ''}`}
+                    >
                       <input
                         type="radio"
                         name={q.id}
                         checked={isSelected}
                         onChange={() => setAnswers((prev) => ({ ...prev, [q.id]: originalIdx }))}
                       />
-                      <span><RichInline text={opt} /></span>
+                      <span>
+                        <RichInline text={opt} />
+                      </span>
                     </label>
                   );
                 })}

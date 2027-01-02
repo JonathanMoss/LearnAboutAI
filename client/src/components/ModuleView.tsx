@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import {
   type DueConceptReview,
   MODULE_REFERENCES,
@@ -16,6 +15,7 @@ import {
   FlaskConical,
   Printer,
 } from 'lucide-react';
+import { useState } from 'react';
 import { api } from '../api/client';
 import {
   buildModuleStudyGuide,
@@ -23,12 +23,12 @@ import {
   triggerFileDownload,
 } from '../data/resources';
 import type { ModuleRoutePane } from '../hooks/useHashRoute';
-import { LabHost } from './labs/LabHost';
 import { LessonSectionCard } from './LessonSectionCard';
 import { ModuleReferencesAside } from './ModuleReferencesAside';
 import { ModuleStepper } from './ModuleStepper';
 import { QuizPanel } from './QuizPanel';
 import { RichInline } from './RichText';
+import { LabHost } from './labs/LabHost';
 
 interface ModuleViewProps {
   profile: Profile;
@@ -146,7 +146,10 @@ export function ModuleView({
   const refs = module.references ?? MODULE_REFERENCES[module.id] ?? [];
 
   return (
-    <main className="page-container module-layout" style={{ '--node-accent': module.accent } as React.CSSProperties}>
+    <main
+      className="page-container module-layout"
+      style={{ '--node-accent': module.accent } as React.CSSProperties}
+    >
       <div className="module-topbar">
         <div className="btn-group">
           <button type="button" className="btn btn-ghost btn-sm" onClick={onBack}>
@@ -210,7 +213,9 @@ export function ModuleView({
           )}
         </div>
         <h1>{module.title}</h1>
-        <p><RichInline text={module.subtitle} /></p>
+        <p>
+          <RichInline text={module.subtitle} />
+        </p>
       </header>
 
       <ModuleStepper
@@ -248,7 +253,9 @@ export function ModuleView({
                 <FlaskConical size={14} /> Hands-On Sandbox
               </span>
               <h2>{module.labTitle}</h2>
-              <p className="muted"><RichInline text={module.labGoal} /></p>
+              <p className="muted">
+                <RichInline text={module.labGoal} />
+              </p>
             </div>
             <button
               type="button"

@@ -1,11 +1,11 @@
 import type { DatabaseSync } from 'node:sqlite';
 import {
   type ModuleStateRow,
+  type QuizAttemptRow,
   parseModuleStateRow,
   parseQuizAttemptRow,
   parseSectionIdRow,
   parseSectionProgressRow,
-  type QuizAttemptRow,
 } from '../db.js';
 import type { ValidatedProgressImport } from '../services/progressImporter.js';
 

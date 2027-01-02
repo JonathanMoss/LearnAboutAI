@@ -1,5 +1,5 @@
 import type { DatabaseSync } from 'node:sqlite';
-import { parseProfileRow, type ProfileRow, type ReadingLevel } from '../db.js';
+import { type ProfileRow, type ReadingLevel, parseProfileRow } from '../db.js';
 
 export interface CreateProfileRecord {
   id: string;

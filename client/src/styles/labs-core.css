@@ -75,12 +75,24 @@
   vertical-align: middle;
 }
 
-.dot.indigo { background: #6366f1; }
-.dot.amber { background: #f59e0b; }
-.dot.emerald { background: #10b981; }
-.dot.coral { background: #f43f5e; }
-.dot.cyan { background: #06b6d4; }
-.dot.slate { background: #94a3b8; }
+.dot.indigo {
+  background: #6366f1;
+}
+.dot.amber {
+  background: #f59e0b;
+}
+.dot.emerald {
+  background: #10b981;
+}
+.dot.coral {
+  background: #f43f5e;
+}
+.dot.cyan {
+  background: #06b6d4;
+}
+.dot.slate {
+  background: #94a3b8;
+}
 .dot.diamond {
   background: #6366f1;
   border-radius: 2px;
@@ -297,4 +309,3 @@
   background: linear-gradient(90deg, #38bdf8, #f59e0b);
   transition: width 0.08s linear;
 }
-
